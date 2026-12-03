@@ -1,0 +1,15 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Build & Dependencies
+node_modules/
+__pycache__/
+*.pyc
+bin/
+obj/
+dist/
+build/
