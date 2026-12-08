@@ -1,0 +1,54 @@
+{
+  "name": "fanuc-roboguide-v10-studio",
+  "version": "10.0.0",
+  "description": "FANUC ROBOGUIDE V10 Studio — Offline 3D Robot Simulator, Process Plugins, iRVision & Real-Robot TP Deployer",
+  "main": "main.js",
+  "author": "FANUC ROBOGUIDE V10 Studio",
+  "scripts": {
+    "prepare:app": "node scripts/make_icon.js && node scripts/sync_html.js",
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "build": "npm run prepare:app && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^32.2.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.fanuc.roboguide.v10.studio",
+    "productName": "FANUC ROBOGUIDE V10 Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "FANUC-ROBOGUIDE-V10-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FANUC ROBOGUIDE V10 Studio",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerLanguages": ["ko_KR", "en_US"],
+      "language": "1042",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

@@ -1,0 +1,466 @@
+/* ============================================================================
+ * V10 SHELL: SVG ICONS, WORKFLOW RIBBON, DARK/LIGHT THEME, EDUCATION MODE,
+ *            QUICK-DROP ASSETS, 1-CLICK SIM RUNNER, 1ST-PERSON WALKTHROUGH
+ * ============================================================================ */
+const V10Icons = (() => {
+  const PATHS = {
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    grad: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    square: '<rect x="5" y="5" width="14" height="14" rx="1"/>',
+    rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+    sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/>',
+    tablet: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    move: '<polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.36L23 10"/>',
+    flame: '<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2.5-6 0 2 1.5 3 2.5 3 0-3 0-5 0-8z"/>',
+    crosshair: '<circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+    droplet: '<path d="M12 2.7l5.6 5.7a8 8 0 1 1-11.2 0L12 2.7z"/>',
+    activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/><line x1="8.1" y1="8.1" x2="12" y2="12"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="4" y1="12" x2="20" y2="12"/>',
+    repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    shuffle: '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>',
+    route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    gauge: '<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    bar: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/>',
+    rocket: '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2 0-2.8-.8-.7-2-.7-3-.2z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.8 12.8 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    usb: '<circle cx="10" cy="7" r="1.5"/><circle cx="14" cy="10" r="1.5"/><path d="M12 2v14M12 2l-2 3h4l-2-3zM10 8.5v2.5l2 2M14 11.5v2l-2 2"/><circle cx="12" cy="19" r="2.5"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+  };
+
+  function svg(name, size = 15) {
+    const p = PATHS[name] || PATHS.box;
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${p}</svg>`;
+  }
+
+  function hydrate(root = document) {
+    root.querySelectorAll('[data-ico]').forEach(el => {
+      el.innerHTML = svg(el.dataset.ico, 15);
+    });
+  }
+
+  return { svg, hydrate };
+})();
+
+const V10Shell = (() => {
+  const TAB_TIPS = {
+    home: '1단계 [홈 · 셀구성]: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 워크셀을 구축합니다.',
+    plugins: '2단계 [공정 플러그인]: 용접·스폿·팔레타이징·도장·고속픽킹 등 공정 전용 툴을 설정합니다.',
+    vision: '3단계 [iRVision · 트래킹]: 2D/3DV 가상 비전 센서와 컨베이어 트래킹으로 오차를 보정합니다.',
+    path: '4단계 [경로 · 최적화]: CAD-to-Path 생성, 궤적 미리보기, MotionPRO·Profiler·Reach Check로 최적화합니다.',
+    zdt: '5단계 [ZDT 예지보전]: DCS 안전 구역 인터록, 구동부 토크·감속기·배터리·그리스를 점검합니다.',
+    deploy: '6단계 [실기 배포 · 교육]: 캘리브레이션 확인 → .TP 컴파일 → USB(UD1/) 내보내기 → 안전 시운전 체크.'
+  };
+
+  let activeTab = 'home';
+  let activeDrawer = null;
+  let drawerRenderer = null;
+  let eduMode = false;
+  let theme = 'dark';
+  let walkActive = false;
+  const walkKeys = new Set();
+  const walkState = { pos: null, yaw: -2.4, pitch: -0.15, dragging: false, lastX: 0, lastY: 0, savedCam: null };
+
+  function switchTab(tabId) {
+    if (!TAB_TIPS[tabId]) return;
+    activeTab = tabId;
+    document.querySelectorAll('.v10-rtab').forEach(b => b.classList.toggle('active', b.dataset.rtab === tabId));
+    document.querySelectorAll('.v10-pane').forEach(p => p.classList.toggle('active', p.dataset.rpane === tabId));
+    const tip = document.getElementById('v10-tab-tip');
+    if (tip) tip.textContent = TAB_TIPS[tabId];
+    if (eduMode) setEduTip(`리본 ${tabId.toUpperCase()} 안내`, TAB_TIPS[tabId]);
+  }
+
+  function applyTheme(next) {
+    theme = next === 'light' ? 'light' : 'dark';
+    document.body.classList.toggle('theme-light', theme === 'light');
+    try { localStorage.setItem('fanuc_rg_theme', theme); } catch (_) {}
+    const lbl = document.getElementById('v10-theme-lbl');
+    const btn = document.getElementById('v10-theme-btn');
+    if (lbl) lbl.textContent = theme === 'light' ? '다크' : '라이트';
+    if (btn) {
+      const ico = btn.querySelector('.v10-ico');
+      if (ico) ico.innerHTML = V10Icons.svg(theme === 'light' ? 'moon' : 'sun', 15);
+    }
+    if (typeof Scene3D !== 'undefined' && Scene3D.setThemeColors) Scene3D.setThemeColors(theme === 'light');
+  }
+
+  function toggleTheme() {
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+    App.logEvent(`테마 전환: ${theme === 'light' ? '라이트(공장/강의실 모드)' : '다크 스튜디오 모드'}`);
+  }
+
+  function setEduTip(title, text) {
+    const t = document.getElementById('v10-edu-title');
+    const b = document.getElementById('v10-edu-text');
+    if (t && title) t.textContent = title;
+    if (b && text) b.textContent = text;
+  }
+
+  function toggleEduMode(force) {
+    eduMode = typeof force === 'boolean' ? force : !eduMode;
+    document.body.classList.toggle('edu-mode', eduMode);
+    const btn = document.getElementById('v10-edu-btn');
+    if (btn) btn.classList.toggle('active', eduMode);
+    if (eduMode) {
+      setEduTip('신입사원 교육 가이드 활성', TAB_TIPS[activeTab] + ' (버튼에 마우스를 올리면 실기 설명이 여기에 표시됩니다.)');
+      App.hint('교육모드 ON — 리본 버튼에 마우스를 올리면 실기 활용 팁이 표시됩니다.');
+    }
+  }
+
+  function setActiveProcessBadge(name) {
+    const el = document.getElementById('v10-proc-name');
+    if (el && name) el.textContent = name;
+  }
+
+  function closeAllDrawers() {
+    activeDrawer = null;
+    drawerRenderer = null;
+    const drw = document.getElementById('v10-drawer');
+    if (drw) drw.classList.remove('open');
+    if (typeof App !== 'undefined' && App.isWorkcellEditorOpen && App.isWorkcellEditorOpen()) App.toggleWorkcellEditor(false);
+    if (typeof PlcSim !== 'undefined' && PlcSim.isOpen && PlcSim.isOpen()) PlcSim.toggle(false);
+    if (typeof Scene3D !== 'undefined' && Scene3D.setSurfacePickCallback) Scene3D.setSurfacePickCallback(null);
+  }
+
+  function openWorkcellEditor() {
+    const wasOpen = App.isWorkcellEditorOpen && App.isWorkcellEditorOpen();
+    closeAllDrawers();
+    if (!wasOpen) App.toggleWorkcellEditor(true);
+  }
+
+  function openPlc() {
+    const wasOpen = PlcSim.isOpen && PlcSim.isOpen();
+    closeAllDrawers();
+    if (!wasOpen) PlcSim.toggle(true);
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function openDrawer(id, title, badge, icoName, renderFn) {
+    const drw = document.getElementById('v10-drawer');
+    if (!drw) return;
+    const tEl = document.getElementById('v10-drw-title');
+    const bEl = document.getElementById('v10-drw-badge');
+    const iEl = document.getElementById('v10-drw-ico');
+    if (tEl && title) tEl.textContent = title;
+    if (bEl && badge) bEl.textContent = badge;
+    if (iEl && icoName) iEl.innerHTML = V10Icons.svg(icoName, 16);
+    if (activeDrawer === id && drw.classList.contains('open')) {
+      if (typeof renderFn === 'function') { drawerRenderer = renderFn; renderDrawer(); }
+      return;
+    }
+    if (typeof App !== 'undefined' && App.isWorkcellEditorOpen && App.isWorkcellEditorOpen()) App.toggleWorkcellEditor(false);
+    if (typeof PlcSim !== 'undefined' && PlcSim.isOpen && PlcSim.isOpen()) PlcSim.toggle(false);
+    activeDrawer = id;
+    drawerRenderer = renderFn;
+    drw.classList.add('open');
+    renderDrawer();
+  }
+
+  function renderDrawer() {
+    if (!activeDrawer || typeof drawerRenderer !== 'function') return;
+    const body = document.getElementById('v10-drw-body');
+    if (!body) return;
+    drawerRenderer(body);
+    V10Icons.hydrate(body);
+  }
+
+  function getActiveDrawer() { return activeDrawer; }
+
+  // 1-click simulation runner for currently selected TP program (keeps App.simPlay strict RSR/PNS!)
+  function runSelectedProgram(progName) {
+    const RC = RobotCtrl;
+    const target = progName || RC.state.selProg;
+    if (!target || !RC.programs[target]) {
+      App.hint('실행할 프로그램이 없습니다. 공정 플러그인이나 SELECT에서 프로그램을 먼저 선택·생성하세요.');
+      return;
+    }
+    const vErr = RC.validateProgram(RC.programs[target]);
+    if (vErr) {
+      RC.postAlarm(vErr.code, vErr.msg, 'WARN');
+      App.hint(vErr.msg);
+      TP.render();
+      return;
+    }
+    if (RC.state.eStop || RC.state.opEStop) {
+      App.hint('E-STOP 상태입니다. 해제 후 RESET 하세요.');
+      return;
+    }
+    if (RC.state.progStatus !== 'ABORTED') RC.abortProgram(true);
+    RC.setSelProg(target);
+    RC.setMode('AUTO');
+    RC.setTP(false);
+    RC.reset();
+    const modeSel = document.getElementById('op-mode');
+    if (modeSel) modeSel.value = 'AUTO';
+    App.renderCellBrowser();
+    RC.startRun('AUTO');
+    TP.openScreen('EDIT');
+    TP.render();
+    App.logEvent(`선택 프로그램 시뮬레이션 실행: ${target}`);
+    App.hint(`▶ ${target} 시뮬레이션 실행 중 (중단: HOLD 또는 ABORT)`);
+  }
+
+  // Quick-Drop Workcell Asset Library (click or drag-drop onto 3D viewport)
+  const QUICK_ASSETS = [
+    { kind: 'table',    name: '작업 테이블',   desc: '600×900×H500mm 강철 작업대', spec: { shape: 'table', w: 600, d: 900, h: 500, color: '#475569', collide: true } },
+    { kind: 'conveyor', name: '이송 컨베이어', desc: '360×1100×H480mm 벨트 컨베이어', spec: { shape: 'conveyor', w: 360, d: 1100, h: 480, color: '#334155', collide: true } },
+    { kind: 'fence',    name: '안전 펜스',     desc: '1200×40×H1200mm 노란 방호울타리', spec: { shape: 'fence', w: 1200, d: 40, h: 1200, color: '#eab308', collide: true } },
+    { kind: 'pallet',   name: '팔레트 지그',   desc: '480×480×H110mm 적재 팔레트', spec: { shape: 'box', w: 480, d: 480, h: 110, color: '#92400e', collide: true } },
+    { kind: 'pillar',   name: '장애물 기둥',   desc: 'Ø180×H900mm 원기둥 기둥', spec: { shape: 'cylinder', dia: 180, h: 900, color: '#d97706', collide: true } },
+    { kind: 'workbox',  name: '가공 워크피스', desc: '60×60×60mm 파지 가능 부품 추가', isPart: true }
+  ];
+
+  function quickDropAsset(kind, dropXY) {
+    const a = QUICK_ASSETS.find(x => x.kind === kind);
+    if (!a) return;
+    const mdl = Kinematics.getModel();
+    const fz = (RobotCtrl.workcell && RobotCtrl.workcell.floorZ != null) ? RobotCtrl.workcell.floorZ : (mdl.floorZ != null ? mdl.floorZ : -400);
+    const scaleR = mdl.reach > 1200 ? 1.5 : 1.0;
+    const x = dropXY ? Math.round(dropXY.x) : Math.round((520 + (Math.random() - 0.5) * 160) * scaleR);
+    const y = dropXY ? Math.round(dropXY.y) : Math.round(((Math.random() - 0.5) * 420) * scaleR);
+
+    if (a.isPart) {
+      const n = RobotCtrl.workcell.parts.length + 1;
+      const p = { id: `Part_${String(n).padStart(2, '0')}`, shape: 'box', w: 60, d: 60, h: 60, dia: 60, x, y, zBase: 106, color: '#f59e0b', pickable: true };
+      RobotCtrl.workcell.parts.push(p);
+      Scene3D.applyWorkcell(RobotCtrl.workcell);
+      RobotCtrl.save();
+      App.renderCellBrowser();
+      App.logEvent(`빠른 배치 — 워크 추가: ${p.id} (${x}, ${y})`);
+      App.hint(`${p.id} 워크피스를 (${x}, ${y})에 배치했습니다.`);
+      return;
+    }
+    const obj = Object.assign({
+      id: 'obj_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      name: `${a.name}_${RobotCtrl.workcell.objects.length + 1}`,
+      x, y, zBase: fz, w: 200, d: 200, h: 400, dia: 160, rx: 0, ry: 0, rz: 0, opacity: 1, visible: true
+    }, a.spec);
+    RobotCtrl.workcell.objects.push(obj);
+    Scene3D.rebuildObjects();
+    Scene3D.selectObject(obj.id);
+    RobotCtrl.save();
+    App.renderCellBrowser();
+    App.logEvent(`빠른 배치 — 설비 추가: ${obj.name} (${x}, ${y})`);
+    App.hint(`${obj.name} 배치 완료 — 더블클릭하면 치수/위치를 정밀 편집할 수 있습니다.`);
+  }
+
+  function openQuickDrop() {
+    openDrawer('quickdrop', '빠른 셀 배치 라이브러리', 'DRAG & DROP', 'plus', (body) => {
+      body.innerHTML = `
+        <div class="v10-card">
+          <div class="v10-card-hdr"><span>설비 · 장애물 · 워크 즉시 배치</span></div>
+          <div class="v10-muted">항목을 클릭하거나 3D 화면으로 드래그앤드롭하면 즉시 워크셀에 배치됩니다. 배치된 설비를 3D 화면에서 더블클릭하면 mm 단위 정밀 편집이 열립니다.</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${QUICK_ASSETS.map(a => `
+              <div class="v10-check-item" draggable="true" data-qasset="${a.kind}" style="align-items:center;justify-content:space-between;cursor:grab;">
+                <div>
+                  <div style="font-weight:700;">${a.name}</div>
+                  <div class="v10-muted">${a.desc}</div>
+                </div>
+                <button class="v10-btn primary" onclick="V10Shell.quickDropAsset('${a.kind}')">배치</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="v10-card">
+          <div class="v10-card-hdr"><span>고급 치수 · 3D CAD 임포트</span></div>
+          <button class="v10-btn" onclick="V10Shell.openWorkcellEditor()">워크셀 · 3D CAD 편집기 열기</button>
+        </div>
+      `;
+      body.querySelectorAll('[data-qasset]').forEach(el => {
+        el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/v10-asset', el.dataset.qasset); });
+      });
+    });
+  }
+
+  // 1st-Person Walkthrough Camera (ROBOGUIDE V10 VR line-of-sight inspection)
+  function toggleWalkthrough(force) {
+    const next = typeof force === 'boolean' ? force : !walkActive;
+    if (next === walkActive) return;
+    walkActive = next;
+    const hud = document.getElementById('v10-walk-hud');
+    const btn = document.getElementById('vp-btn-walk');
+    if (hud) hud.classList.toggle('show', walkActive);
+    if (btn) btn.classList.toggle('active', walkActive);
+    const internals = Scene3D.getInternals && Scene3D.getInternals();
+    if (!internals) return;
+    if (walkActive) {
+      walkState.savedCam = {
+        yaw: internals.camState.yaw, pitch: internals.camState.pitch,
+        dist: internals.camState.dist, target: internals.camState.target.clone()
+      };
+      walkState.pos = new THREE.Vector3(2.1, 1.35, 1.8);
+      walkState.yaw = -2.35;
+      walkState.pitch = -0.22;
+      applyWalkCamera(internals.camera);
+      App.hint('1인칭 워크스루 활성: WASD 이동, Q/E 눈높이 조절, 드래그로 시선 회전 (ESC 종료)');
+    } else {
+      walkKeys.clear();
+      if (walkState.savedCam) {
+        internals.camState.yaw = walkState.savedCam.yaw;
+        internals.camState.pitch = walkState.savedCam.pitch;
+        internals.camState.dist = walkState.savedCam.dist;
+        internals.camState.target.copy(walkState.savedCam.target);
+        internals.updateCamera();
+      }
+      App.hint('일반 3D 궤도 카메라로 복귀했습니다.');
+    }
+  }
+
+  function applyWalkCamera(cam) {
+    if (!walkState.pos || !cam) return;
+    cam.position.copy(walkState.pos);
+    const dir = new THREE.Vector3(
+      Math.cos(walkState.pitch) * Math.cos(walkState.yaw),
+      Math.sin(walkState.pitch),
+      Math.cos(walkState.pitch) * Math.sin(walkState.yaw)
+    );
+    cam.lookAt(walkState.pos.clone().add(dir));
+  }
+
+  function tickWalkthrough(dt) {
+    if (!walkActive || !walkState.pos) return;
+    const internals = Scene3D.getInternals && Scene3D.getInternals();
+    if (!internals) return;
+    const spd = 1.6 * dt;
+    const fwd = new THREE.Vector3(Math.cos(walkState.yaw), 0, Math.sin(walkState.yaw)).normalize();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    if (walkKeys.has('KeyW') || walkKeys.has('ArrowUp')) walkState.pos.addScaledVector(fwd, spd);
+    if (walkKeys.has('KeyS') || walkKeys.has('ArrowDown')) walkState.pos.addScaledVector(fwd, -spd);
+    if (walkKeys.has('KeyD') || walkKeys.has('ArrowRight')) walkState.pos.addScaledVector(right, spd);
+    if (walkKeys.has('KeyA') || walkKeys.has('ArrowLeft')) walkState.pos.addScaledVector(right, -spd);
+    if (walkKeys.has('KeyE')) walkState.pos.y = Math.min(3.5, walkState.pos.y + spd);
+    if (walkKeys.has('KeyQ')) walkState.pos.y = Math.max(0.2, walkState.pos.y - spd);
+    applyWalkCamera(internals.camera);
+  }
+
+  function bindEvents() {
+    // Hover contextual tips for Education Mode
+    const toolbar = document.getElementById('toolbar');
+    if (toolbar) {
+      toolbar.addEventListener('mouseover', e => {
+        if (!eduMode) return;
+        const btn = e.target.closest('button, select');
+        if (btn && btn.title) setEduTip(btn.textContent.trim() || '도구 설명', btn.title);
+      });
+    }
+
+    // Drag-and-drop asset placement onto 3D viewport
+    const cv = document.getElementById('canvas-container');
+    if (cv) {
+      cv.addEventListener('dragover', e => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('text/v10-asset')) e.preventDefault();
+      });
+      cv.addEventListener('drop', e => {
+        const kind = e.dataTransfer && e.dataTransfer.getData('text/v10-asset');
+        if (!kind) return;
+        e.preventDefault();
+        const internals = Scene3D.getInternals && Scene3D.getInternals();
+        let dropXY = null;
+        if (internals) {
+          const rect = cv.getBoundingClientRect();
+          const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+          const rc = new THREE.Raycaster();
+          rc.setFromCamera(ndc, internals.camera);
+          const hit = new THREE.Vector3();
+          const fz = (RobotCtrl.workcell && RobotCtrl.workcell.floorZ != null) ? RobotCtrl.workcell.floorZ : -400;
+          if (rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(fz / 1000)), hit)) {
+            const loc = internals.worldGroup.worldToLocal(hit.clone());
+            dropXY = { x: Math.max(-1800, Math.min(1800, loc.x * 1000)), y: Math.max(-1800, Math.min(1800, loc.y * 1000)) };
+          }
+        }
+        quickDropAsset(kind, dropXY);
+      });
+      // Walkthrough mouse look (capture phase blocks Scene3D orbit/pan/wheel interference)
+      cv.addEventListener('pointerdown', e => {
+        if (!walkActive) return;
+        e.stopPropagation();
+        if (e.button === 0) { walkState.dragging = true; walkState.lastX = e.clientX; walkState.lastY = e.clientY; }
+      }, true);
+      cv.addEventListener('wheel', e => {
+        if (!walkActive) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const step = e.deltaY < 0 ? 0.25 : -0.25;
+        if (walkState.pos) {
+          const fwd = new THREE.Vector3(Math.cos(walkState.yaw), 0, Math.sin(walkState.yaw)).normalize();
+          walkState.pos.addScaledVector(fwd, step);
+          const intr = Scene3D.getInternals && Scene3D.getInternals();
+          if (intr) applyWalkCamera(intr.camera);
+        }
+      }, { capture: true, passive: false });
+      window.addEventListener('pointermove', e => {
+        if (!walkActive || !walkState.dragging) return;
+        e.stopPropagation();
+        walkState.yaw += (e.clientX - walkState.lastX) * 0.0045;
+        walkState.pitch = Math.max(-1.1, Math.min(1.1, walkState.pitch - (e.clientY - walkState.lastY) * 0.0045));
+        walkState.lastX = e.clientX; walkState.lastY = e.clientY;
+        const internals = Scene3D.getInternals && Scene3D.getInternals();
+        if (internals) applyWalkCamera(internals.camera);
+      }, true);
+      window.addEventListener('pointerup', () => { walkState.dragging = false; }, true);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (!walkActive) return;
+      if (e.key === 'Escape') { e.preventDefault(); toggleWalkthrough(false); return; }
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault();
+        e.stopPropagation();
+        walkKeys.add(e.code);
+      }
+    }, true);
+    window.addEventListener('keyup', e => { walkKeys.delete(e.code); });
+  }
+
+  function init() {
+    V10Icons.hydrate(document);
+    try {
+      const savedTheme = localStorage.getItem('fanuc_rg_theme');
+      if (savedTheme === 'light') applyTheme('light');
+    } catch (_) {}
+    bindEvents();
+    if (typeof Scene3D !== 'undefined' && Scene3D.registerTickHook) Scene3D.registerTickHook(tickWalkthrough);
+    if (typeof ProcessPlugins !== 'undefined' && ProcessPlugins.init) ProcessPlugins.init();
+    if (typeof VisionSim !== 'undefined' && VisionSim.init) VisionSim.init();
+    if (typeof PathTools !== 'undefined' && PathTools.init) PathTools.init();
+    if (typeof ZdtMonitor !== 'undefined' && ZdtMonitor.init) ZdtMonitor.init();
+    if (typeof DeployWizard !== 'undefined' && DeployWizard.init) DeployWizard.init();
+    window.V10Icons = V10Icons;
+    window.V10Shell = V10Shell;
+  }
+
+  return {
+    init, escHtml, switchTab, toggleTheme, toggleEduMode, setEduTip, setActiveProcessBadge,
+    openDrawer, renderDrawer, closeAllDrawers, getActiveDrawer, openWorkcellEditor, openPlc,
+    runSelectedProgram, openQuickDrop, quickDropAsset, toggleWalkthrough
+  };
+})();
