@@ -1475,7 +1475,6 @@
     <div class="brand-title">
       <span class="fanuc-badge">FANUC</span>
       <span class="v10-ver-pill">ROBOGUIDE V10</span>
-      <span class="v10-proc-pill" id="v10-proc-pill" title="현재 활성 공정 플러그인"><span class="v10-proc-dot"></span><span id="v10-proc-name">HandlingPRO</span></span>
       <span id="brand-title-txt">Workcell1 : M-20iB/25 (R-30iB Plus)</span>
     </div>
     <div class="v10-top-actions">
@@ -1516,7 +1515,6 @@
         <button class="m-qbtn rst" onclick="RobotCtrl.reset();TP.render()" title="RESET">⟲</button>
         <button class="m-qbtn estop" id="m-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()" title="E-STOP">⛔</button>
       </div>
-      <button class="v10-hdr-btn" id="v10-edu-btn" onclick="V10Shell.toggleEduMode()" title="신입사원 교육 가이드 모드 켜기/끄기"><span class="v10-ico" data-ico="grad"></span><span>교육모드</span></button>
       <button class="v10-hdr-btn" id="v10-theme-btn" onclick="V10Shell.toggleTheme()" title="다크 / 라이트 테마 전환"><span class="v10-ico" data-ico="sun"></span><span id="v10-theme-lbl">라이트</span></button>
       <span id="sim-state-badge">MODE: T1</span>
       <select id="ui-device-mode" onchange="App.setDeviceMode(this.value)" title="화면 모드 (자동 / PC / 태블릿 / 모바일)">
@@ -1539,11 +1537,7 @@
     <div class="v10-ribbon-tabs">
       <div class="v10-rtab-list" role="tablist">
         <button class="v10-rtab active" data-rtab="home" onclick="V10Shell.switchTab('home')"><span class="v10-rtab-num">1</span>홈 · 셀구성</button>
-        <button class="v10-rtab" data-rtab="plugins" onclick="V10Shell.switchTab('plugins')"><span class="v10-rtab-num">2</span>공정 플러그인</button>
-        <button class="v10-rtab" data-rtab="vision" onclick="V10Shell.switchTab('vision')"><span class="v10-rtab-num">3</span>iRVision · 트래킹</button>
-        <button class="v10-rtab" data-rtab="path" onclick="V10Shell.switchTab('path')"><span class="v10-rtab-num">4</span>경로 · 최적화</button>
-        <button class="v10-rtab" data-rtab="zdt" onclick="V10Shell.switchTab('zdt')"><span class="v10-rtab-num">5</span>ZDT 예지보전</button>
-        <button class="v10-rtab" data-rtab="deploy" onclick="V10Shell.switchTab('deploy')"><span class="v10-rtab-num">6</span>실기 배포 · 교육</button>
+        <button class="v10-rtab" data-rtab="path" onclick="V10Shell.switchTab('path')"><span class="v10-rtab-num">2</span>경로 · 최적화</button>
       </div>
       <div class="v10-ribbon-tip" id="v10-tab-tip">1단계: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 셀을 구성합니다.</div>
     </div>
@@ -1588,33 +1582,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: PROCESS PLUGINS -->
-      <div class="v10-pane" data-rpane="plugins">
-        <div class="tb-group">
-          <button class="tb-btn" data-plug="handling" onclick="ProcessPlugins.open('handling')" title="자재 취급·이송·조립 자동화"><span class="v10-ico" data-ico="box"></span><span>HandlingPRO</span></button>
-          <button class="tb-btn" data-plug="weld" onclick="ProcessPlugins.open('weld')" title="아크 용접 토치각·전압/전류·3D 아크 시뮬레이션"><span class="v10-ico" data-ico="flame"></span><span>WeldPRO</span></button>
-          <button class="tb-btn" data-plug="spot" onclick="ProcessPlugins.open('spot')" title="차체 다점 스폿 용접 경로 및 충돌 회피"><span class="v10-ico" data-ico="crosshair"></span><span>SpotPRO</span></button>
-          <button class="tb-btn" data-plug="pallet" onclick="ProcessPlugins.open('pallet')" title="표준 적재 패턴 라이브러리 · 3D 팔레타이징"><span class="v10-ico" data-ico="layers"></span><span>PalletPRO</span></button>
-          <button class="tb-btn" data-plug="paint" onclick="ProcessPlugins.open('paint')" title="표면 영역 도장·분사폭·오버랩·3D 스프레이 팬"><span class="v10-ico" data-ico="droplet"></span><span>PaintPRO</span></button>
-          <button class="tb-btn" data-plug="irpick" onclick="ProcessPlugins.open('irpick')" title="고속 컨베이어 픽킹·멀티 로봇 부하분산"><span class="v10-ico" data-ico="activity"></span><span>iRPickPRO</span></button>
-          <button class="tb-btn" data-plug="chamfer" onclick="ProcessPlugins.open('chamfer')" title="부품 단면 디버링·모따기 힘 제어 경로"><span class="v10-ico" data-ico="scissors"></span><span>ChamferingPRO</span></button>
-        </div>
-      </div>
-
-      <!-- TAB 3: IRVISION & CONVEYOR TRACKING -->
-      <div class="v10-pane" data-rpane="vision">
-        <div class="tb-group">
-          <button class="tb-btn accent-btn" onclick="VisionSim.open('2d')" title="2D 비전 스냅샷 & PR[50] 오프셋 보정 픽킹"><span class="v10-ico" data-ico="camera"></span><span>2D 비전 보정</span></button>
-          <button class="tb-btn" onclick="VisionSim.open('3dv')" title="3DV 청색 패턴 깊이맵 & 빈 피킹(Bin Picking)"><span class="v10-ico" data-ico="scan"></span><span>3DV 빈 피킹</span></button>
-          <button class="tb-btn" onclick="VisionSim.open('track')" title="iRPickTool 컨베이어 트래킹 큐 & 써지/고갈 제어"><span class="v10-ico" data-ico="repeat"></span><span>iRPickTool 트래킹</span></button>
-        </div>
-        <div class="tb-group">
-          <button class="tb-btn" id="v10-cam-fov-btn" onclick="VisionSim.toggleCameraOverlay()" title="3D 가상 카메라 및 FOV 시야각 표시"><span class="v10-ico" data-ico="eye"></span><span>카메라 FOV</span></button>
-          <button class="tb-btn" onclick="VisionSim.randomizeParts2D()" title="부품 위치/회전 무작위 배치 (비전 테스트)"><span class="v10-ico" data-ico="shuffle"></span><span>부품 무작위 배치</span></button>
-        </div>
-      </div>
-
-      <!-- TAB 4: PATH AUTOMATION & OPTIMIZATION -->
+      <!-- TAB 2: PATH AUTOMATION & OPTIMIZATION -->
       <div class="v10-pane" data-rpane="path">
         <div class="tb-group">
           <button class="tb-btn accent-btn" id="v10-preview-btn" onclick="PathTools.toggleMotionPreview()" title="실행 전 J/L/C 이동 궤적 3D 즉시 미리보기"><span class="v10-ico" data-ico="route"></span><span>궤적 미리보기</span></button>
@@ -1633,31 +1601,6 @@
           <button class="tb-btn active" id="tb-frames" onclick="Scene3D.toggleOption('frames')" title="World / UF / UT 좌표계 표시"><span>좌표계</span></button>
           <button class="tb-btn" id="tb-env" onclick="Scene3D.toggleOption('envelope')" title="로봇 3D 최대 도달 작업영역"><span>작업영역</span></button>
           <button class="tb-btn" onclick="Scene3D.clearTrace()" title="3D 궤적 지우기"><span class="v10-ico" data-ico="trash"></span></button>
-        </div>
-      </div>
-
-      <!-- TAB 5: ZDT PREDICTIVE MAINTENANCE -->
-      <div class="v10-pane" data-rpane="zdt">
-        <div class="tb-group">
-          <button class="tb-btn accent-btn" onclick="ZdtMonitor.open('overview')" title="ZDT 6대 예지보전 항목 통합 모니터링"><span class="v10-ico" data-ico="shield"></span><span>ZDT 통합 대시보드</span></button>
-          <button class="tb-btn" onclick="ZdtMonitor.open('dcs')" title="DCS 안전 구역 3D 시각화 및 실시간 인터록 설정"><span class="v10-ico" data-ico="lock"></span><span>DCS 안전 파라미터</span></button>
-          <button class="tb-btn" onclick="ZdtMonitor.open('drives')" title="J1~J6 구동부 감속기·토크 및 주행 레일 모니터링"><span class="v10-ico" data-ico="activity"></span><span>구동부 · 토크 진단</span></button>
-          <button class="tb-btn" onclick="ZdtMonitor.open('consumables')" title="배터리·지능형 그리스·서보 캡 마모 상태 점검"><span class="v10-ico" data-ico="battery"></span><span>배터리 · 소모품</span></button>
-        </div>
-      </div>
-
-      <!-- TAB 6: REAL-ROBOT DEPLOY & TRAINING -->
-      <div class="v10-pane" data-rpane="deploy">
-        <div class="tb-group">
-          <button class="tb-btn accent-btn" onclick="DeployWizard.open(1)" title="캘리브레이션 → .TP 컴파일 → USB UD1/ 내보내기 → 안전 시운전 4단계 마법사"><span class="v10-ico" data-ico="rocket"></span><span>실기 배포 마법사 (4단계)</span></button>
-          <button class="tb-btn" onclick="App.exportTP()" title="선택 프로그램 .TP 실기 바이너리 저장"><span class="v10-ico" data-ico="download"></span><span>.TP 저장</span></button>
-          <button class="tb-btn" onclick="App.exportAllTP()" title="전체 프로그램 .TP USB 폴더 일괄 저장"><span class="v10-ico" data-ico="usb"></span><span>USB 일괄 내보내기</span></button>
-          <button class="tb-btn" onclick="App.openExportLS()" title=".LS ASCII 코드 보기/내보내기"><span class="v10-ico" data-ico="file"></span><span>.LS 보기</span></button>
-          <button class="tb-btn" onclick="App.restoreBackup()" title="전체 워크셀 백업 복원 (.json)"><span class="v10-ico" data-ico="upload"></span><span>백업 복원</span></button>
-        </div>
-        <div class="tb-group">
-          <button class="tb-btn" id="tb-lab" onclick="App.toggleLabPanel()" title="신입사원 단계별 실습 미션"><span class="v10-ico" data-ico="grad"></span><span>실습 미션</span></button>
-          <button class="tb-btn" onclick="App.openHelpModal()" title="iPendant 및 단축키 조작 가이드"><span class="v10-ico" data-ico="help"></span><span>조작 가이드</span></button>
         </div>
       </div>
     </div>
@@ -2032,13 +1975,9 @@
       </div>
 
       <div class="mt-card">
-        <div class="mt-title"><span>V10 공정 · 비전 · 진단 · 실기 배포</span></div>
+        <div class="mt-title"><span>V10 경로 · 테마</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn accent" onclick="App.setMobileTab('3d');ProcessPlugins.open('handling')">공정 플러그인</button>
-          <button class="mt-btn primary" onclick="App.setMobileTab('3d');VisionSim.open('2d')">iRVision 비전</button>
           <button class="mt-btn" onclick="App.setMobileTab('3d');PathTools.open('motionpro')">경로 · 최적화</button>
-          <button class="mt-btn" onclick="App.setMobileTab('3d');ZdtMonitor.open('overview')">ZDT 예지보전</button>
-          <button class="mt-btn run" onclick="App.setMobileTab('3d');DeployWizard.open(1)">실기 배포 마법사</button>
           <button class="mt-btn" onclick="V10Shell.toggleTheme()">다크/라이트 전환</button>
         </div>
       </div>

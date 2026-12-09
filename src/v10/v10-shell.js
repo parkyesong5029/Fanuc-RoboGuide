@@ -67,11 +67,7 @@ const V10Icons = (() => {
 const V10Shell = (() => {
   const TAB_TIPS = {
     home: '1단계 [홈 · 셀구성]: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 워크셀을 구축합니다.',
-    plugins: '2단계 [공정 플러그인]: 용접·스폿·팔레타이징·도장·고속픽킹 등 공정 전용 툴을 설정합니다.',
-    vision: '3단계 [iRVision · 트래킹]: 2D/3DV 가상 비전 센서와 컨베이어 트래킹으로 오차를 보정합니다.',
-    path: '4단계 [경로 · 최적화]: CAD-to-Path 생성, 궤적 미리보기, MotionPRO·Profiler·Reach Check로 최적화합니다.',
-    zdt: '5단계 [ZDT 예지보전]: DCS 안전 구역 인터록, 구동부 토크·감속기·배터리·그리스를 점검합니다.',
-    deploy: '6단계 [실기 배포 · 교육]: 캘리브레이션 확인 → .TP 컴파일 → USB(UD1/) 내보내기 → 안전 시운전 체크.'
+    path: '2단계 [경로 · 최적화]: CAD-to-Path 생성, 궤적 미리보기, MotionPRO·Profiler·Reach Check로 최적화합니다.'
   };
 
   let activeTab = 'home';
@@ -199,7 +195,7 @@ const V10Shell = (() => {
     const RC = RobotCtrl;
     const target = progName || RC.state.selProg;
     if (!target || !RC.programs[target]) {
-      App.hint('실행할 프로그램이 없습니다. 공정 플러그인이나 SELECT에서 프로그램을 먼저 선택·생성하세요.');
+      App.hint('실행할 프로그램이 없습니다. SELECT에서 프로그램을 먼저 선택·생성하세요.');
       return;
     }
     const vErr = RC.validateProgram(RC.programs[target]);
@@ -449,11 +445,7 @@ const V10Shell = (() => {
     } catch (_) {}
     bindEvents();
     if (typeof Scene3D !== 'undefined' && Scene3D.registerTickHook) Scene3D.registerTickHook(tickWalkthrough);
-    if (typeof ProcessPlugins !== 'undefined' && ProcessPlugins.init) ProcessPlugins.init();
-    if (typeof VisionSim !== 'undefined' && VisionSim.init) VisionSim.init();
     if (typeof PathTools !== 'undefined' && PathTools.init) PathTools.init();
-    if (typeof ZdtMonitor !== 'undefined' && ZdtMonitor.init) ZdtMonitor.init();
-    if (typeof DeployWizard !== 'undefined' && DeployWizard.init) DeployWizard.init();
     window.V10Icons = V10Icons;
     window.V10Shell = V10Shell;
   }

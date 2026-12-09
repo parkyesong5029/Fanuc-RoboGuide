@@ -11,10 +11,7 @@ const OUT_ROOT = path.join(ROOT, 'fanuc-roboguide.html');
 
 const JS_ORDER = [
   'v10-shell.js',
-  'v10-plugins.js',
-  'v10-vision.js',
-  'v10-path-tools.js',
-  'v10-zdt-deploy.js'
+  'v10-path-tools.js'
 ];
 
 function safeInlineScript(code) {
