@@ -1785,33 +1785,75 @@ body.theme-light .vp-hint-bottom {
   background: var(--v10-blue-soft); color: var(--v10-blue);
 }
 .v10-drw-body {
-  flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
+  flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
 }
 .v10-card {
   background: var(--v10-surface-2); border: 1px solid var(--v10-border);
   border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  min-width: 0; box-sizing: border-box;
 }
 .v10-card-hdr {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  font-size: 11.5px; font-weight: 700; color: var(--v10-text);
+  font-size: 11.5px; font-weight: 700; color: var(--v10-text); min-width: 0;
 }
 .v10-muted { font-size: 11px; color: var(--v10-text-muted); line-height: 1.48; }
-.v10-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.v10-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-.v10-field { display: flex; flex-direction: column; gap: 3px; }
-.v10-field label { font-size: 10.5px; font-weight: 600; color: var(--v10-text-muted); }
+.v10-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-width: 0; }
+.v10-grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-width: 0; }
+.v10-grid2 > *, .v10-grid3 > * { min-width: 0; }
+.v10-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.v10-field label { font-size: 10.5px; font-weight: 600; color: var(--v10-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v10-field input, .v10-field select {
-  height: 28px; padding: 0 7px; border-radius: 5px;
+  width: 100%; min-width: 0; box-sizing: border-box;
+  height: 28px; padding: 0 6px; border-radius: 5px;
   background: var(--v10-bg); color: var(--v10-text);
   border: 1px solid var(--v10-border); font-family: var(--v10-mono); font-size: 11.5px;
 }
 .v10-btn {
-  height: 31px; padding: 0 10px; border-radius: 6px;
+  min-width: 0; box-sizing: border-box;
+  height: 31px; padding: 0 8px; border-radius: 6px;
   background: var(--v10-surface-3); color: var(--v10-text);
-  border: 1px solid var(--v10-border); font-size: 11.5px; font-weight: 600;
-  font-family: var(--v10-font); display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid var(--v10-border); font-size: 11px; font-weight: 600;
+  font-family: var(--v10-font); display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
+/* Smart Surface Pick P / PR Target Selector + HUD */
+.v10-pick-box {
+  background: var(--v10-bg); border: 1px solid var(--v10-border); border-radius: 7px;
+  padding: 7px 8px; cursor: pointer; user-select: none; min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.v10-pick-box:hover { border-color: var(--v10-border-strong); }
+.v10-pick-box.active-p { border-color: #38bdf8; background: rgba(56, 189, 248, 0.10); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
+.v10-pick-box.active-pr { border-color: #f59e0b; background: rgba(245, 158, 11, 0.10); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+.v10-pick-box-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 700; color: var(--v10-text-muted); }
+.v10-pick-box-val { font-family: var(--v10-mono); font-size: 13px; font-weight: 800; color: var(--v10-text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v10-pick-box.active-p .v10-pick-box-val { color: #38bdf8; }
+.v10-pick-box.active-pr .v10-pick-box-val { color: #fbbf24; }
+.v10-pick-list {
+  max-height: 128px; overflow-y: auto; background: var(--v10-bg);
+  border: 1px solid var(--v10-border); border-radius: 6px; padding: 3px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v10-pick-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 4px 7px; border-radius: 4px; cursor: pointer; font-family: var(--v10-mono); font-size: 11px;
+  color: var(--v10-text); border: 1px solid transparent;
+}
+.v10-pick-item:hover { background: var(--v10-surface-3); }
+.v10-pick-item.sel-p { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #e0f2fe; font-weight: 700; }
+.v10-pick-item.sel-pr { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #fef3c7; font-weight: 700; }
+.v10-pick-hud {
+  position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
+  z-index: 46; pointer-events: none; display: none;
+  background: rgba(15, 23, 42, 0.90); color: #f8fafc;
+  border: 1px solid #38bdf8; border-radius: 8px; padding: 5px 12px;
+  font-family: var(--v10-mono); font-size: 11.5px; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); white-space: nowrap;
+}
+.v10-pick-hud.show { display: block; }
+.v10-pick-hud.snap-cyl { border-color: #f472b6; }
+.v10-pick-hud.snap-free { border-color: #4ade80; }
 .v10-btn:hover { border-color: var(--v10-border-strong); filter: brightness(1.06); }
 .v10-btn.primary { background: var(--v10-blue); border-color: var(--v10-blue); color: #fff; }
 .v10-btn.accent { background: var(--v10-accent); border-color: var(--v10-accent); color: var(--v10-accent-fg); font-weight: 700; }
@@ -2026,10 +2068,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       <div class="v10-pane" data-rpane="path">
         <div class="tb-group">
           <button class="tb-btn accent-btn" id="v10-preview-btn" onclick="PathTools.toggleMotionPreview()" title="실행 전 J/L/C 이동 궤적 3D 즉시 미리보기"><span class="v10-ico" data-ico="route"></span><span>궤적 미리보기</span></button>
-          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D CAD 표면/모서리 클릭으로 TP 경로 자동 생성"><span class="v10-ico" data-ico="pen"></span><span>CAD-to-Path</span></button>
-          <button class="tb-btn" onclick="PathTools.open('motionpro')" title="궤적 허용오차 내 속도/CNT 자동 최적화 (5~20% 단축)"><span class="v10-ico" data-ico="gauge"></span><span>MotionPRO</span></button>
-          <button class="tb-btn" onclick="PathTools.open('profiler')" title="TP 라인별 실행/대기 시간 및 병목 구간 분석"><span class="v10-ico" data-ico="bar"></span><span>Profiler</span></button>
-          <button class="tb-btn" onclick="PathTools.open('reach')" title="모든 포인트 IK 도달 가능성 일괄 점검"><span class="v10-ico" data-ico="target"></span><span>Reach Check</span></button>
+          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D 표면 클릭 피킹 및 CAD-to-Path 경로 생성"><span class="v10-ico" data-ico="pen"></span><span>표면 피킹 · CAD-Path</span></button>
         </div>
         <div class="tb-group">
           <button class="tb-btn active" id="tb-trace" onclick="Scene3D.toggleOption('trace')" title="실제 TCP 이동 궤적(TP Trace) 표시"><span>TP Trace</span></button>
@@ -2064,6 +2103,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
 
     <div id="viewport-wrap">
       <div id="canvas-container"></div>
+      <div id="v10-pick-hud" class="v10-pick-hud"></div>
       <div id="big-lcd-host"></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
@@ -2431,7 +2471,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       <div class="mt-card">
         <div class="mt-title"><span>V10 경로 · 테마</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn" onclick="App.setMobileTab('3d');PathTools.open('motionpro')">경로 · 최적화</button>
+          <button class="mt-btn" onclick="App.setMobileTab('3d');PathTools.open('cad2path')">표면 피킹</button>
           <button class="mt-btn" onclick="V10Shell.toggleTheme()">다크/라이트 전환</button>
         </div>
       </div>
@@ -2849,7 +2889,7 @@ const Scene3D = (() => {
   let robotRoot, floorGroup, cadGroup;
   let j1G, j2G, j3G, j4G, j5G, j6G, fingerL, fingerR, tcpTriad, teachBall;
   let uf1Triad, worldTriad, workspaceMesh, waypointsGroup, traceGroup;
-  let gripperGroup, customObjGroup, selHighlight, dimGuideGroup, drawPreview;
+  let gripperGroup, customObjGroup, selHighlight, dimGuideGroup, drawPreview, pickPreviewGroup;
   const cadMeshCache = new Map();
   const cadAABBCache = new Map();
   const cadTriGridCache = new Map();
@@ -2883,6 +2923,8 @@ const Scene3D = (() => {
   let traceColorMode = 'type'; // 'type' | 'speed' | 'accel'
   const tickHooks = [];
   let surfacePickCallback = null;
+  let surfacePickMetaProvider = null;
+  const pickHover = { faceKey: null, locked: true, enterLocal: null, lastRes: null };
   let ambLightRef = null, dirLightRef = null, fillLightRef = null, hemiLightRef = null;
 
   function makeLabelTexture(text, bg, fg, w = 256, h = 64) {
@@ -3221,6 +3263,8 @@ const Scene3D = (() => {
     worldGroup.add(dimGuideGroup);
     drawPreview = new THREE.Group();
     worldGroup.add(drawPreview);
+    pickPreviewGroup = new THREE.Group();
+    worldGroup.add(pickPreviewGroup);
 
     // World Origin Triad & User Frame UF[1] Triad
     worldTriad = makeTriad(0.18, 0.0045);
@@ -3394,15 +3438,17 @@ const Scene3D = (() => {
     if (o.shape === 'cylinder') {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, h, 28), mat);
       m.rotation.x = Math.PI / 2; m.position.z = h / 2;
+      m.userData.pickShape = { kind: 'cylinder', radius: dia / 2, height: h, axis: 'y' };
       m.castShadow = true; m.receiveShadow = true; inner.add(m);
     } else if (o.shape === 'sphere') {
       const m = new THREE.Mesh(new THREE.SphereGeometry(dia / 2, 24, 18), mat);
       m.position.z = dia / 2;
+      m.userData.pickShape = { kind: 'sphere', radius: dia / 2 };
       m.castShadow = true; m.receiveShadow = true; inner.add(m);
     } else if (o.shape === 'table') {
       const topT = Math.min(0.032, h * 0.4);
       const top = new THREE.Mesh(new THREE.BoxGeometry(w, d, topT), mat);
-      top.position.z = h - topT / 2; top.castShadow = true; top.receiveShadow = true; inner.add(top);
+      top.position.z = h - topT / 2; top.userData.pickShape = { kind: 'box', w, d, h: topT }; top.castShadow = true; top.receiveShadow = true; inner.add(top);
       const legH = h - topT;
       if (legH > 0.02) {
         const lt = Math.min(0.04, Math.min(w, d) * 0.14);
@@ -3411,7 +3457,7 @@ const Scene3D = (() => {
         const ox = Math.max(0, w / 2 - lt), oy = Math.max(0, d / 2 - lt);
         for (const lx of [-ox, ox]) for (const ly of [-oy, oy]) {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, ly, legH / 2); leg.castShadow = true; inner.add(leg);
+          leg.position.set(lx, ly, legH / 2); leg.userData.pickShape = { kind: 'box', w: lt, d: lt, h: legH }; leg.castShadow = true; inner.add(leg);
         }
       }
     } else if (o.shape === 'fence') {
@@ -3419,22 +3465,23 @@ const Scene3D = (() => {
       const panelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4, transparent: true, opacity: Math.min(0.45, op * 0.5) });
       const pThick = Math.min(0.04, Math.max(w, d) * 0.1);
       const panel = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), panelMat);
-      panel.position.z = h / 2; inner.add(panel);
+      panel.position.z = h / 2; panel.userData.pickShape = { kind: 'box', w, d, h }; inner.add(panel);
       const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, d, h)), new THREE.LineBasicMaterial({ color: o.color || '#facc15' }));
       edge.position.z = h / 2; inner.add(edge);
-      const railTop = new THREE.Mesh(new THREE.BoxGeometry(w, d, Math.min(0.035, h * 0.08)), postMat);
-      railTop.position.z = h - Math.min(0.0175, h * 0.04); inner.add(railTop);
-      const railBot = new THREE.Mesh(new THREE.BoxGeometry(w, d, Math.min(0.035, h * 0.08)), postMat);
-      railBot.position.z = Math.min(0.0175, h * 0.04); inner.add(railBot);
+      const railH = Math.min(0.035, h * 0.08);
+      const railTop = new THREE.Mesh(new THREE.BoxGeometry(w, d, railH), postMat);
+      railTop.position.z = h - railH / 2; railTop.userData.pickShape = { kind: 'box', w, d, h: railH }; inner.add(railTop);
+      const railBot = new THREE.Mesh(new THREE.BoxGeometry(w, d, railH), postMat);
+      railBot.position.z = railH / 2; railBot.userData.pickShape = { kind: 'box', w, d, h: railH }; inner.add(railBot);
       if (w >= d) {
         for (const px of [-w / 2 + pThick / 2, w / 2 - pThick / 2]) {
           const post = new THREE.Mesh(new THREE.BoxGeometry(pThick, Math.max(d, pThick), h), postMat);
-          post.position.set(px, 0, h / 2); post.castShadow = true; inner.add(post);
+          post.position.set(px, 0, h / 2); post.userData.pickShape = { kind: 'box', w: pThick, d: Math.max(d, pThick), h }; post.castShadow = true; inner.add(post);
         }
       } else {
         for (const py of [-d / 2 + pThick / 2, d / 2 - pThick / 2]) {
           const post = new THREE.Mesh(new THREE.BoxGeometry(Math.max(w, pThick), pThick, h), postMat);
-          post.position.set(0, py, h / 2); post.castShadow = true; inner.add(post);
+          post.position.set(0, py, h / 2); post.userData.pickShape = { kind: 'box', w: Math.max(w, pThick), d: pThick, h }; post.castShadow = true; inner.add(post);
         }
       }
     } else if (o.shape === 'conveyor') {
@@ -3442,9 +3489,9 @@ const Scene3D = (() => {
       const railMat = new THREE.MeshStandardMaterial({ color: o.color || '#334155', roughness: 0.4, metalness: 0.6, transparent: trans, opacity: op });
       const beltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1, transparent: trans, opacity: op });
       const frame = new THREE.Mesh(new THREE.BoxGeometry(w, d, deckH), railMat);
-      frame.position.z = h - deckH / 2; frame.castShadow = true; frame.receiveShadow = true; inner.add(frame);
+      frame.position.z = h - deckH / 2; frame.userData.pickShape = { kind: 'box', w, d, h: deckH }; frame.castShadow = true; frame.receiveShadow = true; inner.add(frame);
       const belt = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, d * 0.86, 0.008), beltMat);
-      belt.position.z = h + 0.002; belt.receiveShadow = true; inner.add(belt);
+      belt.position.z = h + 0.002; belt.userData.pickShape = { kind: 'box', w: w * 0.96, d: d * 0.86, h: 0.008 }; belt.receiveShadow = true; inner.add(belt);
       const legH = h - deckH;
       if (legH > 0.02) {
         const lt = Math.min(0.036, Math.min(w, d) * 0.15);
@@ -3453,12 +3500,12 @@ const Scene3D = (() => {
         const ox = Math.max(0, w / 2 - lt), oy = Math.max(0, d / 2 - lt);
         for (const lx of [-ox, ox]) for (const ly of [-oy, oy]) {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, ly, legH / 2); leg.castShadow = true; inner.add(leg);
+          leg.position.set(lx, ly, legH / 2); leg.userData.pickShape = { kind: 'box', w: lt, d: lt, h: legH }; leg.castShadow = true; inner.add(leg);
         }
       }
     } else {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat);
-      m.position.z = h / 2; m.castShadow = true; m.receiveShadow = true; inner.add(m);
+      m.position.z = h / 2; m.userData.pickShape = { kind: 'box', w, d, h }; m.castShadow = true; m.receiveShadow = true; inner.add(m);
     }
 
     inner.position.z = -effH / 2;
@@ -4030,15 +4077,19 @@ const Scene3D = (() => {
     ]);
     defs.forEach(d => {
       const h = Math.max(8, d.h || 48);
-      let geo;
+      let geo, pickShape;
       if (d.shape === 'cylinder') {
         const dia = Math.max(8, d.dia || d.w || 48);
         geo = new THREE.CylinderGeometry(dia / 2000, dia / 2000, h / 1000, 20);
         geo.rotateX(Math.PI / 2);
+        pickShape = { kind: 'cylinder', radius: dia / 2000, height: h / 1000, axis: 'z' };
       } else {
-        geo = new THREE.BoxGeometry(Math.max(8, d.w || 48) / 1000, Math.max(8, d.d || 48) / 1000, h / 1000);
+        const pw = Math.max(8, d.w || 48) / 1000, pd = Math.max(8, d.d || 48) / 1000;
+        geo = new THREE.BoxGeometry(pw, pd, h / 1000);
+        pickShape = { kind: 'box', w: pw, d: pd, h: h / 1000 };
       }
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: d.color || '#ef4444', roughness: 0.35, metalness: 0.2 }));
+      mesh.userData.pickShape = pickShape;
       const cz = (d.zBase != null ? d.zBase : (d.z != null ? d.z - h / 2 : 104)) + h / 2;
       mesh.position.set((d.x || 0) / 1000, (d.y || 0) / 1000, cz / 1000);
       mesh.castShadow = true; mesh.receiveShadow = true;
@@ -4697,7 +4748,17 @@ const Scene3D = (() => {
         }
         return;
       }
-      if (!camState.dragging && !camState.panning) return;
+      if (!camState.dragging && !camState.panning) {
+        if (surfacePickCallback) {
+          const rect = dom.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            resolveSmartSurfacePick(e.clientX, e.clientY, rect, true);
+          } else {
+            clearPickHover();
+          }
+        }
+        return;
+      }
       const dx = e.clientX - camState.lastX;
       const dy = e.clientY - camState.lastY;
       camState.lastX = e.clientX; camState.lastY = e.clientY;
@@ -4751,18 +4812,14 @@ const Scene3D = (() => {
           const rect = dom.getBoundingClientRect();
           if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
             if (surfacePickCallback) {
-              const ndcP = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-              raycaster.setFromCamera(ndcP, camera);
-              const pickTargets = [];
-              if (customObjGroup) pickTargets.push(...customObjGroup.children);
-              if (cadGroup) pickTargets.push(...cadGroup.children);
-              parts.forEach(p => { if (p.mesh) pickTargets.push(p.mesh); });
-              const pHits = raycaster.intersectObjects(pickTargets, true).filter(h => {
-                let p = h.object; while (p) { if (p.visible === false) return false; p = p.parent; } return true;
-              });
-              if (pHits.length > 0) {
-                const loc = worldGroup.worldToLocal(pHits[0].point.clone());
-                surfacePickCallback({ x: +(loc.x * 1000).toFixed(1), y: +(loc.y * 1000).toFixed(1), z: +(loc.z * 1000).toFixed(1), hit: pHits[0] });
+              const res = resolveSmartSurfacePick(e.clientX, e.clientY, rect, false);
+              if (res) {
+                surfacePickCallback({
+                  x: res.x, y: res.y, z: res.z,
+                  rawX: res.rawX, rawY: res.rawY, rawZ: res.rawZ,
+                  snapType: res.snapType, snapLabel: res.snapLabel,
+                  hit: res.hit
+                });
                 pointerDownXY = null;
                 camState.dragging = false; camState.panning = false; camState.draggingBall = false;
                 return;
@@ -4834,10 +4891,451 @@ const Scene3D = (() => {
   }
 
   function registerTickHook(fn) { if (typeof fn === 'function' && !tickHooks.includes(fn)) tickHooks.push(fn); }
-  function setSurfacePickCallback(fn) {
+
+  // ---- Smart 3D Surface Pick Engine (Face Center Snap + Proportional Release + Cylinder Center Catch) ----
+  function pickToRobotPt(mesh, vLocal) {
+    return worldGroup.worldToLocal(vLocal.clone().applyMatrix4(mesh.matrixWorld));
+  }
+  function makeOrthoBasis(n) {
+    const nn = n.clone().normalize();
+    const ref = Math.abs(nn.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+    const u = new THREE.Vector3().crossVectors(ref, nn).normalize();
+    const v = new THREE.Vector3().crossVectors(nn, u).normalize();
+    return { n: nn, u, v };
+  }
+  function analyzeCadMeshHit(mesh, hit) {
+    const geo = mesh.geometry;
+    const pos = geo && geo.attributes && geo.attributes.position;
+    if (!pos || !hit.face) return null;
+    const idx = geo.index;
+    const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
+    if (triCount <= 0) return null;
+    const hitLocal = mesh.worldToLocal(hit.point.clone());
+    const n0 = hit.face.normal.clone().normalize();
+    const d0 = hitLocal.dot(n0);
+    const step = triCount > 18000 ? Math.ceil(triCount / 18000) : 1;
+
+    const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+    const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), tn = new THREE.Vector3(), mid = new THREE.Vector3();
+    const basis0 = makeOrthoBasis(n0);
+    let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity, coplanarCnt = 0;
+    const curvedTris = [];
+    const axisAccum = new THREE.Vector3();
+    let axisVotes = 0;
+
+    // Estimate mesh characteristic scale for proximity tolerance
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const bbSize = new THREE.Vector3();
+    if (geo.boundingBox) geo.boundingBox.getSize(bbSize);
+    const maxDim = Math.max(0.01, bbSize.x, bbSize.y, bbSize.z);
+    const planeTol = Math.max(0.0015, maxDim * 0.004);
+    const curvNearDist = Math.max(0.08, maxDim * 0.45);
+
+    for (let t = 0; t < triCount; t += step) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3;
+      const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      va.fromBufferAttribute(pos, i0);
+      vb.fromBufferAttribute(pos, i1);
+      vc.fromBufferAttribute(pos, i2);
+      e1.subVectors(vb, va);
+      e2.subVectors(vc, va);
+      tn.crossVectors(e1, e2);
+      const area2 = tn.length();
+      if (area2 < 1e-10) continue;
+      tn.divideScalar(area2);
+      const dot = tn.dot(n0);
+      mid.copy(va).add(vb).add(vc).multiplyScalar(1 / 3);
+
+      if (dot > 0.992 && Math.abs(mid.dot(n0) - d0) <= planeTol) {
+        coplanarCnt++;
+        for (const p of [va, vb, vc]) {
+          const pu = p.dot(basis0.u), pv = p.dot(basis0.v);
+          if (pu < uMin) uMin = pu; if (pu > uMax) uMax = pu;
+          if (pv < vMin) vMin = pv; if (pv > vMax) vMax = pv;
+        }
+      } else if (dot > 0.25 && dot <= 0.992 && mid.distanceTo(hitLocal) <= curvNearDist) {
+        const cr = new THREE.Vector3().crossVectors(n0, tn);
+        const cl = cr.length();
+        if (cl > 0.05) {
+          cr.divideScalar(cl);
+          if (axisVotes > 0 && cr.dot(axisAccum) < 0) cr.negate();
+          axisAccum.add(cr);
+          axisVotes++;
+        }
+        curvedTris.push({ mid: mid.clone(), n: tn.clone() });
+      }
+    }
+
+    const flatLenU = coplanarCnt > 0 ? Math.max(0.002, uMax - uMin) : 0;
+    const flatLenV = coplanarCnt > 0 ? Math.max(0.002, vMax - vMin) : 0;
+    const isNarrowStrip = coplanarCnt === 0 || Math.min(flatLenU, flatLenV) < Math.max(flatLenU, flatLenV) * 0.24;
+
+    // Detect curved cylindrical/column surface on CAD mesh
+    if (axisVotes >= 3 && isNarrowStrip && axisAccum.lengthSq() > 1e-6) {
+      const A = axisAccum.normalize();
+      const cylBasis = makeOrthoBasis(A);
+      // Re-scan curved triangles perpendicular to axis A near hit to fit exact cylinder center via 2D normal least-squares
+      let sXX = 0, sXY = 0, sYY = 0, bX = 0, bY = 0;
+      let aMin = Infinity, aMax = -Infinity, fitCnt = 0;
+      const hitA = hitLocal.dot(A);
+      const pts2d = [];
+      for (let t = 0; t < triCount; t += step) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        va.fromBufferAttribute(pos, i0); vb.fromBufferAttribute(pos, i1); vc.fromBufferAttribute(pos, i2);
+        e1.subVectors(vb, va); e2.subVectors(vc, va); tn.crossVectors(e1, e2);
+        const area2 = tn.length(); if (area2 < 1e-10) continue;
+        tn.divideScalar(area2);
+        if (Math.abs(tn.dot(A)) > 0.16) continue;
+        mid.copy(va).add(vb).add(vc).multiplyScalar(1 / 3);
+        if (mid.distanceTo(hitLocal) > maxDim * 0.85) continue;
+        // 2D tangent vector t = (-ny, nx) perpendicular to normal (nx, ny) -> normal line: t . (c - m) = 0
+        const nx = tn.dot(cylBasis.u), ny = tn.dot(cylBasis.v);
+        const nLen = Math.hypot(nx, ny);
+        if (nLen < 0.5) continue;
+        const tx = -ny / nLen, ty = nx / nLen;
+        const mx = mid.dot(cylBasis.u), my = mid.dot(cylBasis.v);
+        const rhs = tx * mx + ty * my;
+        sXX += tx * tx; sXY += tx * ty; sYY += ty * ty;
+        bX += tx * rhs; bY += ty * rhs;
+        pts2d.push({ mx, my });
+        for (const p of [va, vb, vc]) {
+          const pa = p.dot(A);
+          if (pa < aMin) aMin = pa; if (pa > aMax) aMax = pa;
+        }
+        fitCnt++;
+      }
+      const det = sXX * sYY - sXY * sXY;
+      if (fitCnt >= 6 && Math.abs(det) > 1e-6) {
+        const cu = (sYY * bX - sXY * bY) / det;
+        const cv = (-sXY * bX + sXX * bY) / det;
+        let rSum = 0;
+        for (let k = 0; k < pts2d.length; k++) rSum += Math.hypot(pts2d[k].mx - cu, pts2d[k].my - cv);
+        const avgR = rSum / pts2d.length;
+        if (avgR > 0.002 && avgR < maxDim * 2.5) {
+          const aMid = isFinite(aMin) && isFinite(aMax) ? (aMin + aMax) * 0.5 : hitA;
+          const cLocal = new THREE.Vector3()
+            .addScaledVector(cylBasis.u, cu)
+            .addScaledVector(cylBasis.v, cv)
+            .addScaledVector(A, aMid);
+          const centerR = pickToRobotPt(mesh, cLocal);
+          const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+          const axisEndR = pickToRobotPt(mesh, A);
+          const axisR = axisEndR.clone().sub(originR).normalize();
+          const radScale = pickToRobotPt(mesh, cylBasis.u).distanceTo(originR);
+          const axScale = axisEndR.distanceTo(originR);
+          const cylH = Math.max(0.01, (aMax - aMin) * axScale);
+          const cylR = avgR * radScale;
+          const rb = makeOrthoBasis(axisR);
+          return {
+            faceKey: `${mesh.uuid}:cad-cyl:${Math.round(cu * 200)}:${Math.round(cv * 200)}`,
+            kind: 'cylinder',
+            label: '원기둥 중심',
+            center: centerR,
+            uAxis: rb.u, vAxis: rb.v, nAxis: axisR,
+            lenU: cylR * 2, lenV: Math.max(cylR * 2, cylH),
+            cylHeight: cylH, cylRadius: cylR
+          };
+        }
+      }
+    }
+
+    // Flat planar face cluster on CAD mesh
+    if (coplanarCnt > 0 && isFinite(uMin)) {
+      const cLocal = new THREE.Vector3()
+        .addScaledVector(basis0.u, (uMin + uMax) * 0.5)
+        .addScaledVector(basis0.v, (vMin + vMax) * 0.5)
+        .addScaledVector(n0, d0);
+      const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+      const uVecR = pickToRobotPt(mesh, basis0.u).sub(originR);
+      const vVecR = pickToRobotPt(mesh, basis0.v).sub(originR);
+      const nVecR = pickToRobotPt(mesh, n0).sub(originR).normalize();
+      const uScale = uVecR.length() || 1, vScale = vVecR.length() || 1;
+      return {
+        faceKey: `${mesh.uuid}:cad-face:${Math.round(n0.x * 10)}:${Math.round(n0.y * 10)}:${Math.round(n0.z * 10)}:${Math.round(d0 * 200)}`,
+        kind: 'face',
+        label: '면 중심',
+        center: pickToRobotPt(mesh, cLocal),
+        uAxis: uVecR.normalize(), vAxis: vVecR.normalize(), nAxis: nVecR,
+        lenU: flatLenU * uScale, lenV: flatLenV * vScale
+      };
+    }
+    return null;
+  }
+
+  function analyzeSurfaceFeature(hit) {
+    const mesh = hit.object;
+    const ps = mesh && mesh.userData && mesh.userData.pickShape;
+    const rawRobot = worldGroup.worldToLocal(hit.point.clone());
+    const nLocal = hit.face ? hit.face.normal.clone().normalize() : new THREE.Vector3(0, 0, 1);
+    const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+
+    if (ps && ps.kind === 'cylinder') {
+      const axLocal = ps.axis === 'z' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+      const dot = nLocal.dot(axLocal);
+      const axVecR = pickToRobotPt(mesh, axLocal).sub(originR);
+      const axScale = axVecR.length() || 1;
+      const axDirR = axVecR.clone().normalize();
+      const rb = makeOrthoBasis(axDirR);
+      if (Math.abs(dot) > 0.85) {
+        // Circular end cap (top / bottom) -> snap to circular face center
+        const sgn = dot >= 0 ? 1 : -1;
+        const cLocal = axLocal.clone().multiplyScalar(sgn * ps.height * 0.5);
+        return {
+          faceKey: `${mesh.uuid}:cyl-cap:${sgn}`,
+          kind: 'face',
+          label: '원판 중심',
+          center: pickToRobotPt(mesh, cLocal),
+          uAxis: rb.u, vAxis: rb.v, nAxis: axDirR.clone().multiplyScalar(sgn),
+          lenU: ps.radius * 2, lenV: ps.radius * 2
+        };
+      }
+      // Curved side wall -> snap to cylinder center (axis center)
+      return {
+        faceKey: `${mesh.uuid}:cyl-side`,
+        kind: 'cylinder',
+        label: '원기둥 중심',
+        center: originR.clone(),
+        uAxis: rb.u, vAxis: rb.v, nAxis: axDirR,
+        lenU: ps.radius * 2, lenV: Math.max(ps.radius * 2, ps.height * axScale),
+        cylHeight: ps.height * axScale, cylRadius: ps.radius
+      };
+    }
+
+    if (ps && ps.kind === 'sphere') {
+      const rb = makeOrthoBasis(new THREE.Vector3(0, 0, 1));
+      return {
+        faceKey: `${mesh.uuid}:sphere`,
+        kind: 'cylinder',
+        label: '구 중심',
+        center: originR.clone(),
+        uAxis: rb.u, vAxis: rb.v, nAxis: new THREE.Vector3(0, 0, 1),
+        lenU: ps.radius * 2, lenV: ps.radius * 2,
+        cylHeight: ps.radius * 2, cylRadius: ps.radius
+      };
+    }
+
+    if ((ps && ps.kind === 'box') || (mesh.geometry && mesh.geometry.type === 'BoxGeometry')) {
+      const geo = mesh.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      const cLocal = new THREE.Vector3(), sz = new THREE.Vector3();
+      bb.getCenter(cLocal); bb.getSize(sz);
+      const ax = Math.abs(nLocal.x), ay = Math.abs(nLocal.y), az = Math.abs(nLocal.z);
+      let axisKey = 'z', sgn = 1, uLoc, vLoc, nLoc, lenU, lenV;
+      if (ax >= ay && ax >= az) {
+        axisKey = 'x'; sgn = nLocal.x >= 0 ? 1 : -1;
+        cLocal.x = sgn > 0 ? bb.max.x : bb.min.x;
+        uLoc = new THREE.Vector3(0, 1, 0); vLoc = new THREE.Vector3(0, 0, 1); nLoc = new THREE.Vector3(sgn, 0, 0);
+        lenU = sz.y; lenV = sz.z;
+      } else if (ay >= ax && ay >= az) {
+        axisKey = 'y'; sgn = nLocal.y >= 0 ? 1 : -1;
+        cLocal.y = sgn > 0 ? bb.max.y : bb.min.y;
+        uLoc = new THREE.Vector3(1, 0, 0); vLoc = new THREE.Vector3(0, 0, 1); nLoc = new THREE.Vector3(0, sgn, 0);
+        lenU = sz.x; lenV = sz.z;
+      } else {
+        axisKey = 'z'; sgn = nLocal.z >= 0 ? 1 : -1;
+        cLocal.z = sgn > 0 ? bb.max.z : bb.min.z;
+        uLoc = new THREE.Vector3(1, 0, 0); vLoc = new THREE.Vector3(0, 1, 0); nLoc = new THREE.Vector3(0, 0, sgn);
+        lenU = sz.x; lenV = sz.y;
+      }
+      const uVecR = pickToRobotPt(mesh, uLoc).sub(originR);
+      const vVecR = pickToRobotPt(mesh, vLoc).sub(originR);
+      const nVecR = pickToRobotPt(mesh, nLoc).sub(originR).normalize();
+      return {
+        faceKey: `${mesh.uuid}:box:${axisKey}:${sgn}`,
+        kind: 'face',
+        label: '면 중심',
+        center: pickToRobotPt(mesh, cLocal),
+        uAxis: uVecR.clone().normalize(), vAxis: vVecR.clone().normalize(), nAxis: nVecR,
+        lenU: lenU * (uVecR.length() || 1), lenV: lenV * (vVecR.length() || 1)
+      };
+    }
+
+    // Imported 3D CAD mesh (.STL / .OBJ / .GLB)
+    const cadFeat = analyzeCadMeshHit(mesh, hit);
+    if (cadFeat) return cadFeat;
+
+    // Fallback: raw point
+    const rb = makeOrthoBasis(new THREE.Vector3(0, 0, 1));
+    return { faceKey: `${mesh.uuid}:raw`, kind: 'free', label: '자유 표면', center: rawRobot.clone(), uAxis: rb.u, vAxis: rb.v, nAxis: rb.n, lenU: 0.05, lenV: 0.05 };
+  }
+
+  function renderSmartPickPreview(res) {
+    if (!pickPreviewGroup) return;
+    disposeGroup(pickPreviewGroup);
+    if (!res) return;
+    const pt = res.finalLocal;
+    const isCyl = res.snapType === 'cylinder';
+    const isFace = res.snapType === 'face';
+    const col = isCyl ? 0xf472b6 : (isFace ? 0x38bdf8 : 0x4ade80);
+    const matDot = new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.96 });
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(isCyl || isFace ? 0.013 : 0.009, 16, 16), matDot);
+    sp.position.copy(pt); sp.renderOrder = 999;
+    pickPreviewGroup.add(sp);
+
+    // Target ring oriented to surface/axis normal
+    const ringGeo = new THREE.RingGeometry(0.019, 0.026, 28);
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.9 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.copy(pt);
+    if (res.feat && res.feat.nAxis) {
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), res.feat.nAxis.clone().normalize());
+      ring.quaternion.copy(q);
+    }
+    ring.renderOrder = 998;
+    pickPreviewGroup.add(ring);
+
+    // If snapped to cylinder center, draw glowing axis line through cylinder center
+    if (isCyl && res.feat && res.feat.nAxis) {
+      const halfH = Math.max(0.03, (res.feat.cylHeight || 0.1) * 0.6);
+      const pA = pt.clone().addScaledVector(res.feat.nAxis, -halfH);
+      const pB = pt.clone().addScaledVector(res.feat.nAxis, halfH);
+      const axLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([pA, pB]),
+        new THREE.LineBasicMaterial({ color: 0xf472b6, depthTest: false, transparent: true, opacity: 0.85 })
+      );
+      axLine.renderOrder = 997;
+      pickPreviewGroup.add(axLine);
+    }
+
+    // Guide line from raw mouse hit on surface to snapped center
+    if ((isFace || isCyl) && res.rawLocal && res.rawLocal.distanceTo(pt) > 0.004) {
+      const gLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([res.rawLocal, pt]),
+        new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 0.012, gapSize: 0.008, depthTest: false, transparent: true, opacity: 0.85 })
+      );
+      gLine.computeLineDistances();
+      gLine.renderOrder = 997;
+      pickPreviewGroup.add(gLine);
+    }
+  }
+
+  function updatePickHud(res) {
+    const hud = document.getElementById('v10-pick-hud');
+    if (!hud) return;
+    if (!surfacePickCallback) {
+      hud.classList.remove('show', 'snap-cyl', 'snap-free');
+      return;
+    }
+    const meta = typeof surfacePickMetaProvider === 'function' ? surfacePickMetaProvider() : null;
+    const targetTxt = meta && meta.targetLabel ? ` | 대상: ${meta.targetLabel}` : '';
+    const zOff = meta && typeof meta.zOff === 'number' ? meta.zOff : 0;
+    const zOffTag = zOff !== 0 ? ` | Z오프셋:${zOff > 0 ? '+' : ''}${zOff}` : '';
+    hud.classList.add('show');
+    hud.classList.toggle('snap-cyl', !!(res && res.snapType === 'cylinder'));
+    hud.classList.toggle('snap-free', !!(res && res.snapType === 'free'));
+    if (!res) {
+      hud.textContent = `🎯 표면 클릭 피킹 대기중 — 장애물/워크/CAD 표면에 마우스를 올리세요${targetTxt}${zOffTag}`;
+      return;
+    }
+    const badge = res.snapType === 'cylinder' ? `⊙ ${res.snapLabel}` : (res.snapType === 'face' ? `⊙ ${res.snapLabel}` : '• 자유 표면');
+    const effZ = res.z + zOff;
+    const zStr = zOff !== 0 ? `${effZ.toFixed(1)}(${res.z.toFixed(1)}${zOff > 0 ? '+' : ''}${zOff})` : res.z.toFixed(1);
+    hud.textContent = `🎯 [${badge}] X:${res.x.toFixed(1)} Y:${res.y.toFixed(1)} Z:${zStr} mm${targetTxt} (현재 로봇 방향 유지)`;
+  }
+
+  function clearPickHover() {
+    pickHover.faceKey = null;
+    pickHover.locked = true;
+    pickHover.enterLocal = null;
+    pickHover.lastRes = null;
+    if (pickPreviewGroup) disposeGroup(pickPreviewGroup);
+    updatePickHud(null);
+  }
+
+  function resolveSmartSurfacePick(clientX, clientY, rect, isHover) {
+    const ndcP = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndcP, camera);
+    const pickTargets = [];
+    if (customObjGroup) pickTargets.push(...customObjGroup.children);
+    if (cadGroup) pickTargets.push(...cadGroup.children);
+    parts.forEach(p => { if (p.mesh) pickTargets.push(p.mesh); });
+    const pHits = raycaster.intersectObjects(pickTargets, true).filter(h => {
+      if (!h.object || !h.object.isMesh) return false;
+      let p = h.object; while (p) { if (p.visible === false) return false; p = p.parent; } return true;
+    });
+    if (pHits.length === 0) {
+      if (isHover) clearPickHover();
+      return null;
+    }
+    const hit = pHits[0];
+    const rawLocal = worldGroup.worldToLocal(hit.point.clone());
+    const feat = analyzeSurfaceFeature(hit);
+    const clampV = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    if (feat.kind === 'free') {
+      pickHover.faceKey = feat.faceKey;
+      pickHover.locked = false;
+      pickHover.enterLocal = rawLocal.clone();
+    } else if (pickHover.faceKey !== feat.faceKey) {
+      // Entered a new face or cylinder -> automatically catch its center!
+      pickHover.faceKey = feat.faceKey;
+      pickHover.locked = true;
+      pickHover.enterLocal = rawLocal.clone();
+    } else if (pickHover.enterLocal) {
+      const dEnter = rawLocal.clone().sub(pickHover.enterLocal);
+      const dCenter = rawLocal.clone().sub(feat.center);
+      if (feat.kind === 'cylinder') {
+        const span = Math.max(feat.lenU || 0.05, feat.lenV || 0.05);
+        const relR = clampV(span * 0.34, 0.020, 0.24);
+        const moveDist = dEnter.length();
+        const axialOff = Math.abs(dCenter.dot(feat.nAxis));
+        const coreH = clampV((feat.cylHeight || span) * 0.16, 0.010, 0.09);
+        if (pickHover.locked) {
+          if (moveDist > relR && axialOff > coreH) pickHover.locked = false;
+        } else {
+          if (axialOff < coreH * 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
+        }
+      } else {
+        // Planar face: release threshold proportional to face width/length!
+        const relU = clampV((feat.lenU || 0.05) * 0.26, 0.014, 0.22);
+        const relV = clampV((feat.lenV || 0.05) * 0.26, 0.014, 0.22);
+        const coreU = clampV((feat.lenU || 0.05) * 0.14, 0.008, 0.085);
+        const coreV = clampV((feat.lenV || 0.05) * 0.14, 0.008, 0.085);
+        const normMove = Math.hypot(dEnter.dot(feat.uAxis) / relU, dEnter.dot(feat.vAxis) / relV);
+        const normCore = Math.hypot(dCenter.dot(feat.uAxis) / coreU, dCenter.dot(feat.vAxis) / coreV);
+        if (pickHover.locked) {
+          if (normMove > 1.0 && normCore > 1.0) pickHover.locked = false;
+        } else {
+          if (normCore < 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
+        }
+      }
+    }
+
+    const snapType = (feat.kind !== 'free' && pickHover.locked) ? feat.kind : 'free';
+    const finalLocal = snapType !== 'free' ? feat.center.clone() : rawLocal.clone();
+    const res = {
+      x: +(finalLocal.x * 1000).toFixed(1),
+      y: +(finalLocal.y * 1000).toFixed(1),
+      z: +(finalLocal.z * 1000).toFixed(1),
+      rawX: +(rawLocal.x * 1000).toFixed(1),
+      rawY: +(rawLocal.y * 1000).toFixed(1),
+      rawZ: +(rawLocal.z * 1000).toFixed(1),
+      snapType,
+      snapLabel: snapType !== 'free' ? feat.label : '자유 표면',
+      finalLocal,
+      rawLocal,
+      feat,
+      hit
+    };
+    pickHover.lastRes = res;
+    renderSmartPickPreview(res);
+    updatePickHud(res);
+    return res;
+  }
+
+  function setSurfacePickCallback(fn, metaProvider) {
     surfacePickCallback = typeof fn === 'function' ? fn : null;
+    surfacePickMetaProvider = typeof metaProvider === 'function' ? metaProvider : null;
     const c = document.getElementById('canvas-container');
     if (c) c.classList.toggle('draw-cursor', !!surfacePickCallback || drawState.active);
+    clearPickHover();
+  }
+  function refreshSurfacePickHud() {
+    updatePickHud(pickHover.lastRes);
   }
   function setTraceColorMode(mode) { traceColorMode = ['type', 'speed', 'accel'].includes(mode) ? mode : 'type'; }
   function getTraceColorMode() { return traceColorMode; }
@@ -4895,7 +5393,7 @@ const Scene3D = (() => {
     init, rebuildRobot, updateRobotPose, testPoseCollision, setGripperState, resetParts, renderWaypoints,
     clearTrace, toggleOption, toggleTeachBall, setCameraPreset, zoomBy, updatePartSensor, updateFrames,
     applyWorkcell, rebuildGripper, rebuildObjects, rebuildCads, getCadAABB, parseCadFileTest, selectObject, selectCad, setDrawMode, getObjAABB, showDimGuide,
-    getInternals, registerTickHook, setSurfacePickCallback, setTraceColorMode, getTraceColorMode, setThemeColors
+    getInternals, registerTickHook, setSurfacePickCallback, refreshSurfacePickHud, analyzeSurfaceFeature, resolveSmartSurfacePick, setTraceColorMode, getTraceColorMode, setThemeColors
   };
 })();
 
@@ -5749,6 +6247,7 @@ const RobotCtrl = (() => {
   function getActiveProgram() { return programs[ex.prog] || programs[state.selProg]; }
   function setSelProg(name) {
     if (state.progStatus !== 'ABORTED') return false;
+    if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
     if (!name) {
       state.selProg = ''; ex.prog = ''; ex.idx = 0; ex.stack = []; ex.forStack = [];
       refreshWaypoints();
@@ -5777,6 +6276,8 @@ const RobotCtrl = (() => {
     if (kind === 'AUTO') {
       if (!b && state.mode !== 'AUTO') b = '조작반 모드 스위치를 AUTO로 바꾸세요.';
       if (!b && state.tpEnabled) { postAlarm('SYST-011', 'Failed to run task', 'WARN'); b = 'TP 스위치를 OFF 해야 AUTO 기동됩니다.'; }
+    } else if (kind === 'STEP_SIM') {
+      // Single-step simulation run triggered from UI ▶ 실행 when STEP is ON
     } else {
       if (state.fwdBwdDisabled) { TP.prompt('FWD/BWD is disabled'); return; }
       if (!b && state.mode === 'AUTO') b = 'AUTO 모드에서는 TP FWD/BWD를 사용할 수 없습니다.';
@@ -5789,7 +6290,7 @@ const RobotCtrl = (() => {
     if (state.progStatus === 'ABORTED') {
       ex.prog = state.selProg; ex.stack = []; ex.forStack = []; ex.skipCond = null; ex.offsetPR = null; ex.toolOffsetPR = null;
       ex.motion = null; ex.waitT = 0; ex.waitC = null;
-      if (kind === 'AUTO') ex.idx = ex.idx || 0;
+      if (kind === 'AUTO' || kind === 'STEP_SIM') ex.idx = ex.idx || 0;
       state.cycleTime = 0;
     }
     const prog = programs[ex.prog];
@@ -5909,10 +6410,11 @@ const RobotCtrl = (() => {
     return null;
   }
 
+  function isStepRun() { return state.stepMode && (state.runKind === 'FWD' || state.runKind === 'STEP_SIM'); }
   function lineDone(nextIdx) {
     emitHook('onLineEnd', { prog: ex.prog, idx: ex.idx, t: state.cycleTime });
     ex.idx = nextIdx == null ? ex.idx + 1 : nextIdx;
-    if (state.stepMode && state.runKind === 'FWD') { pauseProgram(false); }
+    if (isStepRun()) { pauseProgram(false); }
     rr();
   }
 
@@ -5921,7 +6423,7 @@ const RobotCtrl = (() => {
     if (!prog) { postAlarm('TPIF-048', 'Running program is not found', 'ABORT'); return; }
     if (ex.idx >= prog.lines.length) {
       const r = endProgram();
-      if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false);
+      if (r === 'RET' && isStepRun()) pauseProgram(false);
       return;
     }
     const ln = prog.lines[ex.idx];
@@ -5946,7 +6448,7 @@ const RobotCtrl = (() => {
           if (evalCond(ln.cond, ln.joins)) {
             if (ln.act.k === 'JMP') { if (jumpLbl(prog, Math.round(numOrReg(ln.act.lbl)))) lineDone(ex.idx); return; }
             if (ln.act.k === 'CALL') { const nm = ln.act.sr ? toStr(sregs[ln.act.sr].v) : ln.act.prog; if (callProg(nm, ex.idx + 1)) lineDone(ex.idx); return; }
-            if (ln.act.k === 'END') { const r = endProgram(); if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false); return; }
+            if (ln.act.k === 'END') { const r = endProgram(); if (r === 'RET' && isStepRun()) pauseProgram(false); return; }
             if (ln.act.k === 'PH') opErr('INTP-201 Untaught element');
           }
           lineDone(); return;
@@ -5974,7 +6476,7 @@ const RobotCtrl = (() => {
                 if (callProg(L.act.prog, j)) lineDone(ex.idx); return;
               }
               if (L.act.k === 'END') {
-                const r = endProgram(); if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false); return;
+                const r = endProgram(); if (r === 'RET' && isStepRun()) pauseProgram(false); return;
               }
             }
             i++;
@@ -6001,7 +6503,7 @@ const RobotCtrl = (() => {
         case 'RUN': TP.prompt(`RUN ${ln.prog}: multi-task is display only`); lineDone(); return;
         case 'END': {
           const r = endProgram();
-          if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false);
+          if (r === 'RET' && isStepRun()) pauseProgram(false);
           return;
         }
         case 'PAUSE': ex.idx++; pauseProgram(false); TP.prompt('Program paused (PAUSE instruction)'); return;
@@ -6453,6 +6955,7 @@ const RobotCtrl = (() => {
     if (raw >= thr || raw >= 1) {
       ex.motion = null;
       j.opts.forEach((o, i) => { if (!j.fired[i] && (o.k === 'IO' || o.k === 'TA' || o.k === 'TB' || o.k === 'DB')) fireAction(o); });
+      if (j.directOnly) { pauseProgram(false); TP.prompt('Move completed'); rr(); return; }
       if (state.runKind === 'BWD') { pauseProgram(false); rr(); return; }
       if (skipOpt) {
         const prog = programs[ex.prog];
@@ -6472,7 +6975,7 @@ const RobotCtrl = (() => {
     Object.values(timers).forEach(t => { if (t.run) t.t += dt; });
 
     if (state.progStatus === 'RUNNING') {
-      if (state.runKind !== 'AUTO' && (!isShift() || !deadmanOk() || !state.tpEnabled)) {
+      if (state.runKind !== 'AUTO' && state.runKind !== 'STEP_SIM' && (!isShift() || !deadmanOk() || !state.tpEnabled)) {
         pauseProgram(false);
         TP.prompt(!isShift() ? 'SHIFT released - program paused' : 'Program paused');
       } else {
@@ -6503,6 +7006,25 @@ const RobotCtrl = (() => {
     }
     updateUOP();
     if (typeof App !== 'undefined') App.updateLiveHUD();
+  }
+
+  function moveDirectTo(prog, kind, id, mt, spd) {
+    if (state.progStatus === 'RUNNING') return false;
+    const b = runBlock();
+    if (b) { hint(b); rr(); return false; }
+    const mType = mt === 'J' ? 'J' : 'L';
+    const fakeLn = { t: 'MOVE', mt: mType, pos: { k: kind === 'PR' ? 'PR' : 'P', i: id }, spd: { k: 'C', v: Number(spd) || (mType === 'J' ? 50 : 250) }, unit: mType === 'J' ? '%' : 'mm/sec', term: { k: 'FINE' }, opts: [] };
+    const job = buildMotion(fakeLn, prog || { name: state.selProg || 'DIRECT', points: {}, lines: [] }, false);
+    if (!job) return false;
+    job.directOnly = true;
+    activeJog = null; manual = null;
+    ex.motion = job; ex.waitT = 0; ex.waitC = null;
+    state.progStatus = 'RUNNING';
+    state.runKind = 'STEP_SIM';
+    state.holdActive = false;
+    state.busy = true;
+    rr();
+    return true;
   }
 
   // ---------------- TEACH HELPERS ----------------
@@ -6735,7 +7257,7 @@ const RobotCtrl = (() => {
     getActiveTool, getActiveProgram, getProgram, tool, isAtRefPos, recordRefPos, grpAssigned, readGrpVal, syncGroupIO,
     // control
     postAlarm, reset, toggleEStop, setTP, setMode, cycleDeadman, setDeadman, checkSafety,
-    canManualMove, startJog, stopJog, dragTcpTo, startManualMove,
+    canManualMove, startJog, stopJog, dragTcpTo, startManualMove, moveDirectTo,
     startRun, pauseProgram, holdKey, abortProgram, setSelProg, setLinePointer,
     setIO, getVal, evalCond, tick,
     hasPending, validateProgram, pointWorldT, pointWorldPos, isAtPoint, recordPointData, recordPR, setPRFromPose, refreshWaypoints,
@@ -7241,7 +7763,7 @@ const TP = (() => {
       case 'SHIFT': s.shiftLatched = !s.shiftLatched; renderStatus(); render(); return;
       case 'RESET': RC.reset(); render(); return;
       case 'HOLD': RC.holdKey(); render(); return;
-      case 'STEP': s.stepMode = !s.stepMode; render(); return;
+      case 'STEP': s.stepMode = !s.stepMode; render(); if (typeof V10Shell !== 'undefined' && V10Shell.getActiveDrawer && V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer(); return;
       case 'SPD_UP': case 'SPD_DN': {
         const up = k === 'SPD_UP'; const SH = RC.isShift();
         const steps = RC.OVRD_STEPS; let i = s.ovrdIdx;
@@ -7515,6 +8037,7 @@ const TP = (() => {
   }
   function edited(prog) {
     if (prog) prog.attr.modified = RC.stamp();
+    if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
     RC.save(); RC.refreshWaypoints();
     if (App.renderCellBrowser) App.renderCellBrowser();
     requestRender();
@@ -8750,7 +9273,7 @@ const TP = (() => {
           { l: 'MOVE_TO', f: () => { prompt('Press SHIFT+MOVE_TO'); App.hint('MOVE_TO는 SHIFT를 누른 채 F2를 눌러야 이동합니다(놓으면 정지).'); }, sf: () => { moveToPR(i); Lab.notify('pr'); } },
           { l: 'RECORD', f: () => { prompt('Press SHIFT+RECORD'); App.hint('RECORD는 SHIFT를 누른 채 F3를 눌러야 현재 위치가 기록됩니다.'); }, sf: () => { RC.recordPR(i); RC.save(); prompt(`Position has been recorded to PR[${i}].`); Lab.notify('pr'); } },
           { l: 'POSITION', f: () => { s.pd = { kind: 'PR', i, row: 0 }; } },
-          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); RC.save(); }) }
+          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
         ]];
       }
       return [[type, { l: '' }, { l: '' }, { l: '' }, { l: '' }]];
@@ -14658,8 +15181,8 @@ const V10Shell = (() => {
 
   function getActiveDrawer() { return activeDrawer; }
 
-  // 1-click simulation runner for currently selected TP program (keeps App.simPlay strict RSR/PNS!)
-  function runSelectedProgram(progName) {
+  // 1-click simulation runner for currently selected TP program (respects STEP key & optional startIdx)
+  function runSelectedProgram(progName, startIdx) {
     const RC = RobotCtrl;
     const target = progName || RC.state.selProg;
     if (!target || !RC.programs[target]) {
@@ -14677,8 +15200,44 @@ const V10Shell = (() => {
       App.hint('E-STOP 상태입니다. 해제 후 RESET 하세요.');
       return;
     }
+    if (RC.state.progStatus === 'RUNNING') {
+      App.hint('이미 실행 중입니다. (중단: HOLD 또는 ABORT)');
+      return;
+    }
+
+    const hasExplicitIdx = typeof startIdx === 'number' && startIdx >= 0;
+
+    if (RC.state.stepMode) {
+      // STEP ON: execute exactly 1 line (from startIdx if provided, else current line pointer) and pause on the next line
+      const sameProgPaused = (RC.state.progStatus === 'PAUSED' && RC.ex.prog === target);
+      if (hasExplicitIdx) {
+        if (RC.state.progStatus !== 'ABORTED' && RC.ex.prog !== target) RC.abortProgram(true);
+        if (RC.state.selProg !== target && RC.state.progStatus === 'ABORTED') RC.setSelProg(target);
+        RC.setLinePointer(target, startIdx);
+      } else if (!sameProgPaused) {
+        const keepIdx = (RC.ex.prog === target) ? RC.ex.idx : 0;
+        if (RC.state.progStatus !== 'ABORTED') RC.abortProgram(true);
+        RC.setSelProg(target);
+        RC.setLinePointer(target, keepIdx);
+      }
+      RC.reset();
+      App.renderCellBrowser();
+      const lineNo = RC.ex.idx + 1;
+      RC.startRun('STEP_SIM');
+      TP.openScreen('EDIT');
+      const p0 = TP.ui && TP.ui.panes && TP.ui.panes[TP.ui.focus];
+      if (p0 && p0.scr === 'EDIT' && p0.st) p0.st.line = RC.ex.idx;
+      TP.render();
+      if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+      App.logEvent(`스텝 실행 (STEP ON): ${target} LINE ${lineNo}`);
+      App.hint(`▶ [STEP ON] ${target} ${lineNo}번 줄 1스텝 실행`);
+      return;
+    }
+
+    // STEP OFF: continuous run (from startIdx if provided, else from start)
     if (RC.state.progStatus !== 'ABORTED') RC.abortProgram(true);
     RC.setSelProg(target);
+    if (hasExplicitIdx) RC.setLinePointer(target, startIdx);
     RC.setMode('AUTO');
     RC.setTP(false);
     RC.reset();
@@ -14688,8 +15247,9 @@ const V10Shell = (() => {
     RC.startRun('AUTO');
     TP.openScreen('EDIT');
     TP.render();
-    App.logEvent(`선택 프로그램 시뮬레이션 실행: ${target}`);
-    App.hint(`▶ ${target} 시뮬레이션 실행 중 (중단: HOLD 또는 ABORT)`);
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    App.logEvent(`선택 프로그램 연속 실행: ${target}${hasExplicitIdx ? ' LINE ' + (startIdx + 1) : ''}`);
+    App.hint(`▶ ${target}${hasExplicitIdx ? ` (${startIdx + 1}번 줄부터)` : ''} 연속 실행 중 (중단: HOLD 또는 ABORT)`);
   }
 
   // Quick-Drop Workcell Asset Library (click or drag-drop onto 3D viewport)
@@ -14937,28 +15497,27 @@ const V10Shell = (() => {
  *   - TP Trace color mode switcher (type / speed / accel)
  * ============================================================================ */
 const PathTools = (() => {
-  let tab = 'cad2path'; // 'cad2path' | 'motionpro' | 'profiler' | 'reach'
   let previewOn = true;
   let previewGroup = null;
-  let reachGroup = null;
   let cadPickGroup = null;
   let cadPickActive = false;
 
-  const cadCfg = { standoff: 25, speed: 250, motionType: 'L', points: [] };
-  let mpProfile = 'standard';
-  let mpBackup = null;
-  let mpLastAnalysis = null;
-  let reachResults = [];
-
-  // Profiler live capture buffer
-  const prof = { prog: '', activeLine: null, startT: 0, records: [] };
+  const cadCfg = { standoff: 0, speed: 250, speedJ: 50, speedL: 250, motionType: 'L', points: [] };
+  const pickTarget = {
+    mode: 'teach',       // 'teach' (P/PR 직접 포지션 셋팅) | 'path' (CAD_PATH 경로 점 추가)
+    kind: 'P',           // 'P' | 'PR'
+    pId: 1,
+    prId: 1,
+    listOpen: 'P',       // 'P' | 'PR' | null
+    jumpSelected: true,  // true when user clicked/wheeled a P/PR -> ▶ 실행 moves directly to that point!
+    lastMsg: ''
+  };
 
   function ensureGroups() {
     const intr = Scene3D.getInternals && Scene3D.getInternals();
     if (!intr || !intr.worldGroup) return null;
     if (!previewGroup) {
       previewGroup = new THREE.Group(); intr.worldGroup.add(previewGroup);
-      reachGroup = new THREE.Group(); intr.worldGroup.add(reachGroup);
       cadPickGroup = new THREE.Group(); intr.worldGroup.add(cadPickGroup);
     }
     return intr;
@@ -15012,6 +15571,10 @@ const PathTools = (() => {
         prevPt = curV;
       }
     }
+    if (V10Shell && V10Shell.getActiveDrawer && V10Shell.getActiveDrawer() === 'path') {
+      V10Shell.renderDrawer();
+    }
+    if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
   }
 
   function toggleMotionPreview(force) {
@@ -15046,16 +15609,308 @@ const PathTools = (() => {
     }
   }
 
+  // ---- 2B. Program P / PR Target Scanner, Wheel Selector & Auto-Teach (Robot Current Orientation) ----
+  function scanProgTargets(prog) {
+    const pSet = new Set();
+    const prSet = new Set();
+    const walk = node => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (node.k === 'P' && !node.ind && Number.isInteger(node.i) && node.i >= 1) pSet.add(node.i);
+      if ((node.k === 'PR' || node.k === 'PRE') && !node.ind && Number.isInteger(node.i) && node.i >= 1) prSet.add(node.i);
+      if (node.k === 'OFS' || node.k === 'TOFS') {
+        if (node.pr && !node.ind && Number.isInteger(node.pr) && node.pr >= 1) prSet.add(node.pr);
+      }
+      for (const k in node) {
+        if (k === 'points') continue;
+        const v = node[k];
+        if (v && typeof v === 'object') walk(v);
+      }
+    };
+    if (prog) {
+      if (prog.points) {
+        Object.keys(prog.points).forEach(k => { const n = parseInt(k, 10); if (n >= 1) pSet.add(n); });
+      }
+      if (Array.isArray(prog.lines)) walk(prog.lines);
+    }
+    const pIds = Array.from(pSet).sort((a, b) => a - b);
+    const prIds = Array.from(prSet).sort((a, b) => a - b);
+
+    pickTarget.pId = pIds.includes(pickTarget.pId) ? pickTarget.pId : (pIds.length ? pIds[0] : null);
+    pickTarget.prId = prIds.includes(pickTarget.prId) ? pickTarget.prId : (prIds.length ? prIds[0] : null);
+    return { pIds, prIds, prog };
+  }
+
+  function getPickTargetLabel() {
+    if (pickTarget.mode === 'path') return `CAD_PATH 경로점 (#${cadCfg.points.length + 1})`;
+    const prog = RobotCtrl.getActiveProgram();
+    scanProgTargets(prog);
+    if (pickTarget.kind === 'P') {
+      if (!pickTarget.pId) return `${prog ? prog.name + ' ' : ''}P 없음`;
+      const pt = prog && prog.points && prog.points[pickTarget.pId];
+      const cmt = pt && pt.c ? `:${pt.c}` : '';
+      return `${prog ? prog.name + ' ' : ''}P[${pickTarget.pId}${cmt}]`;
+    }
+    if (!pickTarget.prId) return `${prog ? prog.name + ' ' : ''}PR 없음`;
+    const pr = RobotCtrl.pregs[pickTarget.prId];
+    const cmt = pr && pr.c ? `:${pr.c}` : '';
+    return `PR[${pickTarget.prId}${cmt}]`;
+  }
+
+  function setPickMode(mode) {
+    pickTarget.mode = mode === 'path' ? 'path' : 'teach';
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+  }
+
+  function curPickSpeed() {
+    return cadCfg.motionType === 'J' ? cadCfg.speedJ : cadCfg.speedL;
+  }
+
+  function findTargetMoveLineIdx(prog, kind, id) {
+    if (!prog || !Array.isArray(prog.lines) || !id) return -1;
+    return prog.lines.findIndex(ln =>
+      ln && !ln.rmk && ln.t === 'MOVE' && ln.pos && ln.pos.k === kind && !ln.pos.ind && ln.pos.i === id
+    );
+  }
+
+  function syncCursorAndParamsToSelected(prog, kind, id) {
+    if (!prog || !id) return;
+    const idx = findTargetMoveLineIdx(prog, kind, id);
+    if (idx < 0) return;
+    const ln = prog.lines[idx];
+    if (ln.mt === 'J' || ln.mt === 'L') cadCfg.motionType = ln.mt;
+    if (ln.spd && ln.spd.k === 'C' && typeof ln.spd.v === 'number') {
+      if (ln.mt === 'J') cadCfg.speedJ = ln.spd.v;
+      else cadCfg.speedL = ln.spd.v;
+      cadCfg.speed = ln.spd.v;
+    }
+    if (RobotCtrl.state.progStatus !== 'RUNNING') {
+      RobotCtrl.setLinePointer(prog.name, idx);
+      const p0 = TP && TP.ui && TP.ui.panes && TP.ui.panes[TP.ui.focus];
+      if (p0 && p0.scr === 'EDIT' && p0.st && p0.st.prog === prog.name) {
+        p0.st.line = idx;
+        TP.requestRender();
+      }
+    }
+  }
+
+  function applyMotionParamsToTargetLines(prog, kind, id) {
+    if (!prog || !Array.isArray(prog.lines) || !id) return 0;
+    const mt = cadCfg.motionType === 'J' ? 'J' : 'L';
+    const spdVal = curPickSpeed();
+    const unit = mt === 'J' ? '%' : 'mm/sec';
+    let cnt = 0;
+    prog.lines.forEach(ln => {
+      if (ln && !ln.rmk && ln.t === 'MOVE' && ln.pos && ln.pos.k === kind && !ln.pos.ind && ln.pos.i === id) {
+        ln.mt = mt;
+        ln.spd = { k: 'C', v: spdVal };
+        ln.unit = unit;
+        cnt++;
+      }
+    });
+    return cnt;
+  }
+
+  function selectPickKind(kind) {
+    pickTarget.mode = 'teach';
+    pickTarget.kind = kind === 'PR' ? 'PR' : 'P';
+    pickTarget.listOpen = pickTarget.kind;
+    pickTarget.jumpSelected = true;
+    const prog = RobotCtrl.getActiveProgram();
+    scanProgTargets(prog);
+    const id = pickTarget.kind === 'P' ? pickTarget.pId : pickTarget.prId;
+    syncCursorAndParamsToSelected(prog, pickTarget.kind, id);
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    scrollActivePickItem();
+  }
+
+  function selectPickId(kind, id) {
+    pickTarget.mode = 'teach';
+    pickTarget.kind = kind === 'PR' ? 'PR' : 'P';
+    if (pickTarget.kind === 'P') pickTarget.pId = id;
+    else pickTarget.prId = id;
+    pickTarget.jumpSelected = true;
+    syncCursorAndParamsToSelected(RobotCtrl.getActiveProgram(), pickTarget.kind, id);
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+  }
+
+  function wheelPickTarget(ev, kind) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const k = kind === 'PR' ? 'PR' : 'P';
+    pickTarget.mode = 'teach';
+    pickTarget.kind = k;
+    pickTarget.listOpen = k;
+    pickTarget.jumpSelected = true;
+    const prog = RobotCtrl.getActiveProgram();
+    const { pIds, prIds } = scanProgTargets(prog);
+    const list = k === 'P' ? pIds : prIds;
+    if (!list.length) return;
+    const curId = k === 'P' ? pickTarget.pId : pickTarget.prId;
+    const idx = Math.max(0, list.indexOf(curId));
+    const step = (ev && ev.deltaY > 0) ? 1 : -1;
+    const nextIdx = (idx + step + list.length) % list.length;
+    if (k === 'P') pickTarget.pId = list[nextIdx];
+    else pickTarget.prId = list[nextIdx];
+    syncCursorAndParamsToSelected(prog, k, list[nextIdx]);
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    scrollActivePickItem();
+  }
+
+  function runSelectedTarget() {
+    const RC = RobotCtrl;
+    const prog = RC.getActiveProgram();
+    if (!prog) {
+      App.hint('실행할 프로그램이 없습니다. SELECT에서 프로그램을 먼저 선택하세요.');
+      return;
+    }
+    scanProgTargets(prog);
+    const kind = pickTarget.kind;
+    const id = kind === 'P' ? pickTarget.pId : pickTarget.prId;
+
+    if (id) {
+      const moveIdx = findTargetMoveLineIdx(prog, kind, id);
+      if (pickTarget.jumpSelected) {
+        pickTarget.jumpSelected = false;
+        if (moveIdx >= 0) {
+          // Apply current J/L & speed to that motion line and execute starting right on this point!
+          applyMotionParamsToTargetLines(prog, kind, id);
+          RC.save();
+          V10Shell.runSelectedProgram(prog.name, moveIdx);
+          return;
+        }
+        // No MOVE line references this P/PR -> move robot directly to the taught P/PR using selected J/L & speed!
+        const ok = RC.moveDirectTo(prog, kind, id, cadCfg.motionType, curPickSpeed());
+        if (ok) {
+          const spdTxt = cadCfg.motionType === 'J' ? `${curPickSpeed()}%` : `${curPickSpeed()}mm/s`;
+          App.hint(`▶ ${kind}[${id}] 직접 이동 (${cadCfg.motionType} ${spdTxt})`);
+        }
+        return;
+      }
+      // Subsequent click in STEP mode: advance to the next line and highlight its P/PR!
+      if (RC.state.stepMode && RC.ex.prog === prog.name) {
+        const nextLn = prog.lines[RC.ex.idx];
+        if (nextLn && nextLn.t === 'MOVE' && nextLn.pos && !nextLn.pos.ind && (nextLn.pos.k === 'P' || nextLn.pos.k === 'PR')) {
+          pickTarget.kind = nextLn.pos.k;
+          if (nextLn.pos.k === 'P') pickTarget.pId = nextLn.pos.i;
+          else pickTarget.prId = nextLn.pos.i;
+        }
+      }
+    }
+    V10Shell.runSelectedProgram(prog.name);
+  }
+
+  function scrollActivePickItem() {
+    setTimeout(() => {
+      const el = document.querySelector('#v10-pick-list .v10-pick-item.sel-p, #v10-pick-list .v10-pick-item.sel-pr');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    }, 0);
+  }
+
+  function teachSurfaceHitToTarget(hit) {
+    const prog = RobotCtrl.getActiveProgram();
+    scanProgTargets(prog);
+    // Keep robot's CURRENT facing orientation (W, P, R) and config, and ALWAYS add 오프셋 Z(mm) to clicked Z!
+    const curWorldT = RobotCtrl.curTcp(RobotCtrl.state.joints);
+    const curWorldPose = RobotCtrl.poseOfT(curWorldT);
+    const zOff = Number(cadCfg.standoff) || 0;
+    const worldPos = { x: +hit.x, y: +hit.y, z: +(+hit.z + zOff).toFixed(3) };
+    const worldWpr = { w: curWorldPose.w, p: curWorldPose.p, r: curWorldPose.r };
+    const ufNum = RobotCtrl.state.uframe || 0;
+    const utNum = RobotCtrl.state.utool || 1;
+    const ufObj = ufNum > 0 ? RobotCtrl.userFrames[ufNum] : null;
+    const inUf = Kinematics.worldToUser(worldPos, worldWpr, ufObj);
+    const pose = {
+      x: +inUf.pos.x.toFixed(3),
+      y: +inUf.pos.y.toFixed(3),
+      z: +inUf.pos.z.toFixed(3),
+      w: +inUf.wpr.w.toFixed(3),
+      p: +inUf.wpr.p.toFixed(3),
+      r: +inUf.wpr.r.toFixed(3),
+      cfg: RobotCtrl.cfgString()
+    };
+
+    // Quick IK reach check with current robot orientation
+    const ik = Kinematics.ik(worldPos, worldWpr, RobotCtrl.state.joints, RobotCtrl.tool());
+    const reachNote = ik.ok ? '' : ' (⚠ 현재 방향 도달범위 주의)';
+    const snapTag = hit.snapLabel || '표면';
+
+    if (pickTarget.kind === 'P') {
+      if (!prog) {
+        App.hint('먼저 프로그램을 선택해 주세요. (SELECT에서 프로그램 선택 또는 생성)');
+        return null;
+      }
+      const id = pickTarget.pId;
+      if (!id) {
+        App.hint(`현재 프로그램 [${prog.name}]에 생성된 P 포인트가 없습니다.`);
+        return null;
+      }
+      const old = prog.points[id] || {};
+      prog.points[id] = {
+        c: old.c || '',
+        uf: ufNum, ut: utNum, rep: 'C',
+        x: pose.x, y: pose.y, z: pose.z,
+        w: pose.w, p: pose.p, r: pose.r,
+        cfg: pose.cfg
+      };
+      applyMotionParamsToTargetLines(prog, 'P', id);
+      pickTarget.jumpSelected = true;
+      if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
+      RobotCtrl.save();
+      RobotCtrl.refreshWaypoints();
+      TP.render();
+      const msg = `✅ ${prog.name} P[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      pickTarget.lastMsg = msg;
+      App.logEvent(msg);
+      App.hint(msg);
+      return { kind: 'P', id, prog: prog.name, pose, ikOk: ik.ok };
+    } else {
+      const id = pickTarget.prId;
+      if (!id) {
+        App.hint(`현재 프로그램 [${prog ? prog.name : '-'}]에 생성/사용된 PR이 없습니다.`);
+        return null;
+      }
+      const pr = RobotCtrl.pregs[id];
+      if (!pr) { App.hint(`PR[${id}]를 찾을 수 없습니다.`); return null; }
+      RobotCtrl.setPRFromPose(pr, pose, 'C');
+      if (prog) applyMotionParamsToTargetLines(prog, 'PR', id);
+      pickTarget.jumpSelected = true;
+      if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
+      RobotCtrl.save();
+      RobotCtrl.refreshWaypoints();
+      TP.render();
+      const msg = `✅ PR[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      pickTarget.lastMsg = msg;
+      App.logEvent(msg);
+      App.hint(msg);
+      return { kind: 'PR', id, pose, ikOk: ik.ok };
+    }
+  }
+
   function toggleCadPickMode(force) {
     cadPickActive = typeof force === 'boolean' ? force : !cadPickActive;
     if (cadPickActive) {
+      scanProgTargets(RobotCtrl.getActiveProgram());
       Scene3D.setSurfacePickCallback(hit => {
-        cadCfg.points.push({ x: hit.x, y: hit.y, z: hit.z });
-        renderCadMarkers();
-        App.hint(`CAD-to-Path 포인트 #${cadCfg.points.length} 추가 (${hit.x}, ${hit.y}, ${hit.z} mm)`);
+        if (pickTarget.mode === 'teach') {
+          teachSurfaceHitToTarget(hit);
+        } else {
+          const curWorldPose = RobotCtrl.poseOfT(RobotCtrl.curTcp(RobotCtrl.state.joints));
+          cadCfg.points.push({
+            x: hit.x, y: hit.y, z: hit.z,
+            w: +curWorldPose.w.toFixed(3), p: +curWorldPose.p.toFixed(3), r: +curWorldPose.r.toFixed(3),
+            cfg: RobotCtrl.cfgString()
+          });
+          renderCadMarkers();
+          App.hint(`CAD-to-Path 포인트 #${cadCfg.points.length} 추가 [${hit.snapLabel || '표면'}] (${hit.x}, ${hit.y}, ${hit.z} mm)`);
+        }
         if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
-      });
-      App.hint('CAD-to-Path 피킹 활성: 3D 화면에서 테이블/CAD 표면을 클릭해 경로 포인트를 찍으세요.');
+        if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+      }, () => ({ targetLabel: getPickTargetLabel(), zOff: Number(cadCfg.standoff) || 0 }));
+      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 면 중앙·원기둥 중심 자동 캐치 · 클릭 시 현재 로봇 방향 그대로 티칭됩니다.`);
     } else {
       Scene3D.setSurfacePickCallback(null);
     }
@@ -15091,20 +15946,24 @@ const PathTools = (() => {
   }
 
   function generateCadPathProg() {
-    if (cadCfg.points.length < 2) autoExtractObjectEdges();
-    if (cadCfg.points.length < 2) return null;
+    if (cadCfg.points.length < 2) {
+      App.hint('CAD_PATH 생성을 위해 먼저 [모드: CAD_PATH 점추가]에서 3D 표면을 2점 이상 클릭해 주세요.');
+      return null;
+    }
     toggleCadPickMode(false);
+    const curPose = RobotCtrl.poseOfT(RobotCtrl.curTcp(RobotCtrl.state.joints));
+    const curCfg = RobotCtrl.cfgString();
     const f = v => (+v).toFixed(3).padStart(10);
-    const pBlk = (id, cmt, x, y, z) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : 1,\t\tCONFIG : 'N U T, 0, 0, 0',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW =    180.000 deg,\tP =      0.000 deg,\tR =      0.000 deg\n};`;
+    const pBlk = (id, cmt, x, y, z, w, p, r, cfg) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : ${RobotCtrl.state.utool || 1},\t\tCONFIG : '${cfg || curCfg}',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW = ${f(w != null ? w : curPose.w)} deg,\tP = ${f(p != null ? p : curPose.p)} deg,\tR = ${f(r != null ? r : curPose.r)} deg\n};`;
     const first = cadCfg.points[0];
-    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', 'UTOOL_NUM=1', 'J P[1] 70% FINE'];
-    const pos = [pBlk(1, 'CAD_SAFE', first.x, first.y, first.z + cadCfg.standoff + 110)];
+    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', `UTOOL_NUM=${RobotCtrl.state.utool || 1}`, 'J P[1] 70% FINE'];
+    const pos = [pBlk(1, 'CAD_SAFE', first.x, first.y, first.z + cadCfg.standoff + 110, first.w, first.p, first.r, first.cfg)];
     cadCfg.points.forEach((pt, idx) => {
       const pid = idx + 2;
       const term = (idx === 0 || idx === cadCfg.points.length - 1) ? 'FINE' : 'CNT40';
       const cmd = cadCfg.motionType === 'J' ? `J P[${pid}] 60% ${term}` : `L P[${pid}] ${cadCfg.speed}mm/sec ${term}`;
       mnLines.push(cmd);
-      pos.push(pBlk(pid, `CAD_${idx + 1}`, pt.x, pt.y, pt.z + cadCfg.standoff));
+      pos.push(pBlk(pid, `CAD_${idx + 1}`, pt.x, pt.y, pt.z + cadCfg.standoff, pt.w, pt.p, pt.r, pt.cfg));
     });
     mnLines.push('L P[1] 350mm/sec FINE');
     const mn = mnLines.map((l, i) => `${String(i + 1).padStart(4)}:  ${l} ;`).join('\n');
@@ -15123,188 +15982,6 @@ const PathTools = (() => {
     return r.prog;
   }
 
-  // ---- 3. MotionPRO (Cycle Time Estimator & Auto Optimizer) ----
-  function estimateProgramTime(prog) {
-    if (!prog || !Array.isArray(prog.lines)) return { total: 0, lines: [] };
-    let total = 0;
-    let prev = null;
-    const perLine = [];
-    for (let i = 0; i < prog.lines.length; i++) {
-      const ln = prog.lines[i];
-      let sec = 0.005, cat = 'LOGIC';
-      if (!ln || ln.rmk || ln.t === 'BLANK' || ln.t === 'REM') { sec = 0; cat = 'NONE'; }
-      else if (ln.t === 'WAIT_T') {
-        sec = ln.v && ln.v.k === 'C' ? Math.max(0, ln.v.v) : 0.3;
-        cat = 'WAIT';
-      } else if (ln.t === 'MOVE') {
-        cat = 'MOVE';
-        const wp = ln.pos && ln.pos.k === 'P' ? RobotCtrl.pointWorldPos(prog, ln.pos.i) : null;
-        const dist = (wp && prev) ? Math.hypot(wp.x - prev.x, wp.y - prev.y, wp.z - prev.z) : 220;
-        if (wp) prev = wp;
-        const spd = ln.spd && ln.spd.k === 'C' ? ln.spd.v : 80;
-        if (ln.mt === 'J') {
-          const pct = Math.max(5, Math.min(100, spd));
-          sec = Math.max(0.18, (dist / 850) * (100 / pct));
-        } else {
-          const mmps = ln.unit === 'mm/sec' ? Math.max(10, spd) : 250;
-          sec = Math.max(0.14, dist / mmps);
-        }
-        // FINE termination incurs full decel/settle overhead (~0.24s)
-        if (!ln.term || ln.term.k === 'FINE') sec += 0.24;
-        else sec += 0.24 * (1 - Math.min(100, Number(ln.term.v) || 50) / 130);
-      }
-      total += sec;
-      perLine.push({ idx: i, lineNo: i + 1, cat, sec: +sec.toFixed(3), text: TP.lineText(ln, prog) });
-    }
-    return { total: +total.toFixed(3), lines: perLine };
-  }
-
-  function analyzeMotionPro(profile) {
-    if (profile) mpProfile = profile;
-    const prog = RobotCtrl.getActiveProgram();
-    if (!prog) { mpLastAnalysis = null; return null; }
-    const base = estimateProgramTime(prog);
-    const mult = mpProfile === 'aggressive' ? 1.28 : (mpProfile === 'conservative' ? 1.08 : 1.18);
-    const targetCnt = mpProfile === 'aggressive' ? 85 : (mpProfile === 'conservative' ? 40 : 65);
-
-    const cloned = JSON.parse(JSON.stringify(prog));
-    const changes = [];
-    for (let i = 0; i < cloned.lines.length; i++) {
-      const ln = cloned.lines[i];
-      if (!ln || ln.rmk || ln.t !== 'MOVE') continue;
-      const next = cloned.lines[i + 1];
-      const nextIsIoOrWait = next && (next.t === 'ASSIGN' || next.t === 'WAIT_T' || next.t === 'WAIT_C');
-      let changed = false;
-      const beforeTxt = TP.lineText(ln, prog);
-      if (ln.spd && ln.spd.k === 'C') {
-        if (ln.mt === 'J' && ln.spd.v < 100) {
-          ln.spd.v = Math.min(100, Math.round(ln.spd.v * mult));
-          changed = true;
-        } else if (ln.mt === 'L' && ln.unit === 'mm/sec' && ln.spd.v < 1200) {
-          ln.spd.v = Math.min(1200, Math.round((ln.spd.v * mult) / 10) * 10);
-          changed = true;
-        }
-      }
-      if (!nextIsIoOrWait && i > 0 && i < cloned.lines.length - 1 && (!ln.term || ln.term.k === 'FINE')) {
-        ln.term = { k: 'CNT', v: targetCnt };
-        changed = true;
-      }
-      if (changed) changes.push({ lineNo: i + 1, before: beforeTxt, after: TP.lineText(ln, cloned) });
-    }
-    const opt = estimateProgramTime(cloned);
-    const saved = +(base.total - opt.total).toFixed(3);
-    const pct = base.total > 0 ? +((saved / base.total) * 100).toFixed(1) : 0;
-    mpLastAnalysis = { progName: prog.name, profile: mpProfile, beforeSec: base.total, afterSec: opt.total, savedSec: saved, pct, changes, optimizedLines: cloned.lines };
-    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
-    return mpLastAnalysis;
-  }
-
-  function applyMotionPro() {
-    const a = mpLastAnalysis || analyzeMotionPro();
-    if (!a || !a.changes.length) { App.hint('적용할 최적화 항목이 없습니다.'); return false; }
-    const prog = RobotCtrl.programs[a.progName];
-    if (!prog) return false;
-    mpBackup = { progName: prog.name, lines: JSON.parse(JSON.stringify(prog.lines)) };
-    prog.lines = JSON.parse(JSON.stringify(a.optimizedLines));
-    RobotCtrl.save();
-    refreshMotionPreview();
-    TP.render();
-    App.logEvent(`MotionPRO 적용 [${prog.name}]: ${a.beforeSec}s → ${a.afterSec}s (${a.pct}% 단축, ${a.changes.length}줄 최적화)`);
-    App.hint(`MotionPRO 최적화 적용 완료! 사이클 타임 ${a.pct}% 단축 예상.`);
-    analyzeMotionPro();
-    return true;
-  }
-
-  function revertMotionPro() {
-    if (!mpBackup || !RobotCtrl.programs[mpBackup.progName]) { App.hint('복원할 최적화 백업이 없습니다.'); return false; }
-    RobotCtrl.programs[mpBackup.progName].lines = JSON.parse(JSON.stringify(mpBackup.lines));
-    const nm = mpBackup.progName;
-    mpBackup = null;
-    RobotCtrl.save();
-    refreshMotionPreview();
-    TP.render();
-    App.logEvent(`MotionPRO 최적화 원복 [${nm}]`);
-    analyzeMotionPro();
-    return true;
-  }
-
-  // ---- 4. Profiler (Live + Static Line Bottleneck Analyzer) ----
-  function onLineStart(ev) {
-    if (!ev) return;
-    if (prof.prog !== ev.prog || ev.idx === 0) { prof.prog = ev.prog; prof.records = []; }
-    prof.activeLine = ev;
-    prof.startT = ev.t || 0;
-  }
-  function onLineEnd(ev) {
-    if (!ev || !prof.activeLine || prof.activeLine.idx !== ev.idx) return;
-    const dur = Math.max(0.001, (ev.t || 0) - prof.startT);
-    const prog = RobotCtrl.programs[ev.prog];
-    const ln = prog && prog.lines[ev.idx];
-    const cat = ln && ln.t === 'MOVE' ? 'MOVE' : (ln && (ln.t === 'WAIT_T' || ln.t === 'WAIT_C') ? 'WAIT' : 'LOGIC');
-    prof.records.push({ lineNo: ev.idx + 1, cat, sec: +dur.toFixed(3), text: prog && ln ? TP.lineText(ln, prog) : '' });
-    prof.activeLine = null;
-  }
-
-  function getProfileReport() {
-    const prog = RobotCtrl.getActiveProgram();
-    if (!prog) return { progName: '-', total: 0, rows: [], top3: [], source: 'none' };
-    const useLive = prof.prog === prog.name && prof.records.length > 0;
-    const rows = useLive ? prof.records.slice() : estimateProgramTime(prog).lines.filter(r => r.sec > 0);
-    const total = +(rows.reduce((s, r) => s + r.sec, 0)).toFixed(3);
-    const top3 = rows.slice().sort((a, b) => b.sec - a.sec).slice(0, 3);
-    return { progName: prog.name, total, rows, top3, source: useLive ? '실측 실행 데이터' : '사전 정적 예측' };
-  }
-
-  // ---- 5. Reach Check (Batch IK Validator + 3D Status Spheres) ----
-  function runReachCheck() {
-    const intr = ensureGroups();
-    if (intr) intr.disposeGroup(reachGroup);
-    const prog = RobotCtrl.getActiveProgram();
-    reachResults = [];
-    if (!prog) return reachResults;
-    const ids = Object.keys(prog.points || {}).map(Number).sort((a, b) => a - b);
-    const refJ = RobotCtrl.state.joints.slice();
-    const tFrame = RobotCtrl.tool();
-
-    for (const id of ids) {
-      const pt = prog.points[id];
-      if (!pt || pt.uninit) continue;
-      let status = 'OK', detail = '도달 가능', pos = null;
-      if (pt.rep === 'J') {
-        const fk = Kinematics.fk(pt.j, tFrame);
-        pos = fk.pos;
-        const badAx = pt.j.findIndex((v, i) => v < Kinematics.LIMITS[i][0] || v > Kinematics.LIMITS[i][1]);
-        if (badAx >= 0) { status = 'FAIL'; detail = `J${badAx + 1} 관절 한계 초과`; }
-      } else {
-        const uf = pt.uf ? RobotCtrl.userFrames[pt.uf] : null;
-        const w = Kinematics.userToWorld(pt, pt, uf);
-        pos = w.pos;
-        const ik = Kinematics.ik(w.pos, w.wpr, refJ, tFrame);
-        if (!ik.ok) {
-          status = 'FAIL';
-          detail = ik.error;
-        } else {
-          const minMargin = Math.min(...ik.joints.map((v, i) => Math.min(v - Kinematics.LIMITS[i][0], Kinematics.LIMITS[i][1] - v)));
-          if (minMargin < 10) { status = 'WARN'; detail = `관절 한계 근접 (여유 ${minMargin.toFixed(1)}°)`; }
-        }
-      }
-      reachResults.push({ id, cmt: pt.c || '', status, detail, pos });
-      if (intr && pos) {
-        const col = status === 'OK' ? 0x22c55e : (status === 'WARN' ? 0xf59e0b : 0xef4444);
-        const sp = new THREE.Mesh(
-          new THREE.SphereGeometry(status === 'FAIL' ? 0.022 : 0.014, 14, 14),
-          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85 })
-        );
-        sp.position.set(pos.x / 1000, pos.y / 1000, pos.z / 1000);
-        reachGroup.add(sp);
-      }
-    }
-    const failN = reachResults.filter(r => r.status === 'FAIL').length;
-    App.logEvent(`Reach Check [${prog.name}]: 총 ${reachResults.length}점 점검 — 도달불가 ${failN}건`);
-    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
-    return reachResults;
-  }
-
   function setTraceMode(m) {
     if (Scene3D.setTraceColorMode) Scene3D.setTraceColorMode(m);
     const sel = document.getElementById('v10-trace-mode');
@@ -15313,142 +15990,113 @@ const PathTools = (() => {
   }
 
   function setCadCfg(field, val) {
-    if (field === 'motionType') cadCfg.motionType = val;
-    else { const n = parseFloat(val); if (!isNaN(n)) cadCfg[field] = n; }
+    if (field === 'motionType') {
+      cadCfg.motionType = val === 'J' ? 'J' : 'L';
+      cadCfg.speed = curPickSpeed();
+    } else if (field === 'speed') {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n > 0) {
+        if (cadCfg.motionType === 'J') cadCfg.speedJ = Math.max(1, Math.min(100, Math.round(n)));
+        else cadCfg.speedL = Math.max(1, Math.min(4000, Math.round(n)));
+        cadCfg.speed = curPickSpeed();
+      }
+    } else {
+      const n = parseFloat(val);
+      cadCfg[field] = isNaN(n) ? 0 : n;
+    }
+    if (field === 'motionType' || field === 'speed') {
+      const prog = RobotCtrl.getActiveProgram();
+      const id = pickTarget.kind === 'P' ? pickTarget.pId : pickTarget.prId;
+      if (prog && id && applyMotionParamsToTargetLines(prog, pickTarget.kind, id) > 0) {
+        RobotCtrl.save();
+        RobotCtrl.refreshWaypoints();
+        TP.render();
+      }
+      if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    }
     renderCadMarkers();
+    if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
   }
 
   function renderPanel(body) {
     const esc = V10Shell.escHtml;
     const objs = (RobotCtrl.workcell && RobotCtrl.workcell.objects) || [];
     const prog = RobotCtrl.getActiveProgram();
-    let content = '';
+    const { pIds, prIds } = scanProgTargets(prog);
+    const curP = pickTarget.pId && prog && prog.points && prog.points[pickTarget.pId];
+    const curPR = pickTarget.prId && RobotCtrl.pregs[pickTarget.prId];
+    const curPDisp = !pickTarget.pId ? '생성된 P 없음' : (curP && !curP.uninit && curP.x != null ? `${(+curP.x).toFixed(1)}, ${(+curP.y).toFixed(1)}, ${(+curP.z).toFixed(1)}` : '미교시');
+    const curPRDisp = !pickTarget.prId ? '생성된 PR 없음' : (curPR && curPR.init && curPR.x != null ? `${(+curPR.x).toFixed(1)}, ${(+curPR.y).toFixed(1)}, ${(+curPR.z).toFixed(1)}` : '미교시');
+    const curPoseNow = RobotCtrl.poseOfT(RobotCtrl.curTcp(RobotCtrl.state.joints));
+    const activeListKind = pickTarget.listOpen || pickTarget.kind;
+    const listHtml = activeListKind === 'P'
+      ? (pIds.length ? pIds.map(id => {
+          const pt = prog && prog.points && prog.points[id];
+          const ok = pt && !pt.uninit && (pt.x != null || pt.j);
+          const cmt = pt && pt.c ? `:${pt.c}` : '';
+          const coord = ok && pt.x != null ? `${(+pt.x).toFixed(0)},${(+pt.y).toFixed(0)},${(+pt.z).toFixed(0)}` : (ok ? 'J' : '미교시');
+          const isSel = pickTarget.mode === 'teach' && pickTarget.kind === 'P' && pickTarget.pId === id;
+          return `<div class="v10-pick-item ${isSel ? 'sel-p' : ''}" onclick="PathTools.selectPickId('P',${id})"><span><span style="color:${ok ? '#22c55e' : '#64748b'};">●</span> P[${id}${esc(cmt)}]</span><span style="font-size:10px;color:var(--v10-text-muted);">${coord}</span></div>`;
+        }).join('') : `<div class="v10-muted" style="padding:8px;text-align:center;">현재 프로그램에 생성된 P 포인트가 없습니다.</div>`)
+      : (prIds.length ? prIds.map(id => {
+          const pr = RobotCtrl.pregs[id];
+          const ok = pr && pr.init;
+          const cmt = pr && pr.c ? `:${pr.c}` : '';
+          const coord = ok && pr.x != null ? `${(+pr.x).toFixed(0)},${(+pr.y).toFixed(0)},${(+pr.z).toFixed(0)}` : (ok ? 'J' : '미교시');
+          const isSel = pickTarget.mode === 'teach' && pickTarget.kind === 'PR' && pickTarget.prId === id;
+          return `<div class="v10-pick-item ${isSel ? 'sel-pr' : ''}" onclick="PathTools.selectPickId('PR',${id})"><span><span style="color:${ok ? '#22c55e' : '#64748b'};">●</span> PR[${id}${esc(cmt)}]</span><span style="font-size:10px;color:var(--v10-text-muted);">${coord}</span></div>`;
+        }).join('') : `<div class="v10-muted" style="padding:8px;text-align:center;">현재 프로그램에 생성/사용된 PR이 없습니다.</div>`);
 
-    if (tab === 'cad2path') {
-      content = `
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>CAD-to-Path 자동 경로 생성</span><span class="v10-drw-badge">${cadCfg.points.length} pts</span></div>
-          <div class="v10-muted">3D 워크셀 오브젝트/CAD의 표면을 마우스로 클릭하거나 외곽 엣지를 자동 추출해 TP 이동 명령어를 즉시 생성합니다.</div>
-          <div class="v10-grid3">
-            <div class="v10-field"><label>오프셋 Z(mm)</label><input type="number" value="${cadCfg.standoff}" onchange="PathTools.setCadCfg('standoff',this.value)"></div>
-            <div class="v10-field"><label>속도(mm/s)</label><input type="number" value="${cadCfg.speed}" onchange="PathTools.setCadCfg('speed',this.value)"></div>
-            <div class="v10-field"><label>동작 유형</label><select onchange="PathTools.setCadCfg('motionType',this.value)"><option value="L" ${cadCfg.motionType === 'L' ? 'selected' : ''}>L (직선)</option><option value="J" ${cadCfg.motionType === 'J' ? 'selected' : ''}>J (관절)</option></select></div>
-          </div>
-          <div class="v10-grid2">
-            <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '3D 표면 피킹 종료' : '3D 표면 클릭 피킹'}</button>
-            <button class="v10-btn" onclick="PathTools.clearCadPoints()">포인트 초기화</button>
-          </div>
-          <div class="v10-grid2">
-            <select id="v10-cad-obj-sel" style="height:31px;background:var(--v10-bg);color:var(--v10-text);border:1px solid var(--v10-border);border-radius:6px;padding:0 6px;font-size:11px;">
-              ${objs.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('') || '<option value="">오브젝트 없음</option>'}
-            </select>
-            <button class="v10-btn" onclick="PathTools.autoExtractObjectEdges(document.getElementById('v10-cad-obj-sel').value)">외곽 엣지 자동 추출</button>
-          </div>
-          <div class="v10-grid2">
-            <button class="v10-btn accent" onclick="PathTools.generateCadPathProg()">CAD_PATH 생성</button>
-            <button class="v10-btn success" onclick="V10Shell.runSelectedProgram()">▶ 생성 경로 실행</button>
-          </div>
-        </div>`;
-    } else if (tab === 'motionpro') {
-      const a = mpLastAnalysis || analyzeMotionPro();
-      content = `
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>MotionPRO 사이클 타임 최적화</span><span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span></div>
-          <div class="v10-muted">궤적 허용오차 범위 내에서 중간 경유점의 CNT 블렌딩 및 속도 파라미터를 자동 조정해 작업 주기를 5~20% 단축합니다.</div>
-          <div class="v10-field"><label>최적화 강도 (정밀도 vs 속도)</label>
-            <select onchange="PathTools.analyzeMotionPro(this.value)">
-              <option value="conservative" ${mpProfile === 'conservative' ? 'selected' : ''}>보수적 (고정밀 유지 · ~8% 단축)</option>
-              <option value="standard" ${mpProfile === 'standard' ? 'selected' : ''}>표준 권장 (균형 · ~14% 단축)</option>
-              <option value="aggressive" ${mpProfile === 'aggressive' ? 'selected' : ''}>공격적 (최대 생산성 · ~20% 단축)</option>
-            </select>
-          </div>
-          ${a ? `
-          <div class="v10-kpi-row">
-            <div class="v10-kpi"><div class="k">최적화 전</div><div class="v">${a.beforeSec}s</div></div>
-            <div class="v10-kpi"><div class="k">최적화 후</div><div class="v ok">${a.afterSec}s</div></div>
-            <div class="v10-kpi"><div class="k">단축률</div><div class="v ok">-${a.pct}%</div></div>
-          </div>
-          <div style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
-            ${a.changes.slice(0, 8).map(c => `<div style="font-family:var(--v10-mono);font-size:10.5px;background:var(--v10-bg);padding:4px 6px;border-radius:4px;border:1px solid var(--v10-border);"><b>L${c.lineNo}</b>: <span style="color:var(--v10-text-muted);text-decoration:line-through;">${esc(c.before)}</span> → <span style="color:#4ade80;">${esc(c.after)}</span></div>`).join('') || '<div class="v10-muted">이미 최적화된 상태입니다.</div>'}
-          </div>
-          <div class="v10-grid2">
-            <button class="v10-btn accent" onclick="PathTools.applyMotionPro()">최적화 일괄 적용</button>
-            <button class="v10-btn" onclick="PathTools.revertMotionPro()" ${mpBackup ? '' : 'disabled'}>이전 상태 원복</button>
-          </div>` : '<div class="v10-muted">먼저 TP 프로그램을 선택하거나 생성해 주세요.</div>'}
-        </div>`;
-    } else if (tab === 'profiler') {
-      const rep = getProfileReport();
-      const maxS = Math.max(0.05, ...rep.rows.map(r => r.sec));
-      content = `
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>Profiler — 라인별 병목 분석</span><span class="v10-drw-badge">${esc(rep.source)}</span></div>
-          <div class="v10-kpi-row">
-            <div class="v10-kpi"><div class="k">프로그램</div><div class="v" style="font-size:12px;">${esc(rep.progName)}</div></div>
-            <div class="v10-kpi"><div class="k">총 사이클</div><div class="v ok">${rep.total}s</div></div>
-            <div class="v10-kpi"><div class="k">분석 라인</div><div class="v">${rep.rows.length}줄</div></div>
-          </div>
-          <div class="v10-muted"><b>주요 병목 Top 3</b> (대기/감속 구간 우선 개선 권장):</div>
-          ${rep.top3.map(r => `
-            <div style="display:flex;flex-direction:column;gap:3px;">
-              <div style="display:flex;justify-content:space-between;font-family:var(--v10-mono);font-size:10.5px;">
-                <span><b>L${r.lineNo}</b> [${esc(r.cat)}] ${esc(r.text.slice(0, 26))}</span>
-                <span style="color:${r.cat === 'WAIT' ? '#f59e0b' : '#38bdf8'};font-weight:700;">${r.sec}s</span>
-              </div>
-              <div class="v10-bar-track"><div class="v10-bar-fill ${r.cat === 'WAIT' ? 'warn' : ''}" style="width:${Math.round((r.sec / maxS) * 100)}%"></div></div>
-            </div>
-          `).join('') || '<div class="v10-muted">분석할 모션/대기 라인이 없습니다.</div>'}
-          <button class="v10-btn primary" onclick="V10Shell.runSelectedProgram()">▶ 실행하여 실측 프로파일 갱신</button>
-        </div>`;
-    } else {
-      const okN = reachResults.filter(r => r.status === 'OK').length;
-      const warnN = reachResults.filter(r => r.status === 'WARN').length;
-      const failN = reachResults.filter(r => r.status === 'FAIL').length;
-      content = `
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>Reach Check — 3D 도달성 일괄 점검</span></div>
-          <div class="v10-muted">현재 프로그램의 모든 교시 포인트에 대해 6축 역기구학(IK) 및 관절 한계 도달 여부를 일괄 검증하고 3D 마커로 표시합니다.</div>
-          <button class="v10-btn accent" onclick="PathTools.runReachCheck()">전체 포인트 Reach Check 실행</button>
-          <div class="v10-kpi-row">
-            <div class="v10-kpi"><div class="k">도달 정상</div><div class="v ok">${okN}</div></div>
-            <div class="v10-kpi"><div class="k">한계 근접</div><div class="v warn">${warnN}</div></div>
-            <div class="v10-kpi"><div class="k">도달 불가</div><div class="v err">${failN}</div></div>
-          </div>
-          <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
-            ${reachResults.map(r => `
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 7px;background:var(--v10-bg);border:1px solid var(--v10-border);border-radius:5px;font-size:11px;">
-                <span><b>P[${r.id}]</b> ${esc(r.cmt)}</span>
-                <span style="font-weight:700;color:${r.status === 'OK' ? '#22c55e' : (r.status === 'WARN' ? '#f59e0b' : '#ef4444')};">${esc(r.detail)}</span>
-              </div>
-            `).join('') || '<div class="v10-muted">[Reach Check 실행]을 눌러 결과를 확인하세요.</div>'}
-          </div>
-        </div>`;
-    }
-
+    const isStep = !!RobotCtrl.state.stepMode;
     body.innerHTML = `
-      <div class="v10-subtabs">
-        <button class="v10-subtab ${tab === 'cad2path' ? 'active' : ''}" onclick="PathTools.open('cad2path')">CAD-Path</button>
-        <button class="v10-subtab ${tab === 'motionpro' ? 'active' : ''}" onclick="PathTools.open('motionpro')">MotionPRO</button>
-        <button class="v10-subtab ${tab === 'profiler' ? 'active' : ''}" onclick="PathTools.open('profiler')">Profiler</button>
-        <button class="v10-subtab ${tab === 'reach' ? 'active' : ''}" onclick="PathTools.open('reach')">Reach</button>
+      <div class="v10-card">
+        <div class="v10-card-hdr">
+          <span>스마트 표면 클릭 피킹</span>
+          <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
+        </div>
+        <div class="v10-muted">면 중심·원기둥 중심 자동 스냅 · 클릭한 Z에 <b>오프셋 Z(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · <b>현재 로봇 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°)</b> 유지</div>
+        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '■ 3D 표면 피킹 종료' : '🎯 3D 표면 클릭 피킹'}</button>
+        <div class="v10-grid2">
+          <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
+            <div class="v10-pick-box-top"><span>P (프로그램 포인트)</span><span>${pIds.length}개${pIds.length ? ' · 휠↕' : ''}</span></div>
+            <div class="v10-pick-box-val">${pickTarget.pId ? `P[${pickTarget.pId}]${curP && curP.c ? ' ' + esc(curP.c) : ''}` : '없음'}</div>
+            <div style="font-size:10px;color:var(--v10-text-muted);font-family:var(--v10-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curPDisp}</div>
+          </div>
+          <div class="v10-pick-box ${pickTarget.kind === 'PR' ? 'active-pr' : ''}" onclick="PathTools.selectPickKind('PR')" onwheel="PathTools.wheelPickTarget(event,'PR')" title="클릭해서 PR 목록 열기 · 마우스 휠로 PR 번호 전환">
+            <div class="v10-pick-box-top"><span>PR (프로그램 사용)</span><span>${prIds.length}개${prIds.length ? ' · 휠↕' : ''}</span></div>
+            <div class="v10-pick-box-val">${pickTarget.prId ? `PR[${pickTarget.prId}]${curPR && curPR.c ? ' ' + esc(curPR.c) : ''}` : '없음'}</div>
+            <div style="font-size:10px;color:var(--v10-text-muted);font-family:var(--v10-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curPRDisp}</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--v10-text-muted);margin-bottom:3px;">
+            ${activeListKind === 'P' ? `P 목록 (${esc(prog ? prog.name : '-')})` : `PR 목록 (${esc(prog ? prog.name : '-')})`} — 마우스 휠로 선택 후 3D 표면 클릭
+          </div>
+          <div id="v10-pick-list" class="v10-pick-list" onwheel="PathTools.wheelPickTarget(event,'${activeListKind}')">${listHtml}</div>
+        </div>
+        ${pickTarget.lastMsg ? `<div style="font-family:var(--v10-mono);font-size:10.5px;color:#4ade80;background:var(--v10-bg);border:1px solid rgba(34,197,94,0.35);border-radius:5px;padding:5px 7px;word-break:break-all;">${esc(pickTarget.lastMsg)}</div>` : ''}
       </div>
-      ${content}
+      <div class="v10-card">
+        <div class="v10-card-hdr"><span>오프셋 · 속도 · 실행</span><span class="v10-drw-badge" style="${isStep ? 'background:rgba(245,158,11,0.2);color:#fbbf24;' : ''}">${isStep ? 'STEP ON' : 'STEP OFF'}</span></div>
+        <div class="v10-grid3">
+          <div class="v10-field"><label>오프셋 Z(mm)</label><input type="number" value="${cadCfg.standoff}" oninput="PathTools.setCadCfg('standoff',this.value)" onchange="PathTools.setCadCfg('standoff',this.value)"></div>
+          <div class="v10-field"><label>${cadCfg.motionType === 'J' ? '속도(%)' : '속도(mm/s)'}</label><input type="number" value="${curPickSpeed()}" min="1" max="${cadCfg.motionType === 'J' ? 100 : 4000}" onchange="PathTools.setCadCfg('speed',this.value)"></div>
+          <div class="v10-field"><label>동작 유형</label><select onchange="PathTools.setCadCfg('motionType',this.value)"><option value="J" ${cadCfg.motionType === 'J' ? 'selected' : ''}>J (관절)</option><option value="L" ${cadCfg.motionType === 'L' ? 'selected' : ''}>L (직선)</option></select></div>
+        </div>
+        <div class="v10-grid2">
+          <button class="v10-btn ${isStep ? 'accent' : ''}" onclick="TP.handleKey('STEP')" title="티칭펜던트 STEP 키와 동일 (ON: 1스텝 실행 / OFF: 연속 실행)">${isStep ? 'STEP ON (1스텝)' : 'STEP OFF (연속)'}</button>
+          <button class="v10-btn success" onclick="PathTools.runSelectedTarget()">${isStep ? (pickTarget.kind === 'P' && pickTarget.pId ? `▶ P[${pickTarget.pId}] 이동` : (pickTarget.kind === 'PR' && pickTarget.prId ? `▶ PR[${pickTarget.prId}] 이동` : '▶ 1스텝 실행')) : '▶ 실행'}</button>
+        </div>
+      </div>
     `;
   }
 
-  function open(t) {
-    if (t && ['cad2path', 'motionpro', 'profiler', 'reach'].includes(t)) tab = t;
-    if (tab !== 'cad2path') toggleCadPickMode(false);
-    if (tab === 'motionpro') analyzeMotionPro();
-    if (tab === 'reach') runReachCheck();
-    V10Shell.openDrawer('path', '경로 자동화 · 최적화 도구', tab.toUpperCase(), 'route', renderPanel);
-    V10Shell.setEduTip('경로 검증 및 최적화', '실행 전 궤적 미리보기·Reach Check로 안전을 검증하고 MotionPRO·Profiler로 사이클 타임을 단축합니다.');
+  function open() {
+    V10Shell.openDrawer('path', '표면 피킹 · CAD-to-Path', 'PICK', 'route', renderPanel);
+    V10Shell.setEduTip('표면 클릭 피킹', '장애물·원기둥·CAD 표면을 클릭하면 면/원기둥 중심에 오프셋 Z를 더해 현재 로봇 방향 그대로 티칭됩니다.');
   }
 
   function init() {
-    if (typeof RobotCtrl !== 'undefined' && RobotCtrl.registerHook) {
-      RobotCtrl.registerHook('onLineStart', onLineStart);
-      RobotCtrl.registerHook('onLineEnd', onLineEnd);
-    }
     const btn = document.getElementById('v10-preview-btn');
     if (btn) btn.classList.toggle('active', previewOn);
     setTimeout(refreshMotionPreview, 150);
@@ -15458,8 +16106,8 @@ const PathTools = (() => {
   return {
     init, open, toggleMotionPreview, refreshMotionPreview,
     toggleCadPickMode, clearCadPoints, autoExtractObjectEdges, generateCadPathProg, setCadCfg,
-    estimateProgramTime, analyzeMotionPro, applyMotionPro, revertMotionPro,
-    getProfileReport, runReachCheck, setTraceMode
+    setPickMode, selectPickKind, selectPickId, wheelPickTarget, scanProgTargets, teachSurfaceHitToTarget, runSelectedTarget, getPickTargetState: () => ({ ...pickTarget }),
+    setTraceMode
   };
 })();
 

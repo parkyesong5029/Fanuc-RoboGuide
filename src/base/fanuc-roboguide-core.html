@@ -1586,10 +1586,7 @@
       <div class="v10-pane" data-rpane="path">
         <div class="tb-group">
           <button class="tb-btn accent-btn" id="v10-preview-btn" onclick="PathTools.toggleMotionPreview()" title="실행 전 J/L/C 이동 궤적 3D 즉시 미리보기"><span class="v10-ico" data-ico="route"></span><span>궤적 미리보기</span></button>
-          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D CAD 표면/모서리 클릭으로 TP 경로 자동 생성"><span class="v10-ico" data-ico="pen"></span><span>CAD-to-Path</span></button>
-          <button class="tb-btn" onclick="PathTools.open('motionpro')" title="궤적 허용오차 내 속도/CNT 자동 최적화 (5~20% 단축)"><span class="v10-ico" data-ico="gauge"></span><span>MotionPRO</span></button>
-          <button class="tb-btn" onclick="PathTools.open('profiler')" title="TP 라인별 실행/대기 시간 및 병목 구간 분석"><span class="v10-ico" data-ico="bar"></span><span>Profiler</span></button>
-          <button class="tb-btn" onclick="PathTools.open('reach')" title="모든 포인트 IK 도달 가능성 일괄 점검"><span class="v10-ico" data-ico="target"></span><span>Reach Check</span></button>
+          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D 표면 클릭 피킹 및 CAD-to-Path 경로 생성"><span class="v10-ico" data-ico="pen"></span><span>표면 피킹 · CAD-Path</span></button>
         </div>
         <div class="tb-group">
           <button class="tb-btn active" id="tb-trace" onclick="Scene3D.toggleOption('trace')" title="실제 TCP 이동 궤적(TP Trace) 표시"><span>TP Trace</span></button>
@@ -1624,6 +1621,7 @@
 
     <div id="viewport-wrap">
       <div id="canvas-container"></div>
+      <div id="v10-pick-hud" class="v10-pick-hud"></div>
       <div id="big-lcd-host"></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
@@ -1977,7 +1975,7 @@
       <div class="mt-card">
         <div class="mt-title"><span>V10 경로 · 테마</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn" onclick="App.setMobileTab('3d');PathTools.open('motionpro')">경로 · 최적화</button>
+          <button class="mt-btn" onclick="App.setMobileTab('3d');PathTools.open('cad2path')">표면 피킹</button>
           <button class="mt-btn" onclick="V10Shell.toggleTheme()">다크/라이트 전환</button>
         </div>
       </div>
@@ -2395,7 +2393,7 @@ const Scene3D = (() => {
   let robotRoot, floorGroup, cadGroup;
   let j1G, j2G, j3G, j4G, j5G, j6G, fingerL, fingerR, tcpTriad, teachBall;
   let uf1Triad, worldTriad, workspaceMesh, waypointsGroup, traceGroup;
-  let gripperGroup, customObjGroup, selHighlight, dimGuideGroup, drawPreview;
+  let gripperGroup, customObjGroup, selHighlight, dimGuideGroup, drawPreview, pickPreviewGroup;
   const cadMeshCache = new Map();
   const cadAABBCache = new Map();
   const cadTriGridCache = new Map();
@@ -2429,6 +2427,8 @@ const Scene3D = (() => {
   let traceColorMode = 'type'; // 'type' | 'speed' | 'accel'
   const tickHooks = [];
   let surfacePickCallback = null;
+  let surfacePickMetaProvider = null;
+  const pickHover = { faceKey: null, locked: true, enterLocal: null, lastRes: null };
   let ambLightRef = null, dirLightRef = null, fillLightRef = null, hemiLightRef = null;
 
   function makeLabelTexture(text, bg, fg, w = 256, h = 64) {
@@ -2767,6 +2767,8 @@ const Scene3D = (() => {
     worldGroup.add(dimGuideGroup);
     drawPreview = new THREE.Group();
     worldGroup.add(drawPreview);
+    pickPreviewGroup = new THREE.Group();
+    worldGroup.add(pickPreviewGroup);
 
     // World Origin Triad & User Frame UF[1] Triad
     worldTriad = makeTriad(0.18, 0.0045);
@@ -2940,15 +2942,17 @@ const Scene3D = (() => {
     if (o.shape === 'cylinder') {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, h, 28), mat);
       m.rotation.x = Math.PI / 2; m.position.z = h / 2;
+      m.userData.pickShape = { kind: 'cylinder', radius: dia / 2, height: h, axis: 'y' };
       m.castShadow = true; m.receiveShadow = true; inner.add(m);
     } else if (o.shape === 'sphere') {
       const m = new THREE.Mesh(new THREE.SphereGeometry(dia / 2, 24, 18), mat);
       m.position.z = dia / 2;
+      m.userData.pickShape = { kind: 'sphere', radius: dia / 2 };
       m.castShadow = true; m.receiveShadow = true; inner.add(m);
     } else if (o.shape === 'table') {
       const topT = Math.min(0.032, h * 0.4);
       const top = new THREE.Mesh(new THREE.BoxGeometry(w, d, topT), mat);
-      top.position.z = h - topT / 2; top.castShadow = true; top.receiveShadow = true; inner.add(top);
+      top.position.z = h - topT / 2; top.userData.pickShape = { kind: 'box', w, d, h: topT }; top.castShadow = true; top.receiveShadow = true; inner.add(top);
       const legH = h - topT;
       if (legH > 0.02) {
         const lt = Math.min(0.04, Math.min(w, d) * 0.14);
@@ -2957,7 +2961,7 @@ const Scene3D = (() => {
         const ox = Math.max(0, w / 2 - lt), oy = Math.max(0, d / 2 - lt);
         for (const lx of [-ox, ox]) for (const ly of [-oy, oy]) {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, ly, legH / 2); leg.castShadow = true; inner.add(leg);
+          leg.position.set(lx, ly, legH / 2); leg.userData.pickShape = { kind: 'box', w: lt, d: lt, h: legH }; leg.castShadow = true; inner.add(leg);
         }
       }
     } else if (o.shape === 'fence') {
@@ -2965,22 +2969,23 @@ const Scene3D = (() => {
       const panelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4, transparent: true, opacity: Math.min(0.45, op * 0.5) });
       const pThick = Math.min(0.04, Math.max(w, d) * 0.1);
       const panel = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), panelMat);
-      panel.position.z = h / 2; inner.add(panel);
+      panel.position.z = h / 2; panel.userData.pickShape = { kind: 'box', w, d, h }; inner.add(panel);
       const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, d, h)), new THREE.LineBasicMaterial({ color: o.color || '#facc15' }));
       edge.position.z = h / 2; inner.add(edge);
-      const railTop = new THREE.Mesh(new THREE.BoxGeometry(w, d, Math.min(0.035, h * 0.08)), postMat);
-      railTop.position.z = h - Math.min(0.0175, h * 0.04); inner.add(railTop);
-      const railBot = new THREE.Mesh(new THREE.BoxGeometry(w, d, Math.min(0.035, h * 0.08)), postMat);
-      railBot.position.z = Math.min(0.0175, h * 0.04); inner.add(railBot);
+      const railH = Math.min(0.035, h * 0.08);
+      const railTop = new THREE.Mesh(new THREE.BoxGeometry(w, d, railH), postMat);
+      railTop.position.z = h - railH / 2; railTop.userData.pickShape = { kind: 'box', w, d, h: railH }; inner.add(railTop);
+      const railBot = new THREE.Mesh(new THREE.BoxGeometry(w, d, railH), postMat);
+      railBot.position.z = railH / 2; railBot.userData.pickShape = { kind: 'box', w, d, h: railH }; inner.add(railBot);
       if (w >= d) {
         for (const px of [-w / 2 + pThick / 2, w / 2 - pThick / 2]) {
           const post = new THREE.Mesh(new THREE.BoxGeometry(pThick, Math.max(d, pThick), h), postMat);
-          post.position.set(px, 0, h / 2); post.castShadow = true; inner.add(post);
+          post.position.set(px, 0, h / 2); post.userData.pickShape = { kind: 'box', w: pThick, d: Math.max(d, pThick), h }; post.castShadow = true; inner.add(post);
         }
       } else {
         for (const py of [-d / 2 + pThick / 2, d / 2 - pThick / 2]) {
           const post = new THREE.Mesh(new THREE.BoxGeometry(Math.max(w, pThick), pThick, h), postMat);
-          post.position.set(0, py, h / 2); post.castShadow = true; inner.add(post);
+          post.position.set(0, py, h / 2); post.userData.pickShape = { kind: 'box', w: Math.max(w, pThick), d: pThick, h }; post.castShadow = true; inner.add(post);
         }
       }
     } else if (o.shape === 'conveyor') {
@@ -2988,9 +2993,9 @@ const Scene3D = (() => {
       const railMat = new THREE.MeshStandardMaterial({ color: o.color || '#334155', roughness: 0.4, metalness: 0.6, transparent: trans, opacity: op });
       const beltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1, transparent: trans, opacity: op });
       const frame = new THREE.Mesh(new THREE.BoxGeometry(w, d, deckH), railMat);
-      frame.position.z = h - deckH / 2; frame.castShadow = true; frame.receiveShadow = true; inner.add(frame);
+      frame.position.z = h - deckH / 2; frame.userData.pickShape = { kind: 'box', w, d, h: deckH }; frame.castShadow = true; frame.receiveShadow = true; inner.add(frame);
       const belt = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, d * 0.86, 0.008), beltMat);
-      belt.position.z = h + 0.002; belt.receiveShadow = true; inner.add(belt);
+      belt.position.z = h + 0.002; belt.userData.pickShape = { kind: 'box', w: w * 0.96, d: d * 0.86, h: 0.008 }; belt.receiveShadow = true; inner.add(belt);
       const legH = h - deckH;
       if (legH > 0.02) {
         const lt = Math.min(0.036, Math.min(w, d) * 0.15);
@@ -2999,12 +3004,12 @@ const Scene3D = (() => {
         const ox = Math.max(0, w / 2 - lt), oy = Math.max(0, d / 2 - lt);
         for (const lx of [-ox, ox]) for (const ly of [-oy, oy]) {
           const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(lx, ly, legH / 2); leg.castShadow = true; inner.add(leg);
+          leg.position.set(lx, ly, legH / 2); leg.userData.pickShape = { kind: 'box', w: lt, d: lt, h: legH }; leg.castShadow = true; inner.add(leg);
         }
       }
     } else {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat);
-      m.position.z = h / 2; m.castShadow = true; m.receiveShadow = true; inner.add(m);
+      m.position.z = h / 2; m.userData.pickShape = { kind: 'box', w, d, h }; m.castShadow = true; m.receiveShadow = true; inner.add(m);
     }
 
     inner.position.z = -effH / 2;
@@ -3576,15 +3581,19 @@ const Scene3D = (() => {
     ]);
     defs.forEach(d => {
       const h = Math.max(8, d.h || 48);
-      let geo;
+      let geo, pickShape;
       if (d.shape === 'cylinder') {
         const dia = Math.max(8, d.dia || d.w || 48);
         geo = new THREE.CylinderGeometry(dia / 2000, dia / 2000, h / 1000, 20);
         geo.rotateX(Math.PI / 2);
+        pickShape = { kind: 'cylinder', radius: dia / 2000, height: h / 1000, axis: 'z' };
       } else {
-        geo = new THREE.BoxGeometry(Math.max(8, d.w || 48) / 1000, Math.max(8, d.d || 48) / 1000, h / 1000);
+        const pw = Math.max(8, d.w || 48) / 1000, pd = Math.max(8, d.d || 48) / 1000;
+        geo = new THREE.BoxGeometry(pw, pd, h / 1000);
+        pickShape = { kind: 'box', w: pw, d: pd, h: h / 1000 };
       }
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: d.color || '#ef4444', roughness: 0.35, metalness: 0.2 }));
+      mesh.userData.pickShape = pickShape;
       const cz = (d.zBase != null ? d.zBase : (d.z != null ? d.z - h / 2 : 104)) + h / 2;
       mesh.position.set((d.x || 0) / 1000, (d.y || 0) / 1000, cz / 1000);
       mesh.castShadow = true; mesh.receiveShadow = true;
@@ -4243,7 +4252,17 @@ const Scene3D = (() => {
         }
         return;
       }
-      if (!camState.dragging && !camState.panning) return;
+      if (!camState.dragging && !camState.panning) {
+        if (surfacePickCallback) {
+          const rect = dom.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            resolveSmartSurfacePick(e.clientX, e.clientY, rect, true);
+          } else {
+            clearPickHover();
+          }
+        }
+        return;
+      }
       const dx = e.clientX - camState.lastX;
       const dy = e.clientY - camState.lastY;
       camState.lastX = e.clientX; camState.lastY = e.clientY;
@@ -4297,18 +4316,14 @@ const Scene3D = (() => {
           const rect = dom.getBoundingClientRect();
           if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
             if (surfacePickCallback) {
-              const ndcP = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-              raycaster.setFromCamera(ndcP, camera);
-              const pickTargets = [];
-              if (customObjGroup) pickTargets.push(...customObjGroup.children);
-              if (cadGroup) pickTargets.push(...cadGroup.children);
-              parts.forEach(p => { if (p.mesh) pickTargets.push(p.mesh); });
-              const pHits = raycaster.intersectObjects(pickTargets, true).filter(h => {
-                let p = h.object; while (p) { if (p.visible === false) return false; p = p.parent; } return true;
-              });
-              if (pHits.length > 0) {
-                const loc = worldGroup.worldToLocal(pHits[0].point.clone());
-                surfacePickCallback({ x: +(loc.x * 1000).toFixed(1), y: +(loc.y * 1000).toFixed(1), z: +(loc.z * 1000).toFixed(1), hit: pHits[0] });
+              const res = resolveSmartSurfacePick(e.clientX, e.clientY, rect, false);
+              if (res) {
+                surfacePickCallback({
+                  x: res.x, y: res.y, z: res.z,
+                  rawX: res.rawX, rawY: res.rawY, rawZ: res.rawZ,
+                  snapType: res.snapType, snapLabel: res.snapLabel,
+                  hit: res.hit
+                });
                 pointerDownXY = null;
                 camState.dragging = false; camState.panning = false; camState.draggingBall = false;
                 return;
@@ -4380,10 +4395,451 @@ const Scene3D = (() => {
   }
 
   function registerTickHook(fn) { if (typeof fn === 'function' && !tickHooks.includes(fn)) tickHooks.push(fn); }
-  function setSurfacePickCallback(fn) {
+
+  // ---- Smart 3D Surface Pick Engine (Face Center Snap + Proportional Release + Cylinder Center Catch) ----
+  function pickToRobotPt(mesh, vLocal) {
+    return worldGroup.worldToLocal(vLocal.clone().applyMatrix4(mesh.matrixWorld));
+  }
+  function makeOrthoBasis(n) {
+    const nn = n.clone().normalize();
+    const ref = Math.abs(nn.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+    const u = new THREE.Vector3().crossVectors(ref, nn).normalize();
+    const v = new THREE.Vector3().crossVectors(nn, u).normalize();
+    return { n: nn, u, v };
+  }
+  function analyzeCadMeshHit(mesh, hit) {
+    const geo = mesh.geometry;
+    const pos = geo && geo.attributes && geo.attributes.position;
+    if (!pos || !hit.face) return null;
+    const idx = geo.index;
+    const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
+    if (triCount <= 0) return null;
+    const hitLocal = mesh.worldToLocal(hit.point.clone());
+    const n0 = hit.face.normal.clone().normalize();
+    const d0 = hitLocal.dot(n0);
+    const step = triCount > 18000 ? Math.ceil(triCount / 18000) : 1;
+
+    const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+    const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), tn = new THREE.Vector3(), mid = new THREE.Vector3();
+    const basis0 = makeOrthoBasis(n0);
+    let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity, coplanarCnt = 0;
+    const curvedTris = [];
+    const axisAccum = new THREE.Vector3();
+    let axisVotes = 0;
+
+    // Estimate mesh characteristic scale for proximity tolerance
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const bbSize = new THREE.Vector3();
+    if (geo.boundingBox) geo.boundingBox.getSize(bbSize);
+    const maxDim = Math.max(0.01, bbSize.x, bbSize.y, bbSize.z);
+    const planeTol = Math.max(0.0015, maxDim * 0.004);
+    const curvNearDist = Math.max(0.08, maxDim * 0.45);
+
+    for (let t = 0; t < triCount; t += step) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3;
+      const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      va.fromBufferAttribute(pos, i0);
+      vb.fromBufferAttribute(pos, i1);
+      vc.fromBufferAttribute(pos, i2);
+      e1.subVectors(vb, va);
+      e2.subVectors(vc, va);
+      tn.crossVectors(e1, e2);
+      const area2 = tn.length();
+      if (area2 < 1e-10) continue;
+      tn.divideScalar(area2);
+      const dot = tn.dot(n0);
+      mid.copy(va).add(vb).add(vc).multiplyScalar(1 / 3);
+
+      if (dot > 0.992 && Math.abs(mid.dot(n0) - d0) <= planeTol) {
+        coplanarCnt++;
+        for (const p of [va, vb, vc]) {
+          const pu = p.dot(basis0.u), pv = p.dot(basis0.v);
+          if (pu < uMin) uMin = pu; if (pu > uMax) uMax = pu;
+          if (pv < vMin) vMin = pv; if (pv > vMax) vMax = pv;
+        }
+      } else if (dot > 0.25 && dot <= 0.992 && mid.distanceTo(hitLocal) <= curvNearDist) {
+        const cr = new THREE.Vector3().crossVectors(n0, tn);
+        const cl = cr.length();
+        if (cl > 0.05) {
+          cr.divideScalar(cl);
+          if (axisVotes > 0 && cr.dot(axisAccum) < 0) cr.negate();
+          axisAccum.add(cr);
+          axisVotes++;
+        }
+        curvedTris.push({ mid: mid.clone(), n: tn.clone() });
+      }
+    }
+
+    const flatLenU = coplanarCnt > 0 ? Math.max(0.002, uMax - uMin) : 0;
+    const flatLenV = coplanarCnt > 0 ? Math.max(0.002, vMax - vMin) : 0;
+    const isNarrowStrip = coplanarCnt === 0 || Math.min(flatLenU, flatLenV) < Math.max(flatLenU, flatLenV) * 0.24;
+
+    // Detect curved cylindrical/column surface on CAD mesh
+    if (axisVotes >= 3 && isNarrowStrip && axisAccum.lengthSq() > 1e-6) {
+      const A = axisAccum.normalize();
+      const cylBasis = makeOrthoBasis(A);
+      // Re-scan curved triangles perpendicular to axis A near hit to fit exact cylinder center via 2D normal least-squares
+      let sXX = 0, sXY = 0, sYY = 0, bX = 0, bY = 0;
+      let aMin = Infinity, aMax = -Infinity, fitCnt = 0;
+      const hitA = hitLocal.dot(A);
+      const pts2d = [];
+      for (let t = 0; t < triCount; t += step) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        va.fromBufferAttribute(pos, i0); vb.fromBufferAttribute(pos, i1); vc.fromBufferAttribute(pos, i2);
+        e1.subVectors(vb, va); e2.subVectors(vc, va); tn.crossVectors(e1, e2);
+        const area2 = tn.length(); if (area2 < 1e-10) continue;
+        tn.divideScalar(area2);
+        if (Math.abs(tn.dot(A)) > 0.16) continue;
+        mid.copy(va).add(vb).add(vc).multiplyScalar(1 / 3);
+        if (mid.distanceTo(hitLocal) > maxDim * 0.85) continue;
+        // 2D tangent vector t = (-ny, nx) perpendicular to normal (nx, ny) -> normal line: t . (c - m) = 0
+        const nx = tn.dot(cylBasis.u), ny = tn.dot(cylBasis.v);
+        const nLen = Math.hypot(nx, ny);
+        if (nLen < 0.5) continue;
+        const tx = -ny / nLen, ty = nx / nLen;
+        const mx = mid.dot(cylBasis.u), my = mid.dot(cylBasis.v);
+        const rhs = tx * mx + ty * my;
+        sXX += tx * tx; sXY += tx * ty; sYY += ty * ty;
+        bX += tx * rhs; bY += ty * rhs;
+        pts2d.push({ mx, my });
+        for (const p of [va, vb, vc]) {
+          const pa = p.dot(A);
+          if (pa < aMin) aMin = pa; if (pa > aMax) aMax = pa;
+        }
+        fitCnt++;
+      }
+      const det = sXX * sYY - sXY * sXY;
+      if (fitCnt >= 6 && Math.abs(det) > 1e-6) {
+        const cu = (sYY * bX - sXY * bY) / det;
+        const cv = (-sXY * bX + sXX * bY) / det;
+        let rSum = 0;
+        for (let k = 0; k < pts2d.length; k++) rSum += Math.hypot(pts2d[k].mx - cu, pts2d[k].my - cv);
+        const avgR = rSum / pts2d.length;
+        if (avgR > 0.002 && avgR < maxDim * 2.5) {
+          const aMid = isFinite(aMin) && isFinite(aMax) ? (aMin + aMax) * 0.5 : hitA;
+          const cLocal = new THREE.Vector3()
+            .addScaledVector(cylBasis.u, cu)
+            .addScaledVector(cylBasis.v, cv)
+            .addScaledVector(A, aMid);
+          const centerR = pickToRobotPt(mesh, cLocal);
+          const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+          const axisEndR = pickToRobotPt(mesh, A);
+          const axisR = axisEndR.clone().sub(originR).normalize();
+          const radScale = pickToRobotPt(mesh, cylBasis.u).distanceTo(originR);
+          const axScale = axisEndR.distanceTo(originR);
+          const cylH = Math.max(0.01, (aMax - aMin) * axScale);
+          const cylR = avgR * radScale;
+          const rb = makeOrthoBasis(axisR);
+          return {
+            faceKey: `${mesh.uuid}:cad-cyl:${Math.round(cu * 200)}:${Math.round(cv * 200)}`,
+            kind: 'cylinder',
+            label: '원기둥 중심',
+            center: centerR,
+            uAxis: rb.u, vAxis: rb.v, nAxis: axisR,
+            lenU: cylR * 2, lenV: Math.max(cylR * 2, cylH),
+            cylHeight: cylH, cylRadius: cylR
+          };
+        }
+      }
+    }
+
+    // Flat planar face cluster on CAD mesh
+    if (coplanarCnt > 0 && isFinite(uMin)) {
+      const cLocal = new THREE.Vector3()
+        .addScaledVector(basis0.u, (uMin + uMax) * 0.5)
+        .addScaledVector(basis0.v, (vMin + vMax) * 0.5)
+        .addScaledVector(n0, d0);
+      const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+      const uVecR = pickToRobotPt(mesh, basis0.u).sub(originR);
+      const vVecR = pickToRobotPt(mesh, basis0.v).sub(originR);
+      const nVecR = pickToRobotPt(mesh, n0).sub(originR).normalize();
+      const uScale = uVecR.length() || 1, vScale = vVecR.length() || 1;
+      return {
+        faceKey: `${mesh.uuid}:cad-face:${Math.round(n0.x * 10)}:${Math.round(n0.y * 10)}:${Math.round(n0.z * 10)}:${Math.round(d0 * 200)}`,
+        kind: 'face',
+        label: '면 중심',
+        center: pickToRobotPt(mesh, cLocal),
+        uAxis: uVecR.normalize(), vAxis: vVecR.normalize(), nAxis: nVecR,
+        lenU: flatLenU * uScale, lenV: flatLenV * vScale
+      };
+    }
+    return null;
+  }
+
+  function analyzeSurfaceFeature(hit) {
+    const mesh = hit.object;
+    const ps = mesh && mesh.userData && mesh.userData.pickShape;
+    const rawRobot = worldGroup.worldToLocal(hit.point.clone());
+    const nLocal = hit.face ? hit.face.normal.clone().normalize() : new THREE.Vector3(0, 0, 1);
+    const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
+
+    if (ps && ps.kind === 'cylinder') {
+      const axLocal = ps.axis === 'z' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+      const dot = nLocal.dot(axLocal);
+      const axVecR = pickToRobotPt(mesh, axLocal).sub(originR);
+      const axScale = axVecR.length() || 1;
+      const axDirR = axVecR.clone().normalize();
+      const rb = makeOrthoBasis(axDirR);
+      if (Math.abs(dot) > 0.85) {
+        // Circular end cap (top / bottom) -> snap to circular face center
+        const sgn = dot >= 0 ? 1 : -1;
+        const cLocal = axLocal.clone().multiplyScalar(sgn * ps.height * 0.5);
+        return {
+          faceKey: `${mesh.uuid}:cyl-cap:${sgn}`,
+          kind: 'face',
+          label: '원판 중심',
+          center: pickToRobotPt(mesh, cLocal),
+          uAxis: rb.u, vAxis: rb.v, nAxis: axDirR.clone().multiplyScalar(sgn),
+          lenU: ps.radius * 2, lenV: ps.radius * 2
+        };
+      }
+      // Curved side wall -> snap to cylinder center (axis center)
+      return {
+        faceKey: `${mesh.uuid}:cyl-side`,
+        kind: 'cylinder',
+        label: '원기둥 중심',
+        center: originR.clone(),
+        uAxis: rb.u, vAxis: rb.v, nAxis: axDirR,
+        lenU: ps.radius * 2, lenV: Math.max(ps.radius * 2, ps.height * axScale),
+        cylHeight: ps.height * axScale, cylRadius: ps.radius
+      };
+    }
+
+    if (ps && ps.kind === 'sphere') {
+      const rb = makeOrthoBasis(new THREE.Vector3(0, 0, 1));
+      return {
+        faceKey: `${mesh.uuid}:sphere`,
+        kind: 'cylinder',
+        label: '구 중심',
+        center: originR.clone(),
+        uAxis: rb.u, vAxis: rb.v, nAxis: new THREE.Vector3(0, 0, 1),
+        lenU: ps.radius * 2, lenV: ps.radius * 2,
+        cylHeight: ps.radius * 2, cylRadius: ps.radius
+      };
+    }
+
+    if ((ps && ps.kind === 'box') || (mesh.geometry && mesh.geometry.type === 'BoxGeometry')) {
+      const geo = mesh.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      const cLocal = new THREE.Vector3(), sz = new THREE.Vector3();
+      bb.getCenter(cLocal); bb.getSize(sz);
+      const ax = Math.abs(nLocal.x), ay = Math.abs(nLocal.y), az = Math.abs(nLocal.z);
+      let axisKey = 'z', sgn = 1, uLoc, vLoc, nLoc, lenU, lenV;
+      if (ax >= ay && ax >= az) {
+        axisKey = 'x'; sgn = nLocal.x >= 0 ? 1 : -1;
+        cLocal.x = sgn > 0 ? bb.max.x : bb.min.x;
+        uLoc = new THREE.Vector3(0, 1, 0); vLoc = new THREE.Vector3(0, 0, 1); nLoc = new THREE.Vector3(sgn, 0, 0);
+        lenU = sz.y; lenV = sz.z;
+      } else if (ay >= ax && ay >= az) {
+        axisKey = 'y'; sgn = nLocal.y >= 0 ? 1 : -1;
+        cLocal.y = sgn > 0 ? bb.max.y : bb.min.y;
+        uLoc = new THREE.Vector3(1, 0, 0); vLoc = new THREE.Vector3(0, 0, 1); nLoc = new THREE.Vector3(0, sgn, 0);
+        lenU = sz.x; lenV = sz.z;
+      } else {
+        axisKey = 'z'; sgn = nLocal.z >= 0 ? 1 : -1;
+        cLocal.z = sgn > 0 ? bb.max.z : bb.min.z;
+        uLoc = new THREE.Vector3(1, 0, 0); vLoc = new THREE.Vector3(0, 1, 0); nLoc = new THREE.Vector3(0, 0, sgn);
+        lenU = sz.x; lenV = sz.y;
+      }
+      const uVecR = pickToRobotPt(mesh, uLoc).sub(originR);
+      const vVecR = pickToRobotPt(mesh, vLoc).sub(originR);
+      const nVecR = pickToRobotPt(mesh, nLoc).sub(originR).normalize();
+      return {
+        faceKey: `${mesh.uuid}:box:${axisKey}:${sgn}`,
+        kind: 'face',
+        label: '면 중심',
+        center: pickToRobotPt(mesh, cLocal),
+        uAxis: uVecR.clone().normalize(), vAxis: vVecR.clone().normalize(), nAxis: nVecR,
+        lenU: lenU * (uVecR.length() || 1), lenV: lenV * (vVecR.length() || 1)
+      };
+    }
+
+    // Imported 3D CAD mesh (.STL / .OBJ / .GLB)
+    const cadFeat = analyzeCadMeshHit(mesh, hit);
+    if (cadFeat) return cadFeat;
+
+    // Fallback: raw point
+    const rb = makeOrthoBasis(new THREE.Vector3(0, 0, 1));
+    return { faceKey: `${mesh.uuid}:raw`, kind: 'free', label: '자유 표면', center: rawRobot.clone(), uAxis: rb.u, vAxis: rb.v, nAxis: rb.n, lenU: 0.05, lenV: 0.05 };
+  }
+
+  function renderSmartPickPreview(res) {
+    if (!pickPreviewGroup) return;
+    disposeGroup(pickPreviewGroup);
+    if (!res) return;
+    const pt = res.finalLocal;
+    const isCyl = res.snapType === 'cylinder';
+    const isFace = res.snapType === 'face';
+    const col = isCyl ? 0xf472b6 : (isFace ? 0x38bdf8 : 0x4ade80);
+    const matDot = new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.96 });
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(isCyl || isFace ? 0.013 : 0.009, 16, 16), matDot);
+    sp.position.copy(pt); sp.renderOrder = 999;
+    pickPreviewGroup.add(sp);
+
+    // Target ring oriented to surface/axis normal
+    const ringGeo = new THREE.RingGeometry(0.019, 0.026, 28);
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.9 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.copy(pt);
+    if (res.feat && res.feat.nAxis) {
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), res.feat.nAxis.clone().normalize());
+      ring.quaternion.copy(q);
+    }
+    ring.renderOrder = 998;
+    pickPreviewGroup.add(ring);
+
+    // If snapped to cylinder center, draw glowing axis line through cylinder center
+    if (isCyl && res.feat && res.feat.nAxis) {
+      const halfH = Math.max(0.03, (res.feat.cylHeight || 0.1) * 0.6);
+      const pA = pt.clone().addScaledVector(res.feat.nAxis, -halfH);
+      const pB = pt.clone().addScaledVector(res.feat.nAxis, halfH);
+      const axLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([pA, pB]),
+        new THREE.LineBasicMaterial({ color: 0xf472b6, depthTest: false, transparent: true, opacity: 0.85 })
+      );
+      axLine.renderOrder = 997;
+      pickPreviewGroup.add(axLine);
+    }
+
+    // Guide line from raw mouse hit on surface to snapped center
+    if ((isFace || isCyl) && res.rawLocal && res.rawLocal.distanceTo(pt) > 0.004) {
+      const gLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([res.rawLocal, pt]),
+        new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 0.012, gapSize: 0.008, depthTest: false, transparent: true, opacity: 0.85 })
+      );
+      gLine.computeLineDistances();
+      gLine.renderOrder = 997;
+      pickPreviewGroup.add(gLine);
+    }
+  }
+
+  function updatePickHud(res) {
+    const hud = document.getElementById('v10-pick-hud');
+    if (!hud) return;
+    if (!surfacePickCallback) {
+      hud.classList.remove('show', 'snap-cyl', 'snap-free');
+      return;
+    }
+    const meta = typeof surfacePickMetaProvider === 'function' ? surfacePickMetaProvider() : null;
+    const targetTxt = meta && meta.targetLabel ? ` | 대상: ${meta.targetLabel}` : '';
+    const zOff = meta && typeof meta.zOff === 'number' ? meta.zOff : 0;
+    const zOffTag = zOff !== 0 ? ` | Z오프셋:${zOff > 0 ? '+' : ''}${zOff}` : '';
+    hud.classList.add('show');
+    hud.classList.toggle('snap-cyl', !!(res && res.snapType === 'cylinder'));
+    hud.classList.toggle('snap-free', !!(res && res.snapType === 'free'));
+    if (!res) {
+      hud.textContent = `🎯 표면 클릭 피킹 대기중 — 장애물/워크/CAD 표면에 마우스를 올리세요${targetTxt}${zOffTag}`;
+      return;
+    }
+    const badge = res.snapType === 'cylinder' ? `⊙ ${res.snapLabel}` : (res.snapType === 'face' ? `⊙ ${res.snapLabel}` : '• 자유 표면');
+    const effZ = res.z + zOff;
+    const zStr = zOff !== 0 ? `${effZ.toFixed(1)}(${res.z.toFixed(1)}${zOff > 0 ? '+' : ''}${zOff})` : res.z.toFixed(1);
+    hud.textContent = `🎯 [${badge}] X:${res.x.toFixed(1)} Y:${res.y.toFixed(1)} Z:${zStr} mm${targetTxt} (현재 로봇 방향 유지)`;
+  }
+
+  function clearPickHover() {
+    pickHover.faceKey = null;
+    pickHover.locked = true;
+    pickHover.enterLocal = null;
+    pickHover.lastRes = null;
+    if (pickPreviewGroup) disposeGroup(pickPreviewGroup);
+    updatePickHud(null);
+  }
+
+  function resolveSmartSurfacePick(clientX, clientY, rect, isHover) {
+    const ndcP = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndcP, camera);
+    const pickTargets = [];
+    if (customObjGroup) pickTargets.push(...customObjGroup.children);
+    if (cadGroup) pickTargets.push(...cadGroup.children);
+    parts.forEach(p => { if (p.mesh) pickTargets.push(p.mesh); });
+    const pHits = raycaster.intersectObjects(pickTargets, true).filter(h => {
+      if (!h.object || !h.object.isMesh) return false;
+      let p = h.object; while (p) { if (p.visible === false) return false; p = p.parent; } return true;
+    });
+    if (pHits.length === 0) {
+      if (isHover) clearPickHover();
+      return null;
+    }
+    const hit = pHits[0];
+    const rawLocal = worldGroup.worldToLocal(hit.point.clone());
+    const feat = analyzeSurfaceFeature(hit);
+    const clampV = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    if (feat.kind === 'free') {
+      pickHover.faceKey = feat.faceKey;
+      pickHover.locked = false;
+      pickHover.enterLocal = rawLocal.clone();
+    } else if (pickHover.faceKey !== feat.faceKey) {
+      // Entered a new face or cylinder -> automatically catch its center!
+      pickHover.faceKey = feat.faceKey;
+      pickHover.locked = true;
+      pickHover.enterLocal = rawLocal.clone();
+    } else if (pickHover.enterLocal) {
+      const dEnter = rawLocal.clone().sub(pickHover.enterLocal);
+      const dCenter = rawLocal.clone().sub(feat.center);
+      if (feat.kind === 'cylinder') {
+        const span = Math.max(feat.lenU || 0.05, feat.lenV || 0.05);
+        const relR = clampV(span * 0.34, 0.020, 0.24);
+        const moveDist = dEnter.length();
+        const axialOff = Math.abs(dCenter.dot(feat.nAxis));
+        const coreH = clampV((feat.cylHeight || span) * 0.16, 0.010, 0.09);
+        if (pickHover.locked) {
+          if (moveDist > relR && axialOff > coreH) pickHover.locked = false;
+        } else {
+          if (axialOff < coreH * 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
+        }
+      } else {
+        // Planar face: release threshold proportional to face width/length!
+        const relU = clampV((feat.lenU || 0.05) * 0.26, 0.014, 0.22);
+        const relV = clampV((feat.lenV || 0.05) * 0.26, 0.014, 0.22);
+        const coreU = clampV((feat.lenU || 0.05) * 0.14, 0.008, 0.085);
+        const coreV = clampV((feat.lenV || 0.05) * 0.14, 0.008, 0.085);
+        const normMove = Math.hypot(dEnter.dot(feat.uAxis) / relU, dEnter.dot(feat.vAxis) / relV);
+        const normCore = Math.hypot(dCenter.dot(feat.uAxis) / coreU, dCenter.dot(feat.vAxis) / coreV);
+        if (pickHover.locked) {
+          if (normMove > 1.0 && normCore > 1.0) pickHover.locked = false;
+        } else {
+          if (normCore < 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
+        }
+      }
+    }
+
+    const snapType = (feat.kind !== 'free' && pickHover.locked) ? feat.kind : 'free';
+    const finalLocal = snapType !== 'free' ? feat.center.clone() : rawLocal.clone();
+    const res = {
+      x: +(finalLocal.x * 1000).toFixed(1),
+      y: +(finalLocal.y * 1000).toFixed(1),
+      z: +(finalLocal.z * 1000).toFixed(1),
+      rawX: +(rawLocal.x * 1000).toFixed(1),
+      rawY: +(rawLocal.y * 1000).toFixed(1),
+      rawZ: +(rawLocal.z * 1000).toFixed(1),
+      snapType,
+      snapLabel: snapType !== 'free' ? feat.label : '자유 표면',
+      finalLocal,
+      rawLocal,
+      feat,
+      hit
+    };
+    pickHover.lastRes = res;
+    renderSmartPickPreview(res);
+    updatePickHud(res);
+    return res;
+  }
+
+  function setSurfacePickCallback(fn, metaProvider) {
     surfacePickCallback = typeof fn === 'function' ? fn : null;
+    surfacePickMetaProvider = typeof metaProvider === 'function' ? metaProvider : null;
     const c = document.getElementById('canvas-container');
     if (c) c.classList.toggle('draw-cursor', !!surfacePickCallback || drawState.active);
+    clearPickHover();
+  }
+  function refreshSurfacePickHud() {
+    updatePickHud(pickHover.lastRes);
   }
   function setTraceColorMode(mode) { traceColorMode = ['type', 'speed', 'accel'].includes(mode) ? mode : 'type'; }
   function getTraceColorMode() { return traceColorMode; }
@@ -4441,7 +4897,7 @@ const Scene3D = (() => {
     init, rebuildRobot, updateRobotPose, testPoseCollision, setGripperState, resetParts, renderWaypoints,
     clearTrace, toggleOption, toggleTeachBall, setCameraPreset, zoomBy, updatePartSensor, updateFrames,
     applyWorkcell, rebuildGripper, rebuildObjects, rebuildCads, getCadAABB, parseCadFileTest, selectObject, selectCad, setDrawMode, getObjAABB, showDimGuide,
-    getInternals, registerTickHook, setSurfacePickCallback, setTraceColorMode, getTraceColorMode, setThemeColors
+    getInternals, registerTickHook, setSurfacePickCallback, refreshSurfacePickHud, analyzeSurfaceFeature, resolveSmartSurfacePick, setTraceColorMode, getTraceColorMode, setThemeColors
   };
 })();
 
@@ -5295,6 +5751,7 @@ const RobotCtrl = (() => {
   function getActiveProgram() { return programs[ex.prog] || programs[state.selProg]; }
   function setSelProg(name) {
     if (state.progStatus !== 'ABORTED') return false;
+    if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
     if (!name) {
       state.selProg = ''; ex.prog = ''; ex.idx = 0; ex.stack = []; ex.forStack = [];
       refreshWaypoints();
@@ -5323,6 +5780,8 @@ const RobotCtrl = (() => {
     if (kind === 'AUTO') {
       if (!b && state.mode !== 'AUTO') b = '조작반 모드 스위치를 AUTO로 바꾸세요.';
       if (!b && state.tpEnabled) { postAlarm('SYST-011', 'Failed to run task', 'WARN'); b = 'TP 스위치를 OFF 해야 AUTO 기동됩니다.'; }
+    } else if (kind === 'STEP_SIM') {
+      // Single-step simulation run triggered from UI ▶ 실행 when STEP is ON
     } else {
       if (state.fwdBwdDisabled) { TP.prompt('FWD/BWD is disabled'); return; }
       if (!b && state.mode === 'AUTO') b = 'AUTO 모드에서는 TP FWD/BWD를 사용할 수 없습니다.';
@@ -5335,7 +5794,7 @@ const RobotCtrl = (() => {
     if (state.progStatus === 'ABORTED') {
       ex.prog = state.selProg; ex.stack = []; ex.forStack = []; ex.skipCond = null; ex.offsetPR = null; ex.toolOffsetPR = null;
       ex.motion = null; ex.waitT = 0; ex.waitC = null;
-      if (kind === 'AUTO') ex.idx = ex.idx || 0;
+      if (kind === 'AUTO' || kind === 'STEP_SIM') ex.idx = ex.idx || 0;
       state.cycleTime = 0;
     }
     const prog = programs[ex.prog];
@@ -5455,10 +5914,11 @@ const RobotCtrl = (() => {
     return null;
   }
 
+  function isStepRun() { return state.stepMode && (state.runKind === 'FWD' || state.runKind === 'STEP_SIM'); }
   function lineDone(nextIdx) {
     emitHook('onLineEnd', { prog: ex.prog, idx: ex.idx, t: state.cycleTime });
     ex.idx = nextIdx == null ? ex.idx + 1 : nextIdx;
-    if (state.stepMode && state.runKind === 'FWD') { pauseProgram(false); }
+    if (isStepRun()) { pauseProgram(false); }
     rr();
   }
 
@@ -5467,7 +5927,7 @@ const RobotCtrl = (() => {
     if (!prog) { postAlarm('TPIF-048', 'Running program is not found', 'ABORT'); return; }
     if (ex.idx >= prog.lines.length) {
       const r = endProgram();
-      if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false);
+      if (r === 'RET' && isStepRun()) pauseProgram(false);
       return;
     }
     const ln = prog.lines[ex.idx];
@@ -5492,7 +5952,7 @@ const RobotCtrl = (() => {
           if (evalCond(ln.cond, ln.joins)) {
             if (ln.act.k === 'JMP') { if (jumpLbl(prog, Math.round(numOrReg(ln.act.lbl)))) lineDone(ex.idx); return; }
             if (ln.act.k === 'CALL') { const nm = ln.act.sr ? toStr(sregs[ln.act.sr].v) : ln.act.prog; if (callProg(nm, ex.idx + 1)) lineDone(ex.idx); return; }
-            if (ln.act.k === 'END') { const r = endProgram(); if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false); return; }
+            if (ln.act.k === 'END') { const r = endProgram(); if (r === 'RET' && isStepRun()) pauseProgram(false); return; }
             if (ln.act.k === 'PH') opErr('INTP-201 Untaught element');
           }
           lineDone(); return;
@@ -5520,7 +5980,7 @@ const RobotCtrl = (() => {
                 if (callProg(L.act.prog, j)) lineDone(ex.idx); return;
               }
               if (L.act.k === 'END') {
-                const r = endProgram(); if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false); return;
+                const r = endProgram(); if (r === 'RET' && isStepRun()) pauseProgram(false); return;
               }
             }
             i++;
@@ -5547,7 +6007,7 @@ const RobotCtrl = (() => {
         case 'RUN': TP.prompt(`RUN ${ln.prog}: multi-task is display only`); lineDone(); return;
         case 'END': {
           const r = endProgram();
-          if (r === 'RET' && state.stepMode && state.runKind === 'FWD') pauseProgram(false);
+          if (r === 'RET' && isStepRun()) pauseProgram(false);
           return;
         }
         case 'PAUSE': ex.idx++; pauseProgram(false); TP.prompt('Program paused (PAUSE instruction)'); return;
@@ -5999,6 +6459,7 @@ const RobotCtrl = (() => {
     if (raw >= thr || raw >= 1) {
       ex.motion = null;
       j.opts.forEach((o, i) => { if (!j.fired[i] && (o.k === 'IO' || o.k === 'TA' || o.k === 'TB' || o.k === 'DB')) fireAction(o); });
+      if (j.directOnly) { pauseProgram(false); TP.prompt('Move completed'); rr(); return; }
       if (state.runKind === 'BWD') { pauseProgram(false); rr(); return; }
       if (skipOpt) {
         const prog = programs[ex.prog];
@@ -6018,7 +6479,7 @@ const RobotCtrl = (() => {
     Object.values(timers).forEach(t => { if (t.run) t.t += dt; });
 
     if (state.progStatus === 'RUNNING') {
-      if (state.runKind !== 'AUTO' && (!isShift() || !deadmanOk() || !state.tpEnabled)) {
+      if (state.runKind !== 'AUTO' && state.runKind !== 'STEP_SIM' && (!isShift() || !deadmanOk() || !state.tpEnabled)) {
         pauseProgram(false);
         TP.prompt(!isShift() ? 'SHIFT released - program paused' : 'Program paused');
       } else {
@@ -6049,6 +6510,25 @@ const RobotCtrl = (() => {
     }
     updateUOP();
     if (typeof App !== 'undefined') App.updateLiveHUD();
+  }
+
+  function moveDirectTo(prog, kind, id, mt, spd) {
+    if (state.progStatus === 'RUNNING') return false;
+    const b = runBlock();
+    if (b) { hint(b); rr(); return false; }
+    const mType = mt === 'J' ? 'J' : 'L';
+    const fakeLn = { t: 'MOVE', mt: mType, pos: { k: kind === 'PR' ? 'PR' : 'P', i: id }, spd: { k: 'C', v: Number(spd) || (mType === 'J' ? 50 : 250) }, unit: mType === 'J' ? '%' : 'mm/sec', term: { k: 'FINE' }, opts: [] };
+    const job = buildMotion(fakeLn, prog || { name: state.selProg || 'DIRECT', points: {}, lines: [] }, false);
+    if (!job) return false;
+    job.directOnly = true;
+    activeJog = null; manual = null;
+    ex.motion = job; ex.waitT = 0; ex.waitC = null;
+    state.progStatus = 'RUNNING';
+    state.runKind = 'STEP_SIM';
+    state.holdActive = false;
+    state.busy = true;
+    rr();
+    return true;
   }
 
   // ---------------- TEACH HELPERS ----------------
@@ -6281,7 +6761,7 @@ const RobotCtrl = (() => {
     getActiveTool, getActiveProgram, getProgram, tool, isAtRefPos, recordRefPos, grpAssigned, readGrpVal, syncGroupIO,
     // control
     postAlarm, reset, toggleEStop, setTP, setMode, cycleDeadman, setDeadman, checkSafety,
-    canManualMove, startJog, stopJog, dragTcpTo, startManualMove,
+    canManualMove, startJog, stopJog, dragTcpTo, startManualMove, moveDirectTo,
     startRun, pauseProgram, holdKey, abortProgram, setSelProg, setLinePointer,
     setIO, getVal, evalCond, tick,
     hasPending, validateProgram, pointWorldT, pointWorldPos, isAtPoint, recordPointData, recordPR, setPRFromPose, refreshWaypoints,
@@ -6787,7 +7267,7 @@ const TP = (() => {
       case 'SHIFT': s.shiftLatched = !s.shiftLatched; renderStatus(); render(); return;
       case 'RESET': RC.reset(); render(); return;
       case 'HOLD': RC.holdKey(); render(); return;
-      case 'STEP': s.stepMode = !s.stepMode; render(); return;
+      case 'STEP': s.stepMode = !s.stepMode; render(); if (typeof V10Shell !== 'undefined' && V10Shell.getActiveDrawer && V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer(); return;
       case 'SPD_UP': case 'SPD_DN': {
         const up = k === 'SPD_UP'; const SH = RC.isShift();
         const steps = RC.OVRD_STEPS; let i = s.ovrdIdx;
@@ -7061,6 +7541,7 @@ const TP = (() => {
   }
   function edited(prog) {
     if (prog) prog.attr.modified = RC.stamp();
+    if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace();
     RC.save(); RC.refreshWaypoints();
     if (App.renderCellBrowser) App.renderCellBrowser();
     requestRender();
@@ -8296,7 +8777,7 @@ const TP = (() => {
           { l: 'MOVE_TO', f: () => { prompt('Press SHIFT+MOVE_TO'); App.hint('MOVE_TO는 SHIFT를 누른 채 F2를 눌러야 이동합니다(놓으면 정지).'); }, sf: () => { moveToPR(i); Lab.notify('pr'); } },
           { l: 'RECORD', f: () => { prompt('Press SHIFT+RECORD'); App.hint('RECORD는 SHIFT를 누른 채 F3를 눌러야 현재 위치가 기록됩니다.'); }, sf: () => { RC.recordPR(i); RC.save(); prompt(`Position has been recorded to PR[${i}].`); Lab.notify('pr'); } },
           { l: 'POSITION', f: () => { s.pd = { kind: 'PR', i, row: 0 }; } },
-          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); RC.save(); }) }
+          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
         ]];
       }
       return [[type, { l: '' }, { l: '' }, { l: '' }, { l: '' }]];
@@ -14011,8 +14492,6 @@ const LSParser = (() => {
 })();
 
 /* V10_SCRIPTS */
-window.addEventListener('DOMContentLoaded', () => App.init());
-
 </script>
 </body>
 </html>

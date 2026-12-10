@@ -190,8 +190,8 @@ const V10Shell = (() => {
 
   function getActiveDrawer() { return activeDrawer; }
 
-  // 1-click simulation runner for currently selected TP program (keeps App.simPlay strict RSR/PNS!)
-  function runSelectedProgram(progName) {
+  // 1-click simulation runner for currently selected TP program (respects STEP key & optional startIdx)
+  function runSelectedProgram(progName, startIdx) {
     const RC = RobotCtrl;
     const target = progName || RC.state.selProg;
     if (!target || !RC.programs[target]) {
@@ -209,8 +209,44 @@ const V10Shell = (() => {
       App.hint('E-STOP 상태입니다. 해제 후 RESET 하세요.');
       return;
     }
+    if (RC.state.progStatus === 'RUNNING') {
+      App.hint('이미 실행 중입니다. (중단: HOLD 또는 ABORT)');
+      return;
+    }
+
+    const hasExplicitIdx = typeof startIdx === 'number' && startIdx >= 0;
+
+    if (RC.state.stepMode) {
+      // STEP ON: execute exactly 1 line (from startIdx if provided, else current line pointer) and pause on the next line
+      const sameProgPaused = (RC.state.progStatus === 'PAUSED' && RC.ex.prog === target);
+      if (hasExplicitIdx) {
+        if (RC.state.progStatus !== 'ABORTED' && RC.ex.prog !== target) RC.abortProgram(true);
+        if (RC.state.selProg !== target && RC.state.progStatus === 'ABORTED') RC.setSelProg(target);
+        RC.setLinePointer(target, startIdx);
+      } else if (!sameProgPaused) {
+        const keepIdx = (RC.ex.prog === target) ? RC.ex.idx : 0;
+        if (RC.state.progStatus !== 'ABORTED') RC.abortProgram(true);
+        RC.setSelProg(target);
+        RC.setLinePointer(target, keepIdx);
+      }
+      RC.reset();
+      App.renderCellBrowser();
+      const lineNo = RC.ex.idx + 1;
+      RC.startRun('STEP_SIM');
+      TP.openScreen('EDIT');
+      const p0 = TP.ui && TP.ui.panes && TP.ui.panes[TP.ui.focus];
+      if (p0 && p0.scr === 'EDIT' && p0.st) p0.st.line = RC.ex.idx;
+      TP.render();
+      if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+      App.logEvent(`스텝 실행 (STEP ON): ${target} LINE ${lineNo}`);
+      App.hint(`▶ [STEP ON] ${target} ${lineNo}번 줄 1스텝 실행`);
+      return;
+    }
+
+    // STEP OFF: continuous run (from startIdx if provided, else from start)
     if (RC.state.progStatus !== 'ABORTED') RC.abortProgram(true);
     RC.setSelProg(target);
+    if (hasExplicitIdx) RC.setLinePointer(target, startIdx);
     RC.setMode('AUTO');
     RC.setTP(false);
     RC.reset();
@@ -220,8 +256,9 @@ const V10Shell = (() => {
     RC.startRun('AUTO');
     TP.openScreen('EDIT');
     TP.render();
-    App.logEvent(`선택 프로그램 시뮬레이션 실행: ${target}`);
-    App.hint(`▶ ${target} 시뮬레이션 실행 중 (중단: HOLD 또는 ABORT)`);
+    if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
+    App.logEvent(`선택 프로그램 연속 실행: ${target}${hasExplicitIdx ? ' LINE ' + (startIdx + 1) : ''}`);
+    App.hint(`▶ ${target}${hasExplicitIdx ? ` (${startIdx + 1}번 줄부터)` : ''} 연속 실행 중 (중단: HOLD 또는 ABORT)`);
   }
 
   // Quick-Drop Workcell Asset Library (click or drag-drop onto 3D viewport)
