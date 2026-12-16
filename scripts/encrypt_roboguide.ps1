@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$Source = (Join-Path (Split-Path $PSScriptRoot -Parent) "fanuc-roboguide.html"),
   [string]$OutDir = (Join-Path (Split-Path $PSScriptRoot -Parent) "dist"),
   [string]$OutName = "FANUC-ROBOGUIDE-LOCKED.html",
@@ -485,12 +485,19 @@ $lockedHtml = @'
     return d === 0;
   }
   async function gunzip(bytes) {
-    if (typeof DecompressionStream !== 'function') throw new Error('최신 Chrome 또는 Edge 브라우저에서 실행해 주세요.');
+    if (typeof DecompressionStream !== 'function') throw new Error('최신 Chrome 또는 삼성 인터넷 / Safari에서 실행해 주세요.');
+    try {
+      if (typeof Blob === 'function' && Blob.prototype && typeof Blob.prototype.stream === 'function') {
+        const res = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        return new Uint8Array(res);
+      }
+    } catch (_) {}
     const ds = new DecompressionStream('gzip');
+    const readP = new Response(ds.readable).arrayBuffer();
     const w = ds.writable.getWriter();
-    w.write(bytes); w.close();
-    const res = await new Response(ds.readable).arrayBuffer();
-    return new Uint8Array(res);
+    w.write(bytes).catch(() => {});
+    w.close().catch(() => {});
+    return new Uint8Array(await readP);
   }
 
   const pinEl = document.getElementById('pin');

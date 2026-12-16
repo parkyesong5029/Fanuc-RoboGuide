@@ -43,7 +43,7 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: var(--rg-bg); color: var(--rg-text);
+    overflow: hidden; overscroll-behavior: none; background: var(--rg-bg); color: var(--rg-text);
     font-family: 'Segoe UI', 'Malgun Gothic', Tahoma, sans-serif;
     font-size: 12px;
   }
@@ -330,18 +330,25 @@
   }
   .tp-dock-bar {
     width: 100%; height: 28px; background: #22272f; border-bottom: 1px solid #363f4c;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 8px; font-size: 11px; color: #cbd5e1; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    padding: 0 6px; font-size: 11px; color: #cbd5e1; flex-shrink: 0; overflow: hidden;
   }
-  .tp-dock-controls { display: flex; align-items: center; gap: 6px; }
+  .tp-dock-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+  .tp-dock-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
   .tp-mini-chk {
-    display: flex; align-items: center; gap: 4px; cursor: pointer;
-    font-size: 10px; color: #fde047; background: #2c333e; padding: 2px 6px;
+    display: flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    font-size: 10px; color: #fde047; background: #2c333e; padding: 2px 5px;
     border-radius: 3px; border: 1px solid #4b5563;
   }
+  .tp-mini-chk .dm-short { display: none; }
+  body.ui-tablet .tp-mini-chk .dm-full, body.ui-mobile .tp-mini-chk .dm-full { display: none; }
+  body.ui-tablet .tp-mini-chk .dm-short, body.ui-mobile .tp-mini-chk .dm-short { display: inline; }
+  body.ui-tablet .tp-dock-bar > span { display: none; }
+  body.ui-tablet .tp-dock-bar { justify-content: flex-end; }
   .tp-dock-btn {
     background: #333b47; color: #dce3ec; border: 1px solid #4c5768;
     border-radius: 3px; padding: 1px 6px; cursor: pointer; font-size: 10px;
+    white-space: nowrap; flex-shrink: 0;
   }
   .tp-dock-btn:hover { background: #465162; }
 
@@ -1072,7 +1079,7 @@
   .vp-hint-bottom.flash { color: #fde047; border-color: #f5c400; background: rgba(60, 46, 0, 0.88); }
   .tp-switch-cap { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 800; color: #fde047; white-space: nowrap; }
 
-  #big-lcd-host { display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: #0d1117; z-index: 30; }
+  #big-lcd-host { display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: #0d1117; z-index: 30; touch-action: pan-y; overscroll-behavior: contain; }
   #app.tp-zoom #big-lcd-host, #app.tp-only #big-lcd-host { display: block; }
   #app.tp-zoom #big-lcd-host { left: 30%; }
   #app.tp-zoom #canvas-container {
@@ -1080,6 +1087,21 @@
     border-right: 2px solid #4b5563; overflow: hidden;
   }
   #app.tp-only #canvas-container { display: none; }
+  #app.tp-only #titlebar,
+  #app.tp-only #toolbar,
+  #app.tp-only #statusbar,
+  #app.tp-only #mobile-nav { display: none !important; }
+  #tp-dock-fs-btn { display: none; }
+  #app.tp-only .tp-dock-bar { height: 32px; justify-content: flex-end; gap: 6px; padding: 0 8px; background: #141922; border-bottom: 1px solid #2b3545; }
+  #app.tp-only .tp-dock-bar > span,
+  #app.tp-only .tp-dock-bar .tp-mini-chk,
+  #app.tp-only .tp-dock-bar .tp-dock-btn:not(#tp-dock-only-btn):not(#tp-dock-fs-btn) { display: none !important; }
+  #app.tp-only #tp-dock-fs-btn {
+    display: inline-flex; align-items: center; padding: 4px 10px; font-size: 11.5px; font-weight: 700; border-radius: 5px;
+  }
+  #app.tp-only #tp-dock-only-btn {
+    padding: 4px 12px; font-size: 12px; font-weight: 800; border-radius: 5px;
+  }
   #app.tp-zoom .vp-hint-bottom { left: 8px; width: calc(30% - 16px); bottom: 8px; white-space: normal; z-index: 41; }
   #app.tp-zoom .vp-hud-top, #app.tp-zoom .vp-view-btns, #app.tp-zoom #lab-panel,
   #app.tp-only .vp-hud-top, #app.tp-only .vp-view-btns, #app.tp-only #lab-panel, #app.tp-only .vp-hint-bottom { display: none !important; }
@@ -1087,7 +1109,7 @@
   #app.tp-zoom .tp-lcd-bezel, #app.tp-only .tp-lcd-bezel { display: none; }
   #app.tp-zoom .tp-upper-body::after, #app.tp-only .tp-upper-body::after {
     content: '◀ 화면은 왼쪽 큰 화면에 표시됩니다'; display: block; text-align: center; color: #9fb3c8;
-    font: 700 12px 'Malgun Gothic', sans-serif; padding: 12px 0 2px;
+    font: 700 11.5px 'Malgun Gothic', sans-serif; padding: 6px 0 2px;
   }
   #ipendant-stage { overflow: visible; align-items: flex-start; }
   .tp-unit-wrap { align-self: flex-start; flex-shrink: 0; }
@@ -1097,13 +1119,14 @@
   }
 
   /* ==================== v2: 640x480 iPENDANT LCD ==================== */
-  #tp-lcd { width: 100%; height: auto; background: #1b2430; position: relative; overflow: hidden; display: block; border: 1px solid #000; }
+  #tp-lcd { width: 100%; height: auto; background: #1b2430; position: relative; overflow: hidden; display: block; border: 1px solid #000; touch-action: pan-y; overscroll-behavior: contain; }
   #lcd-inner {
     position: absolute; left: 0; top: 0; width: 640px; height: 480px; transform-origin: 0 0;
     background: #e3e9ee; overflow: hidden; color: #1a202c; user-select: none;
+    touch-action: pan-y; overscroll-behavior: contain;
     font-family: 'Courier New', Courier, 'Nanum Gothic Coding', monospace;
   }
-  .ls-top { position: absolute; left: 0; top: 0; width: 640px; height: 62px; background: #333c4b; display: flex; }
+  .ls-top { position: absolute; left: 0; top: 0; width: 100%; height: 62px; background: #333c4b; display: flex; }
   .ls-lamps { display: grid; grid-template-columns: repeat(4, 50px); grid-template-rows: repeat(2, 28px); gap: 2px; padding: 2px; flex-shrink: 0; }
   .lamp { font: 600 15px 'Segoe UI', Arial, sans-serif; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.42); border-radius: 2px; }
   .lamp.busy, .lamp.run, .lamp.io, .lamp.prod { background: #1e4a36; }
@@ -1123,15 +1146,25 @@
   .ls-coord { background: #edf2f7; color: #4a5568; padding: 0 4px; border: 1px solid #a0aec0; }
   .ls-ovr { width: 58px; background: #3aa65a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 600 26px 'Segoe UI', Arial, sans-serif; cursor: pointer; line-height: 1; flex-shrink: 0; }
   .ls-ovr i { font-size: 13px; font-style: normal; align-self: flex-end; margin-right: 6px; }
-  .ls-main { position: absolute; left: 0; top: 62px; width: 640px; height: 374px; }
-  .pn { position: absolute; top: 0; height: 374px; display: flex; flex-direction: column; background: #e3e9ee; border-right: 3px solid #333c4b; box-sizing: border-box; }
+  .ls-main { position: absolute; left: 0; right: 0; top: 62px; bottom: 44px; }
+  .pn { position: absolute; top: 0; bottom: 0; height: 100%; display: flex; flex-direction: column; background: #e3e9ee; border-right: 3px solid #333c4b; box-sizing: border-box; }
   .pn:last-child { border-right: none; }
   .pn-t { height: 21px; background: #a7b2bf; color: #f4f6f8; font: 600 15px 'Segoe UI', Arial, sans-serif; padding: 0 6px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; cursor: pointer; }
   .pn.foc .pn-t { background: #3d4758; color: #fff; }
   .pn-ic { font-size: 13px; letter-spacing: 3px; color: #7dd3a8; }
-  .pn-s { flex: 1; overflow: hidden; padding: 2px 3px 2px 5px; font-size: 15px; line-height: 17px; font-weight: 700; color: #1f2933; position: relative; }
+  .pn-s {
+    flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y; overscroll-behavior: contain;
+    padding: 2px 3px 2px 5px; font-size: 15px; line-height: 17px; font-weight: 700; color: #1f2933; position: relative;
+    scrollbar-width: thin; scrollbar-color: rgba(51, 60, 75, 0.52) transparent;
+  }
+  .pn-s::-webkit-scrollbar { width: 8px; }
+  .pn-s::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.06); }
+  .pn-s::-webkit-scrollbar-thumb { background: rgba(51, 60, 75, 0.48); border-radius: 4px; }
+  .pn-s::-webkit-scrollbar-thumb:hover { background: rgba(51, 60, 75, 0.78); }
   .pn-p { height: 20px; padding: 0 6px; font-size: 14px; line-height: 20px; font-weight: 700; color: #1f2933; white-space: nowrap; overflow: hidden; flex-shrink: 0; border-top: 1px solid #cbd5e1; background: #dde4eb; }
   .ls-main.dbl .pn-s { font-size: 13.5px; }
+  .ls-main.dbl .pn-s.scr-edit { font-size: 12.4px; }
   .ls-main.dbl .pn-p { font-size: 12.5px; padding: 0 4px; }
   .pn-p.edit-bar { background: #fff; border-top: 1px solid #1e3a6d; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   .ep-txt { overflow: hidden; text-overflow: ellipsis; white-space: pre; flex: 1; min-width: 0; }
@@ -1159,7 +1192,7 @@
   .iost-off { background: #dc2626; color: #111; }
   .f.cur.iost-on { background: #111; color: #4ade80; }
   .f.cur.iost-off { background: #111; color: #f87171; }
-  .ls-sk { position: absolute; left: 0; bottom: 0; width: 640px; height: 44px; background: #2a323f; display: grid; grid-template-columns: 62px repeat(5, 1fr) 44px; gap: 3px; padding: 3px; box-sizing: border-box; }
+  .ls-sk { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44px; background: #2a323f; display: grid; grid-template-columns: 62px repeat(5, 1fr) 44px; gap: 3px; padding: 3px; box-sizing: border-box; }
   .sk { background: #4b5668; color: #fff; font: 600 15px 'Segoe UI', Arial, sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; overflow: hidden; gap: 4px; }
   .sk:hover { background: #5d6a80; }
   .sk.sk-on { background: #1e874b; }
@@ -1361,45 +1394,68 @@
   body.ui-tablet #wc-panel, body.ui-tablet #plc-panel, body.ui-tablet #lab-panel {
     max-width: calc(100% - 16px);
   }
-  /* Portrait Tablet uses bottom navigation & clean vertical split */
-  body.ui-tablet.ui-portrait #menubar,
-  body.ui-tablet.ui-portrait #statusbar { display: none; }
-  body.ui-tablet.ui-portrait #mobile-nav { display: flex; }
-  body.ui-tablet.ui-portrait #left-panel {
-    position: static; width: 100%; max-width: none; height: 100%; box-shadow: none; border-right: none;
+  /* Unified Tablet & Phone Layout: Portrait and Landscape keep the exact same side-by-side structure, scaling only */
+  @media (max-width: 860px) {
+    body.ui-tablet #brand-title-txt,
+    body.ui-tablet .v10-ver-pill,
+    body.ui-tablet .v10-ribbon-tip,
+    body.ui-tablet #sim-state-badge { display: none; }
   }
-  body.ui-tablet.ui-portrait[data-mtab="3d"] #left-panel,
-  body.ui-tablet.ui-portrait[data-mtab="3d"] #tp-dock,
-  body.ui-tablet.ui-portrait[data-mtab="3d"] #mobile-tools-sheet { display: none !important; }
-  body.ui-tablet.ui-portrait[data-mtab="tp"] #left-panel,
-  body.ui-tablet.ui-portrait[data-mtab="tp"] #viewport-wrap,
-  body.ui-tablet.ui-portrait[data-mtab="tp"] #mobile-tools-sheet { display: none !important; }
-  body.ui-tablet.ui-portrait[data-mtab="tp"] #tp-dock {
-    display: flex !important; width: 100% !important; flex: 1; border-left: none;
+  @media (max-width: 640px) {
+    body.ui-tablet #titlebar { height: 34px; padding: 0 6px; gap: 4px; }
+    body.ui-tablet #statusbar { display: none; }
+    body.ui-tablet .v10-top-actions { gap: 4px; }
+    body.ui-tablet #menubar { gap: 3px; }
+    body.ui-tablet .menu-item { padding: 3px 7px; font-size: 11.5px; height: 26px; }
+    body.ui-tablet .menu-item .v10-ico { display: none; }
+    body.ui-tablet .v10-fs-lbl,
+    body.ui-tablet .v10-reload-lbl,
+    body.ui-tablet #v10-theme-lbl { display: none; }
+    body.ui-tablet #v10-fs-btn,
+    body.ui-tablet #v10-reload-btn,
+    body.ui-tablet #v10-theme-btn { padding: 0 7px; height: 26px; }
+    body.ui-tablet #ui-device-mode { height: 26px; font-size: 11px; padding: 0 3px; }
+    body.ui-tablet #toolbar.v10-ribbon { min-height: 62px; }
+    body.ui-tablet .v10-ribbon-tabs { height: 26px; padding: 0 6px; }
+    body.ui-tablet .v10-ribbon-body { padding: 4px 6px; min-height: 36px; gap: 6px; }
+    body.ui-tablet .tb-btn, body.ui-tablet .tb-select, body.ui-tablet .op-mode { height: 28px; font-size: 11px; padding: 0 7px; }
+    body.ui-tablet .tp-dock-bar { height: 26px; padding: 0 3px; gap: 2px; }
+    body.ui-tablet .tp-dock-controls { gap: 2px; }
+    body.ui-tablet .tp-mini-chk { font-size: 9px; padding: 1px 3px; gap: 2px; }
+    body.ui-tablet .tp-mini-chk input { width: 11px; height: 11px; margin: 0; }
+    body.ui-tablet .tp-dock-btn { font-size: 9.5px; padding: 1px 4px; }
+    body.ui-tablet .tp-dock-btn[onclick*="toggleTPFloat"] { display: none; }
+    body.ui-tablet #app.tp-only #tp-dock-fs-btn { padding: 3px 6px; font-size: 10px; }
+    body.ui-tablet #app.tp-only #tp-dock-only-btn { padding: 3px 7px; font-size: 10.5px; }
+    body.ui-tablet .vp-hud-top { top: 4px; left: 4px; right: 4px; gap: 3px; }
+    body.ui-tablet .hud-chip { padding: 2px 5px; font-size: 9.5px; }
+    body.ui-tablet .vp-view-btns { bottom: 6px; left: 4px; right: 4px; gap: 3px; }
+    body.ui-tablet .vp-mini-btn { padding: 4px 6px; font-size: 9.5px; }
   }
-  body.ui-tablet.ui-portrait[data-mtab="split"] #workspace { flex-direction: column; }
-  body.ui-tablet.ui-portrait[data-mtab="split"] #left-panel,
-  body.ui-tablet.ui-portrait[data-mtab="split"] #mobile-tools-sheet { display: none !important; }
-  body.ui-tablet.ui-portrait[data-mtab="split"] #viewport-wrap { flex: 0 0 38%; width: 100%; min-height: 180px; }
-  body.ui-tablet.ui-portrait[data-mtab="split"] #tp-dock {
-    display: flex !important; flex: 1 1 62%; width: 100% !important; min-height: 0;
-    border-left: none; border-top: 2px solid #0e1114;
+  @media (max-height: 480px) {
+    body.ui-tablet.ui-landscape #titlebar { height: 30px; padding: 0 6px; }
+    body.ui-tablet.ui-landscape #statusbar { display: none; }
+    body.ui-tablet.ui-landscape #toolbar.v10-ribbon { min-height: 58px; }
+    body.ui-tablet.ui-landscape .v10-ribbon-tabs { height: 24px; }
+    body.ui-tablet.ui-landscape .v10-ribbon-body { padding: 3px 8px; min-height: 34px; }
+    body.ui-tablet.ui-landscape .tb-btn,
+    body.ui-tablet.ui-landscape .tb-select,
+    body.ui-tablet.ui-landscape .op-mode { height: 26px; font-size: 11px; padding: 0 7px; }
+    body.ui-tablet.ui-landscape .menu-item { height: 24px; padding: 2px 8px; font-size: 11.5px; }
+    body.ui-tablet.ui-landscape .v10-hdr-btn { height: 24px; }
   }
-  body.ui-tablet.ui-portrait[data-mtab="cell"] #viewport-wrap,
-  body.ui-tablet.ui-portrait[data-mtab="cell"] #tp-dock,
-  body.ui-tablet.ui-portrait[data-mtab="cell"] #mobile-tools-sheet { display: none !important; }
-  body.ui-tablet.ui-portrait[data-mtab="cell"] #left-panel { display: flex !important; }
-  body.ui-tablet.ui-portrait[data-mtab="cell"] #inspector { flex: 1.3; height: auto; }
-  body.ui-tablet.ui-portrait[data-mtab="tools"] #viewport-wrap,
-  body.ui-tablet.ui-portrait[data-mtab="tools"] #tp-dock,
-  body.ui-tablet.ui-portrait[data-mtab="tools"] #left-panel { display: none !important; }
-  body.ui-tablet.ui-portrait[data-mtab="tools"] #mobile-tools-sheet { display: flex !important; }
 
   /* ==================== MOBILE PHONE MODE (body.ui-mobile) ==================== */
   body.ui-mobile #titlebar { height: 40px; padding: 0 8px; gap: 6px; }
   body.ui-mobile #brand-title-txt { display: none; }
   body.ui-mobile #sim-state-badge { display: none; }
   body.ui-mobile #m-quick-ops { display: flex; }
+  body.ui-mobile .v10-fs-lbl,
+  body.ui-mobile .v10-reload-lbl,
+  body.ui-mobile #v10-theme-lbl { display: none; }
+  body.ui-mobile #v10-fs-btn,
+  body.ui-mobile #v10-reload-btn,
+  body.ui-mobile #v10-theme-btn { padding: 0 7px; }
   body.ui-mobile #menubar,
   body.ui-mobile #toolbar,
   body.ui-mobile #statusbar { display: none !important; }
@@ -1474,6 +1530,26 @@
   body.ui-mobile[data-mtab="tools"] #tp-dock,
   body.ui-mobile[data-mtab="tools"] #left-panel { display: none !important; }
   body.ui-mobile[data-mtab="tools"] #mobile-tools-sheet { display: flex !important; }
+
+  /* TP 전용 (TP-Only) on manual Mobile mode: Giant LCD + Hardware Keypad */
+  body.ui-mobile #app.tp-only #left-panel,
+  body.ui-mobile #app.tp-only #mobile-tools-sheet { display: none !important; }
+  body.ui-mobile.ui-portrait #app.tp-only #workspace { flex-direction: column !important; }
+  body.ui-mobile.ui-portrait #app.tp-only #viewport-wrap {
+    display: block !important; flex: 0 0 46% !important; width: 100% !important; min-height: 210px;
+  }
+  body.ui-mobile.ui-portrait #app.tp-only #tp-dock {
+    display: flex !important; flex: 1 1 54% !important; width: 100% !important; min-height: 0;
+    border-left: none; border-top: 2px solid #0e1114;
+  }
+  body.ui-mobile.ui-portrait #app.tp-only .tp-upper-body::after {
+    content: '▲ 위쪽 큰 LCD 화면을 보며 조작하세요'; padding: 4px 0 2px; font-size: 11px;
+  }
+  body.ui-mobile.ui-landscape #app.tp-only #workspace { flex-direction: row !important; }
+  body.ui-mobile.ui-landscape #app.tp-only #viewport-wrap { display: block !important; flex: 1 !important; min-width: 0; }
+  body.ui-mobile.ui-landscape #app.tp-only #tp-dock {
+    display: flex !important; flex-shrink: 0; border-left: 2px solid #0e1114; border-top: none;
+  }
   /* ============================================================================
  * FANUC ROBOGUIDE V10 STUDIO — MODERN INDUSTRIAL DESIGN SYSTEM (DARK & LIGHT)
  * ============================================================================ */
@@ -1610,15 +1686,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
 /* ==================== V10 WORKFLOW RIBBON ==================== */
 #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0;
+  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%;
   background: var(--v10-surface);
   border-bottom: 1px solid var(--v10-border);
-  display: flex; flex-direction: column; overflow: visible;
+  display: flex; flex-direction: column; align-items: stretch; overflow: hidden;
 }
 .v10-ribbon-tabs {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
   background: var(--v10-bg); border-bottom: 1px solid var(--v10-border);
-  padding: 0 10px; height: 30px; gap: 4px; overflow-x: auto;
+  padding: 0 10px; height: 30px; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
 }
 .v10-rtab-list { display: flex; align-items: center; gap: 2px; height: 100%; }
 .v10-rtab {
@@ -1646,9 +1722,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 
 .v10-ribbon-body {
-  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
-  min-height: 44px; overflow-x: auto; background: var(--v10-surface);
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 10px;
+  width: 100%; min-height: 44px; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  background: var(--v10-surface);
 }
+.v10-ribbon-body::-webkit-scrollbar { height: 5px; }
+.v10-ribbon-body::-webkit-scrollbar-track { background: transparent; }
+.v10-ribbon-body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 3px; }
 .v10-op-dock {
   display: flex; align-items: center; gap: 4px;
   padding: 3px 8px; border-radius: 7px;
@@ -1656,17 +1738,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   flex-shrink: 0;
 }
 .v10-op-sep { width: 1px; height: 22px; background: var(--v10-border); margin: 0 3px; }
-.v10-pane { display: none; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.v10-pane { display: none; align-items: center; gap: 6px; flex: 0 0 auto; }
 .v10-pane.active { display: flex; }
 
 .tb-group {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   padding-right: 8px; border-right: 1px solid var(--v10-border);
 }
 .tb-group:last-child { border-right: none; padding-right: 0; }
 
 .tb-btn {
-  height: 30px; padding: 0 9px; border-radius: 6px;
+  height: 30px; padding: 0 9px; border-radius: 6px; flex-shrink: 0;
   background: var(--v10-surface-2); color: var(--v10-text);
   border: 1px solid var(--v10-border);
   display: inline-flex; align-items: center; gap: 5px;
@@ -1756,6 +1838,7 @@ body.theme-light .vp-hint-bottom {
 .tp-dock-bar { background: var(--v10-surface); border-bottom: 1px solid var(--v10-border); color: var(--v10-text); }
 .tp-dock-btn { background: var(--v10-surface-2); color: var(--v10-text); border-color: var(--v10-border); border-radius: 4px; }
 .tp-dock-btn:hover { background: var(--v10-surface-3); }
+.tp-dock-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); font-weight: 800; }
 
 #statusbar {
   height: 24px; background: var(--v10-surface); border-top: 1px solid var(--v10-border);
@@ -1853,6 +1936,7 @@ body.theme-light .vp-hint-bottom {
 }
 .v10-pick-hud.show { display: block; }
 .v10-pick-hud.snap-cyl { border-color: #f472b6; }
+.v10-pick-hud.snap-corner { border-color: #f59e0b; }
 .v10-pick-hud.snap-free { border-color: #4ade80; }
 .v10-btn:hover { border-color: var(--v10-border-strong); filter: brightness(1.06); }
 .v10-btn.primary { background: var(--v10-blue); border-color: var(--v10-blue); color: #fff; }
@@ -1937,7 +2021,7 @@ body.theme-light #v10-edu-banner .eb-title { color: #b45309; }
 
 /* Mobile & Tablet adaptation for V10 Ribbon & Drawer */
 body.ui-tablet #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0; overflow: visible;
+  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%; align-items: stretch; overflow: hidden;
 }
 body.ui-mobile #v10-drawer {
   left: 6px !important; right: 6px !important; top: 6px !important; bottom: 6px !important;
@@ -1997,6 +2081,8 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
         <button class="m-qbtn rst" onclick="RobotCtrl.reset();TP.render()" title="RESET">⟲</button>
         <button class="m-qbtn estop" id="m-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()" title="E-STOP">⛔</button>
       </div>
+      <button class="v10-hdr-btn" id="v10-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면 전환)"><span>⛶</span><span class="v10-fs-lbl">전체화면</span></button>
+      <button class="v10-hdr-btn" id="v10-reload-btn" onclick="App.reloadApp()" title="현재 작업 자동 저장 후 새로고침"><span>🔄</span><span class="v10-reload-lbl">새로고침</span></button>
       <button class="v10-hdr-btn" id="v10-theme-btn" onclick="V10Shell.toggleTheme()" title="다크 / 라이트 테마 전환"><span class="v10-ico" data-ico="sun"></span><span id="v10-theme-lbl">라이트</span></button>
       <span id="sim-state-badge">MODE: T1</span>
       <select id="ui-device-mode" onchange="App.setDeviceMode(this.value)" title="화면 모드 (자동 / PC / 태블릿 / 모바일)">
@@ -2048,6 +2134,8 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
             <option value="M20ID_35">M-20iD/35 (35kg · 1831mm)</option>
             <option value="M20IB_25">M-20iB/25 (25kg · 1853mm)</option>
             <option value="LRMATE_200ID_7L">LR Mate 200iD/7L (7kg · 911mm)</option>
+            <option value="LRMATE_200ID_7L_INV">LR Mate 200iD/7L 천장형 (7kg · 거꾸로)</option>
+            <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (7kg · 90° 측면)</option>
             <option value="ARCMATE_120ID_35">ARC Mate 120iD/35 (35kg · 1831mm)</option>
           </select>
           <button class="tb-btn accent-btn" id="tb-wc-edit" onclick="V10Shell.openWorkcellEditor()" title="장애물·그리퍼·워크·3D CAD 편집"><span class="v10-ico" data-ico="box"></span><span>워크셀 · CAD</span></button>
@@ -2197,8 +2285,10 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
         <span style="font-weight:700;color:#f5c400;">FANUC iPendant (R-30iB)</span>
         <div class="tp-dock-controls">
           <label class="tp-mini-chk" title="Automatically hold Deadman switch when TP is ON for single-mouse operation">
-            <input type="checkbox" id="chk-auto-deadman" checked> Auto-Deadman
+            <input type="checkbox" id="chk-auto-deadman" checked> <span class="dm-full">Auto-Deadman</span><span class="dm-short">DM</span>
           </label>
+          <button class="tp-dock-btn" id="tp-dock-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면)">⛶ 전체화면</button>
+          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP 전용</button>
           <button class="tp-dock-btn" onclick="App.scalePendant(-0.08)" title="Zoom Out Pendant">−</button>
           <button class="tp-dock-btn" onclick="App.scalePendant(0.08)" title="Zoom In Pendant">+</button>
           <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window">❐</button>
@@ -2435,6 +2525,8 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
           <option value="M20ID_35">🤖 M-20iD/35 (35kg / 1831mm)</option>
           <option value="M20IB_25">🤖 M-20iB/25 (25kg / 1853mm)</option>
           <option value="LRMATE_200ID_7L">🤖 LR Mate 200iD/7L (7kg / 911mm)</option>
+          <option value="LRMATE_200ID_7L_INV">🤖 LR Mate 200iD/7L 천장형 (7kg / 거꾸로)</option>
+          <option value="LRMATE_200ID_7L_WALL">🤖 LR Mate 200iD/7L 벽면형 (7kg / 90° 측면)</option>
           <option value="ARCMATE_120ID_35">🤖 ARC Mate 120iD/35 (35kg / 1831mm)</option>
         </select>
       </div>
@@ -2483,7 +2575,9 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
           <button class="mt-btn" onclick="App.setDeviceMode('mobile')">📱 모바일 모드</button>
           <button class="mt-btn" onclick="App.setDeviceMode('tablet')">📟 태블릿 모드</button>
           <button class="mt-btn" onclick="App.setDeviceMode('pc')">🖥 PC 모드</button>
+          <button class="mt-btn accent" id="mt-only-btn" onclick="App.toggleOnly()">📺 TP 전용 모드</button>
           <button class="mt-btn primary" onclick="App.toggleFullscreen()">⛶ 전체화면</button>
+          <button class="mt-btn home" onclick="App.reloadApp()">🔄 새로고침 (재실행)</button>
           <button class="mt-btn" onclick="App.openHelpModal()">❓ 조작 가이드</button>
         </div>
       </div>
@@ -2538,6 +2632,18 @@ const Kinematics = (() => {
       homeJoints: [0, 0, 0, 0, -90, 0],
       dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
       limits: [[-170, 170], [-100, 145], [-70, 205], [-190, 190], [-125, 125], [-360, 360]]
+    },
+    LRMATE_200ID_7L_INV: {
+      id: 'LRMATE_200ID_7L_INV', name: 'LR Mate 200iD/7L (천장형)', payload: 7, reach: 911, fanucJ3: false, inverted: true, scale: 1.0, baseZ0: 0, floorZ: -1800,
+      homeJoints: [0, 108, 178, 0, 20, 180],
+      dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
+      limits: [[-170, 170], [-100, 145], [-70, 240], [-190, 190], [-125, 125], [-360, 360]]
+    },
+    LRMATE_200ID_7L_WALL: {
+      id: 'LRMATE_200ID_7L_WALL', name: 'LR Mate 200iD/7L (벽면형)', payload: 7, reach: 911, fanucJ3: false, wallMount: true, scale: 1.0, baseZ0: 0, floorZ: -1400,
+      homeJoints: [0, 15, -32, 0, 47, 0],
+      dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
+      limits: [[-170, 170], [-100, 145], [-70, 240], [-190, 190], [-125, 125], [-360, 360]]
     },
     ARCMATE_120ID_35: {
       id: 'ARCMATE_120ID_35', name: 'ARC Mate 120iD/35', payload: 35, reach: 1831, fanucJ3: true, scale: 1.65, baseZ0: -525, floorZ: -600,
@@ -2694,6 +2800,9 @@ const Kinematics = (() => {
     const fy = wcy + DIM.d6 * Rflange[1][2];
     const fz = wcz + DIM.d6 * Rflange[2][2];
 
+    // FANUC standard: WORLD frame is ALWAYS fixed to the robot base
+    // (+X opposite rear cable connector, +Z along J1 axis away from base plate, +Y right-hand rule),
+    // regardless of upright / ceiling (inverted) / wall mounting.
     const Tflange = { R: Rflange, p: [fx, fy, fz] };
     const Ttool = toolFrame ? makeTransform(toolFrame, toolFrame) : { R: [[1,0,0],[0,1,0],[0,0,1]], p: [0,0,0] };
     const Ttcp = mulTransform(Tflange, Ttool);
@@ -2748,7 +2857,8 @@ const Kinematics = (() => {
     }
     const j1 = j1Deg * D2R;
 
-    // Step 2: J2 & J3
+    // Step 2 & 3: J2, J3 + J4, J5, J6 Spherical Wrist
+    // Upright FANUC uses local Elbow-Up (+1); inverted prefers (-1 = World Elbow-Up); wallMount tries [+1, -1]
     const r = rho - DIM.a1;
     const s = wcz - DIM.d1;
     const D2 = r * r + s * s;
@@ -2757,67 +2867,82 @@ const Kinematics = (() => {
       return { ok: false, error: 'MOTN-018 Position not reachable (Out of Workspace)' };
     }
 
-    // Elbow-Up solution (standard FANUC U config)
-    const alpha = Math.atan2(K, Math.sqrt(Math.max(0, 1 - K * K)));
-    const j3Rel = alpha - PHI;
-    const A = DIM.a2 + L_EFF * Math.sin(alpha);
-    const B = L_EFF * Math.cos(alpha);
-    const j2Rad = Math.atan2(A * r - B * s, B * r + A * s);
-    const j3Rad = activeModel.fanucJ3 ? (j3Rel - j2Rad) : j3Rel;
-
-    const j2Deg = j2Rad * R2D;
-    const j3Deg = j3Rad * R2D;
-    if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
-      return { ok: false, error: 'MOTN-017 Limit error (G:1, A:2)' };
-    }
-    if (j3Deg < LIMITS[2][0] || j3Deg > LIMITS[2][1]) {
-      return { ok: false, error: 'MOTN-017 Limit error (G:1, A:3)' };
-    }
-
-    // Step 3: J4, J5, J6 Spherical Wrist
-    const R03 = mul3(rotZ(j1), rotY(activeModel.fanucJ3 ? -j3Rad : (j2Rad - j3Rad)));
+    const sqrtTerm = Math.sqrt(Math.max(0, 1 - K * K));
+    const elbowSigns = activeModel.inverted ? [-1, 1] : (activeModel.wallMount ? [1, -1] : [1]);
     const RflangeRaw = mul3(Tflange.R, R_ALIGN_T);
-    const M = mul3(trans3(R03), RflangeRaw);
-
-    const cPsi = clamp(M[0][0], -1, 1);
-    const psiAbs = Math.acos(cPsi);
-
     const candidates = [];
-    for (const sign of [1, -1]) {
-      const psi = sign * psiAbs; // psi = -J5
-      const j5Deg = -psi * R2D;
-      if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
+    let lastLimitErr = null;
 
-      let j4Deg, j6Deg;
-      if (Math.abs(Math.sin(psi)) < 1e-4) {
-        // Wrist singularity (J5 ≈ 0): preserve current J4 and absorb twist into J6
-        j4Deg = currentJointsDeg[3];
-        const j4r = j4Deg * D2R;
-        const R4T = rotX(-j4r);
-        const R6 = mul3(R4T, M);
-        j6Deg = Math.atan2(R6[2][1], R6[1][1]) * R2D;
-      } else if (sign > 0) {
-        j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
-        j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
-      } else {
-        j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
-        j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
+    for (const elbowSign of elbowSigns) {
+      const alpha = Math.atan2(K, elbowSign * sqrtTerm);
+      const j3Rel = alpha - PHI;
+      const A = DIM.a2 + L_EFF * Math.sin(alpha);
+      const B = L_EFF * Math.cos(alpha);
+      const j2RadRaw = Math.atan2(A * r - B * s, B * r + A * s);
+      const j3RadRaw = activeModel.fanucJ3 ? (j3Rel - j2RadRaw) : j3Rel;
+
+      const j2Deg = unwrapNear(j2RadRaw * R2D, currentJointsDeg[1], LIMITS[1][0], LIMITS[1][1]);
+      const j3Deg = unwrapNear(j3RadRaw * R2D, currentJointsDeg[2], LIMITS[2][0], LIMITS[2][1]);
+      if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
+        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:2)';
+        continue;
+      }
+      if (j3Deg < LIMITS[2][0] || j3Deg > LIMITS[2][1]) {
+        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:3)';
+        continue;
       }
 
-      j4Deg = unwrapNear(j4Deg, currentJointsDeg[3], LIMITS[3][0], LIMITS[3][1]);
-      j6Deg = unwrapNear(j6Deg, currentJointsDeg[5], LIMITS[5][0], LIMITS[5][1]);
+      const j2Rad = j2Deg * D2R;
+      const j3Rad = j3Deg * D2R;
 
-      if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
-          j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
-        const cost = Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
+      const R03 = mul3(rotZ(j1), rotY(activeModel.fanucJ3 ? -j3Rad : (j2Rad - j3Rad)));
+      const M = mul3(trans3(R03), RflangeRaw);
+
+      const cPsi = clamp(M[0][0], -1, 1);
+      const psiAbs = Math.acos(cPsi);
+
+      for (const sign of [1, -1]) {
+        const psi = sign * psiAbs; // psi = -J5
+        const j5Deg = -psi * R2D;
+        if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
+
+        let j4Deg, j6Deg;
+        if (Math.abs(Math.sin(psi)) < 1e-4) {
+          // Wrist singularity (J5 ≈ 0): preserve current J4 and absorb twist into J6
+          j4Deg = currentJointsDeg[3];
+          const j4r = j4Deg * D2R;
+          const R4T = rotX(-j4r);
+          const R6 = mul3(R4T, M);
+          j6Deg = Math.atan2(R6[2][1], R6[1][1]) * R2D;
+        } else if (sign > 0) {
+          j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
+          j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
+        } else {
+          j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
+          j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
+        }
+
+        j4Deg = unwrapNear(j4Deg, currentJointsDeg[3], LIMITS[3][0], LIMITS[3][1]);
+        j6Deg = unwrapNear(j6Deg, currentJointsDeg[5], LIMITS[5][0], LIMITS[5][1]);
+
+        if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
+            j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
+          let cost = Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
                      Math.abs(j5Deg - currentJointsDeg[4]) * 1.5 +
                      Math.abs(j6Deg - currentJointsDeg[5]);
-        candidates.push({ joints: [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg], cost });
+          if (activeModel.inverted || activeModel.wallMount) {
+            const prefPen = activeModel.inverted ? (elbowSign === 1 ? 120 : 0) : (elbowSign === -1 ? 120 : 0);
+            cost += Math.abs(j2Deg - currentJointsDeg[1]) * 2.0 +
+                    Math.abs(j3Deg - currentJointsDeg[2]) * 2.0 +
+                    prefPen;
+          }
+          candidates.push({ joints: [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg], cost });
+        }
       }
     }
 
     if (candidates.length === 0) {
-      return { ok: false, error: 'MOTN-017 Wrist joint limit exceeded (J4/J5/J6)' };
+      return { ok: false, error: lastLimitErr || 'MOTN-017 Wrist joint limit exceeded (J4/J5/J6)' };
     }
     candidates.sort((a, b) => a.cost - b.cost);
     return { ok: true, joints: candidates[0].joints };
@@ -2886,7 +3011,7 @@ const Kinematics = (() => {
 const Scene3D = (() => {
   let scene, camera, renderer, container;
   let worldGroup; // Rotated -90 deg X so internal coords = FANUC Z-up (meters)
-  let robotRoot, floorGroup, cadGroup;
+  let robotRoot, robotFrameGroup, floorGroup, cadGroup;
   let j1G, j2G, j3G, j4G, j5G, j6G, fingerL, fingerR, tcpTriad, teachBall;
   let uf1Triad, worldTriad, workspaceMesh, waypointsGroup, traceGroup;
   let gripperGroup, customObjGroup, selHighlight, dimGuideGroup, drawPreview, pickPreviewGroup;
@@ -2924,7 +3049,7 @@ const Scene3D = (() => {
   const tickHooks = [];
   let surfacePickCallback = null;
   let surfacePickMetaProvider = null;
-  const pickHover = { faceKey: null, locked: true, enterLocal: null, lastRes: null };
+  const pickHover = { faceKey: null, locked: false, enterLocal: null, lastRes: null, lastXY: null, ctrlHeld: false };
   let ambLightRef = null, dirLightRef = null, fillLightRef = null, hemiLightRef = null;
 
   function makeLabelTexture(text, bg, fg, w = 256, h = 64) {
@@ -2973,6 +3098,13 @@ const Scene3D = (() => {
       disposeGroup(robotRoot);
     }
     const mdl = Kinematics.getModel();
+    const mountRx = mdl.inverted ? Math.PI : 0;
+    const mountRy = mdl.wallMount ? Math.PI / 2 : 0;
+    robotRoot.rotation.set(mountRx, mountRy, 0);
+    if (robotFrameGroup) {
+      robotFrameGroup.rotation.set(mountRx, mountRy, 0);
+      robotFrameGroup.updateMatrixWorld(true);
+    }
     const s = mdl.scale || 1.0;
     const d1m = Kinematics.DIM.d1 / 1000;
     const a1m = Kinematics.DIM.a1 / 1000;
@@ -3171,7 +3303,7 @@ const Scene3D = (() => {
     const mdl = Kinematics.getModel();
     const effFloorZ = (wcData && wcData.floorZ != null) ? wcData.floorZ : (mdl.floorZ != null ? mdl.floorZ : -400);
     const floorZ = effFloorZ / 1000;
-    const isBig = mdl.reach > 1200;
+    const isBig = mdl.reach > 1200 || !!mdl.inverted || !!mdl.wallMount;
 
     // Factory Floor
     const floorSize = isBig ? 12 : 6;
@@ -3196,8 +3328,8 @@ const Scene3D = (() => {
     perimLine.position.set(isBig ? 0.15 : 0.35, 0, floorZ + 0.003);
     floorGroup.add(perimLine);
 
-    // Robot Steel Pedestal (hidden when custom CAD workcell provides its own robot pedestal)
-    if (!(wcData && wcData.hidePedestal)) {
+    // Robot Steel Pedestal (hidden for ceiling/wall-mounted models or when custom workcell hides it)
+    if (!(wcData && wcData.hidePedestal) && !mdl.inverted && !mdl.wallMount) {
       const pedMat = new THREE.MeshStandardMaterial({ color: 0x3c444f, roughness: 0.5, metalness: 0.55 });
       const pedTopMat = new THREE.MeshStandardMaterial({ color: 0x525d6b, metalness: 0.7, roughness: 0.3 });
       if (Kinematics.DIM.d1 > 50) {
@@ -3233,7 +3365,19 @@ const Scene3D = (() => {
     buildFloorAndPedestal();
     buildRobot();
     const mdl = Kinematics.getModel();
-    if (mdl.reach > 1200 && camState.dist < 2.8) {
+    if (mdl.wallMount) {
+      camState.yaw = 0.85;
+      camState.pitch = 0.22;
+      camState.dist = 2.65;
+      camState.target.set(0.18, -0.58, 0.0);
+      updateCamera();
+    } else if (mdl.inverted) {
+      camState.yaw = 1.25;
+      camState.pitch = 0.18;
+      camState.dist = 3.60;
+      camState.target.set(-0.28, -0.78, 0.0);
+      updateCamera();
+    } else if (mdl.reach > 1200 && camState.dist < 2.8) {
       camState.dist = 3.85;
       camState.target.set(0.15, 0.35, 0.0);
       updateCamera();
@@ -3264,21 +3408,21 @@ const Scene3D = (() => {
     drawPreview = new THREE.Group();
     worldGroup.add(drawPreview);
     pickPreviewGroup = new THREE.Group();
-    worldGroup.add(pickPreviewGroup);
+    (robotFrameGroup || worldGroup).add(pickPreviewGroup);
 
-    // World Origin Triad & User Frame UF[1] Triad
+    // World Origin Triad & User Frame UF[1] Triad (attached to robotFrameGroup = FANUC Robot-Base WORLD)
     worldTriad = makeTriad(0.18, 0.0045);
-    worldGroup.add(worldTriad);
+    (robotFrameGroup || worldGroup).add(worldTriad);
 
     uf1Triad = makeTriad(0.11, 0.003);
     uf1Triad.position.set(0.55, -0.065, 0.105);
-    worldGroup.add(uf1Triad);
+    (robotFrameGroup || worldGroup).add(uf1Triad);
 
-    // Groups for Waypoints & Path Trace
+    // Groups for Waypoints & Path Trace (in FANUC Robot-Base WORLD space)
     waypointsGroup = new THREE.Group();
-    worldGroup.add(waypointsGroup);
+    (robotFrameGroup || worldGroup).add(waypointsGroup);
     traceGroup = new THREE.Group();
-    worldGroup.add(traceGroup);
+    (robotFrameGroup || worldGroup).add(traceGroup);
   }
 
   function disposeGroup(g) {
@@ -3300,6 +3444,7 @@ const Scene3D = (() => {
     disposeGroup(gripperGroup);
     fingerL = null; fingerR = null; vacMeshes = [];
     const g = cfg || { type: 'parallel2', length: 145, width: 84, depth: 48, color: '#2b303a', accentColor: '#e11d48' };
+    if (g.type === 'none') return;
     const len = Math.max(0.03, (g.length || 145) / 1000);
     const wid = Math.max(0.02, (g.width || 84) / 1000);
     const dep = Math.max(0.015, (g.depth || 48) / 1000);
@@ -3309,7 +3454,9 @@ const Scene3D = (() => {
     const x0 = 0.014;
     const avail = Math.max(0.02, len - x0);
 
-    if (g.type === 'parallel2') {
+    if (g.type === 'none') {
+      // Bare J6 flange only — no EOAT collider
+    } else if (g.type === 'parallel2') {
       const bodyLen = Math.min(avail * 0.48, 0.08);
       const fingLen = Math.max(0.018, avail - bodyLen);
       const body = new THREE.Mesh(new THREE.BoxGeometry(bodyLen, wid, dep), mBody);
@@ -4321,7 +4468,9 @@ const Scene3D = (() => {
     const x0 = 0.014;
     const avail = Math.max(0.02, len - x0);
 
-    if (g.type === 'parallel2') {
+    if (g.type === 'none') {
+      // Bare J6 flange only — no EOAT collider
+    } else if (g.type === 'parallel2') {
       const bodyLen = Math.min(avail * 0.48, 0.08);
       const ft = Math.max(0.008, wid * 0.16);
       const fd = Math.max(0.014, dep * 0.6);
@@ -4391,7 +4540,12 @@ const Scene3D = (() => {
     }
 
     // 6. Active TCP Point (covers user UTOOL offsets extending beyond visual gripper)
-    pts.push({ x: fkRes.pos.x, y: fkRes.pos.y, z: fkRes.pos.z, r: 2, part: 'TCP' });
+    if (robotFrameGroup) {
+      prepRel(robotFrameGroup);
+      pushLocal(fkRes.pos.x / 1000, fkRes.pos.y / 1000, fkRes.pos.z / 1000, 2, 'TCP');
+    } else {
+      pts.push({ x: fkRes.pos.x, y: fkRes.pos.y, z: fkRes.pos.z, r: 2, part: 'TCP' });
+    }
 
     return pts;
   }
@@ -4560,7 +4714,26 @@ const Scene3D = (() => {
   }
 
   function setCameraPreset(preset) {
-    const sc = Kinematics.getModel().reach > 1200 ? 1.8 : 1.0;
+    const mdl = Kinematics.getModel();
+    if (mdl.wallMount) {
+      if (preset === 'iso')   { camState.yaw = 0.85; camState.pitch = 0.22; camState.dist = 2.65; camState.target.set(0.18, -0.58, 0.0); }
+      if (preset === 'front') { camState.yaw = 1.57; camState.pitch = 0.08; camState.dist = 2.55; camState.target.set(0.18, -0.58, 0.0); }
+      if (preset === 'top')   { camState.yaw = 1.57; camState.pitch = 1.48; camState.dist = 2.60; camState.target.set(0.18, -0.58, 0.0); }
+      if (preset === 'side')  { camState.yaw = 0.0;  camState.pitch = 0.14; camState.dist = 2.45; camState.target.set(0.18, -0.58, 0.0); }
+      if (preset === 'table') { camState.yaw = 0.72; camState.pitch = 0.34; camState.dist = 1.65; camState.target.set(0.42, -0.78, 0.0); }
+      updateCamera();
+      return;
+    }
+    if (mdl.inverted) {
+      if (preset === 'iso')   { camState.yaw = 1.25; camState.pitch = 0.18; camState.dist = 3.60; camState.target.set(-0.28, -0.78, 0.0); }
+      if (preset === 'front') { camState.yaw = 1.57; camState.pitch = 0.08; camState.dist = 3.55; camState.target.set(-0.30, -0.80, 0.0); }
+      if (preset === 'top')   { camState.yaw = 1.57; camState.pitch = 1.48; camState.dist = 3.50; camState.target.set(-0.25, -0.80, 0.0); }
+      if (preset === 'side')  { camState.yaw = 0.0;  camState.pitch = 0.14; camState.dist = 3.05; camState.target.set(0.0, -0.80, 0.0); }
+      if (preset === 'table') { camState.yaw = 1.15; camState.pitch = 0.30; camState.dist = 1.85; camState.target.set(0.32, -0.82, 0.0); }
+      updateCamera();
+      return;
+    }
+    const sc = mdl.reach > 1200 ? 1.8 : 1.0;
     if (preset === 'iso')   { camState.yaw = 0.72; camState.pitch = 0.46; camState.dist = 2.10 * sc; camState.target.set(0.30, 0.25, 0); }
     if (preset === 'front') { camState.yaw = 0.0;  camState.pitch = 0.16; camState.dist = 2.05 * sc; camState.target.set(0.25, 0.25, 0); }
     if (preset === 'top')   { camState.yaw = 0.0;  camState.pitch = 1.48; camState.dist = 2.05 * sc; camState.target.set(0.35, 0.15, 0); }
@@ -4605,10 +4778,14 @@ const Scene3D = (() => {
     fillLightRef.position.set(-2.6, 1.8, -2.2);
     scene.add(fillLightRef);
 
-    // Master Z-Up World Group (Rx(-90°) maps FANUC Z-up to Three.js Y-up)
+    // Master Z-Up World Group (Rx(-90°) maps Room Z-up to Three.js Y-up)
     worldGroup = new THREE.Group();
     worldGroup.rotation.x = -Math.PI / 2;
     scene.add(worldGroup);
+
+    // FANUC Robot-Base WORLD Frame Group (rotates with robot mounting so local coords = FANUC WORLD)
+    robotFrameGroup = new THREE.Group();
+    worldGroup.add(robotFrameGroup);
 
     buildWorkcell();
     buildRobot();
@@ -4743,7 +4920,7 @@ const Scene3D = (() => {
         );
         raycaster.setFromCamera(ndc, camera);
         if (raycaster.ray.intersectPlane(dragPlane, dragIntersect)) {
-          const localPt = worldGroup.worldToLocal(dragIntersect.clone());
+          const localPt = (robotFrameGroup || worldGroup).worldToLocal(dragIntersect.clone());
           RobotCtrl.dragTcpTo(localPt.x * 1000, localPt.y * 1000, localPt.z * 1000);
         }
         return;
@@ -4752,8 +4929,11 @@ const Scene3D = (() => {
         if (surfacePickCallback) {
           const rect = dom.getBoundingClientRect();
           if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-            resolveSmartSurfacePick(e.clientX, e.clientY, rect, true);
+            pickHover.lastXY = { x: e.clientX, y: e.clientY };
+            pickHover.ctrlHeld = !!e.ctrlKey;
+            resolveSmartSurfacePick(e.clientX, e.clientY, rect, true, !!e.ctrlKey);
           } else {
+            pickHover.lastXY = null;
             clearPickHover();
           }
         }
@@ -4812,7 +4992,8 @@ const Scene3D = (() => {
           const rect = dom.getBoundingClientRect();
           if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
             if (surfacePickCallback) {
-              const res = resolveSmartSurfacePick(e.clientX, e.clientY, rect, false);
+              const snapOn = !!(e.ctrlKey || pickHover.ctrlHeld);
+              const res = resolveSmartSurfacePick(e.clientX, e.clientY, rect, false, snapOn);
               if (res) {
                 surfacePickCallback({
                   x: res.x, y: res.y, z: res.z,
@@ -4861,6 +5042,16 @@ const Scene3D = (() => {
     window.addEventListener('pointerup', onPointerEnd);
     window.addEventListener('pointercancel', onPointerEnd);
 
+    const onPickCtrlChange = (isDown) => {
+      pickHover.ctrlHeld = isDown;
+      if (!surfacePickCallback || !pickHover.lastXY) return;
+      const rect = dom.getBoundingClientRect();
+      resolveSmartSurfacePick(pickHover.lastXY.x, pickHover.lastXY.y, rect, true, isDown);
+    };
+    window.addEventListener('keydown', e => { if (e.key === 'Control' && !pickHover.ctrlHeld) onPickCtrlChange(true); });
+    window.addEventListener('keyup', e => { if (e.key === 'Control' && pickHover.ctrlHeld) onPickCtrlChange(false); });
+    window.addEventListener('blur', () => { if (pickHover.ctrlHeld) onPickCtrlChange(false); });
+
     dom.addEventListener('wheel', e => {
       e.preventDefault();
       camState.dist = Math.max(0.65, Math.min(12.0, camState.dist * (1 + e.deltaY * 0.001)));
@@ -4894,7 +5085,7 @@ const Scene3D = (() => {
 
   // ---- Smart 3D Surface Pick Engine (Face Center Snap + Proportional Release + Cylinder Center Catch) ----
   function pickToRobotPt(mesh, vLocal) {
-    return worldGroup.worldToLocal(vLocal.clone().applyMatrix4(mesh.matrixWorld));
+    return (robotFrameGroup || worldGroup).worldToLocal(vLocal.clone().applyMatrix4(mesh.matrixWorld));
   }
   function makeOrthoBasis(n) {
     const nn = n.clone().normalize();
@@ -4919,6 +5110,7 @@ const Scene3D = (() => {
     const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), tn = new THREE.Vector3(), mid = new THREE.Vector3();
     const basis0 = makeOrthoBasis(n0);
     let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity, coplanarCnt = 0;
+    const flatPtsMap = new Map();
     const curvedTris = [];
     const axisAccum = new THREE.Vector3();
     let axisVotes = 0;
@@ -4953,6 +5145,10 @@ const Scene3D = (() => {
           const pu = p.dot(basis0.u), pv = p.dot(basis0.v);
           if (pu < uMin) uMin = pu; if (pu > uMax) uMax = pu;
           if (pv < vMin) vMin = pv; if (pv > vMax) vMax = pv;
+          if (flatPtsMap.size < 2000) {
+            const k = `${Math.round(pu * 1000)}:${Math.round(pv * 1000)}`;
+            if (!flatPtsMap.has(k)) flatPtsMap.set(k, { u: pu, v: pv });
+          }
         }
       } else if (dot > 0.25 && dot <= 0.992 && mid.distanceTo(hitLocal) <= curvNearDist) {
         const cr = new THREE.Vector3().crossVectors(n0, tn);
@@ -5053,13 +5249,39 @@ const Scene3D = (() => {
       const vVecR = pickToRobotPt(mesh, basis0.v).sub(originR);
       const nVecR = pickToRobotPt(mesh, n0).sub(originR).normalize();
       const uScale = uVecR.length() || 1, vScale = vVecR.length() || 1;
+      // Extract actual polygon corner vertices via 2D convex hull + sharp turn filter
+      const pts2 = Array.from(flatPtsMap.values()).sort((a, b) => a.u !== b.u ? a.u - b.u : a.v - b.v);
+      let cadCorners = [];
+      if (pts2.length >= 3) {
+        const cross2 = (o, a, b) => (a.u - o.u) * (b.v - o.v) - (a.v - o.v) * (b.u - o.u);
+        const lo = [], hi = [];
+        for (const p of pts2) { while (lo.length >= 2 && cross2(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-8) lo.pop(); lo.push(p); }
+        for (let i = pts2.length - 1; i >= 0; i--) { const p = pts2[i]; while (hi.length >= 2 && cross2(hi[hi.length - 2], hi[hi.length - 1], p) <= 1e-8) hi.pop(); hi.push(p); }
+        lo.pop(); hi.pop();
+        const hull = lo.concat(hi);
+        if (hull.length >= 3 && hull.length <= 24) {
+          for (let i = 0; i < hull.length; i++) {
+            const prev = hull[(i - 1 + hull.length) % hull.length], cur = hull[i], next = hull[(i + 1) % hull.length];
+            const d1u = cur.u - prev.u, d1v = cur.v - prev.v, l1 = Math.hypot(d1u, d1v);
+            const d2u = next.u - cur.u, d2v = next.v - cur.v, l2 = Math.hypot(d2u, d2v);
+            if (l1 > 1e-4 && l2 > 1e-4) {
+              const cosA = (d1u * d2u + d1v * d2v) / (l1 * l2);
+              if (cosA < 0.96) {
+                const vl = new THREE.Vector3().addScaledVector(basis0.u, cur.u).addScaledVector(basis0.v, cur.v).addScaledVector(n0, d0);
+                cadCorners.push(pickToRobotPt(mesh, vl));
+              }
+            }
+          }
+        }
+      }
       return {
         faceKey: `${mesh.uuid}:cad-face:${Math.round(n0.x * 10)}:${Math.round(n0.y * 10)}:${Math.round(n0.z * 10)}:${Math.round(d0 * 200)}`,
         kind: 'face',
         label: '면 중심',
         center: pickToRobotPt(mesh, cLocal),
         uAxis: uVecR.normalize(), vAxis: vVecR.normalize(), nAxis: nVecR,
-        lenU: flatLenU * uScale, lenV: flatLenV * vScale
+        lenU: flatLenU * uScale, lenV: flatLenV * vScale,
+        corners: cadCorners
       };
     }
     return null;
@@ -5068,7 +5290,7 @@ const Scene3D = (() => {
   function analyzeSurfaceFeature(hit) {
     const mesh = hit.object;
     const ps = mesh && mesh.userData && mesh.userData.pickShape;
-    const rawRobot = worldGroup.worldToLocal(hit.point.clone());
+    const rawRobot = (robotFrameGroup || worldGroup).worldToLocal(hit.point.clone());
     const nLocal = hit.face ? hit.face.normal.clone().normalize() : new THREE.Vector3(0, 0, 1);
     const originR = pickToRobotPt(mesh, new THREE.Vector3(0, 0, 0));
 
@@ -5144,13 +5366,20 @@ const Scene3D = (() => {
       const uVecR = pickToRobotPt(mesh, uLoc).sub(originR);
       const vVecR = pickToRobotPt(mesh, vLoc).sub(originR);
       const nVecR = pickToRobotPt(mesh, nLoc).sub(originR).normalize();
+      const hu = lenU * 0.5, hv = lenV * 0.5;
+      const boxCorners = [];
+      for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+        const cl = cLocal.clone().addScaledVector(uLoc, su * hu).addScaledVector(vLoc, sv * hv);
+        boxCorners.push(pickToRobotPt(mesh, cl));
+      }
       return {
         faceKey: `${mesh.uuid}:box:${axisKey}:${sgn}`,
         kind: 'face',
         label: '면 중심',
         center: pickToRobotPt(mesh, cLocal),
         uAxis: uVecR.clone().normalize(), vAxis: vVecR.clone().normalize(), nAxis: nVecR,
-        lenU: lenU * (uVecR.length() || 1), lenV: lenV * (vVecR.length() || 1)
+        lenU: lenU * (uVecR.length() || 1), lenV: lenV * (vVecR.length() || 1),
+        corners: boxCorners, isRect: true
       };
     }
 
@@ -5169,10 +5398,12 @@ const Scene3D = (() => {
     if (!res) return;
     const pt = res.finalLocal;
     const isCyl = res.snapType === 'cylinder';
+    const isCorner = res.snapType === 'corner';
     const isFace = res.snapType === 'face';
-    const col = isCyl ? 0xf472b6 : (isFace ? 0x38bdf8 : 0x4ade80);
+    const col = isCyl ? 0xf472b6 : (isCorner ? 0xf59e0b : (isFace ? 0x38bdf8 : 0x4ade80));
     const matDot = new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.96 });
-    const sp = new THREE.Mesh(new THREE.SphereGeometry(isCyl || isFace ? 0.013 : 0.009, 16, 16), matDot);
+    const dotGeo = isCorner ? new THREE.OctahedronGeometry(0.015, 0) : new THREE.SphereGeometry(isCyl || isFace ? 0.013 : 0.009, 16, 16);
+    const sp = new THREE.Mesh(dotGeo, matDot);
     sp.position.copy(pt); sp.renderOrder = 999;
     pickPreviewGroup.add(sp);
 
@@ -5201,8 +5432,8 @@ const Scene3D = (() => {
       pickPreviewGroup.add(axLine);
     }
 
-    // Guide line from raw mouse hit on surface to snapped center
-    if ((isFace || isCyl) && res.rawLocal && res.rawLocal.distanceTo(pt) > 0.004) {
+    // Guide line from raw mouse hit on surface to snapped center/corner
+    if ((isFace || isCorner || isCyl) && res.rawLocal && res.rawLocal.distanceTo(pt) > 0.004) {
       const gLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([res.rawLocal, pt]),
         new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 0.012, gapSize: 0.008, depthTest: false, transparent: true, opacity: 0.85 })
@@ -5217,7 +5448,7 @@ const Scene3D = (() => {
     const hud = document.getElementById('v10-pick-hud');
     if (!hud) return;
     if (!surfacePickCallback) {
-      hud.classList.remove('show', 'snap-cyl', 'snap-free');
+      hud.classList.remove('show', 'snap-cyl', 'snap-corner', 'snap-free');
       return;
     }
     const meta = typeof surfacePickMetaProvider === 'function' ? surfacePickMetaProvider() : null;
@@ -5226,27 +5457,29 @@ const Scene3D = (() => {
     const zOffTag = zOff !== 0 ? ` | Z오프셋:${zOff > 0 ? '+' : ''}${zOff}` : '';
     hud.classList.add('show');
     hud.classList.toggle('snap-cyl', !!(res && res.snapType === 'cylinder'));
+    hud.classList.toggle('snap-corner', !!(res && res.snapType === 'corner'));
     hud.classList.toggle('snap-free', !!(res && res.snapType === 'free'));
     if (!res) {
-      hud.textContent = `🎯 표면 클릭 피킹 대기중 — 장애물/워크/CAD 표면에 마우스를 올리세요${targetTxt}${zOffTag}`;
+      hud.textContent = `🎯 표면 피킹 대기중 — 마우스 자유 피킹 (Ctrl: 면 중심·코너 / 원기둥 중심 스냅)${targetTxt}${zOffTag}`;
       return;
     }
-    const badge = res.snapType === 'cylinder' ? `⊙ ${res.snapLabel}` : (res.snapType === 'face' ? `⊙ ${res.snapLabel}` : '• 자유 표면');
+    const badge = res.snapType === 'cylinder' ? `Ctrl ⊙ ${res.snapLabel}` : (res.snapType === 'corner' ? `Ctrl ◈ ${res.snapLabel}` : (res.snapType === 'face' ? `Ctrl ⊙ ${res.snapLabel}` : '• 마우스 자유'));
     const effZ = res.z + zOff;
     const zStr = zOff !== 0 ? `${effZ.toFixed(1)}(${res.z.toFixed(1)}${zOff > 0 ? '+' : ''}${zOff})` : res.z.toFixed(1);
-    hud.textContent = `🎯 [${badge}] X:${res.x.toFixed(1)} Y:${res.y.toFixed(1)} Z:${zStr} mm${targetTxt} (현재 로봇 방향 유지)`;
+    const tip = res.snapType === 'free' ? ' [Ctrl: 중심·코너 스냅]' : '';
+    hud.textContent = `🎯 [${badge}] X:${res.x.toFixed(1)} Y:${res.y.toFixed(1)} Z:${zStr} mm${targetTxt}${tip}`;
   }
 
   function clearPickHover() {
     pickHover.faceKey = null;
-    pickHover.locked = true;
+    pickHover.locked = false;
     pickHover.enterLocal = null;
     pickHover.lastRes = null;
     if (pickPreviewGroup) disposeGroup(pickPreviewGroup);
     updatePickHud(null);
   }
 
-  function resolveSmartSurfacePick(clientX, clientY, rect, isHover) {
+  function resolveSmartSurfacePick(clientX, clientY, rect, isHover, snapEnabled = false) {
     const ndcP = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(ndcP, camera);
     const pickTargets = [];
@@ -5262,51 +5495,60 @@ const Scene3D = (() => {
       return null;
     }
     const hit = pHits[0];
-    const rawLocal = worldGroup.worldToLocal(hit.point.clone());
-    const feat = analyzeSurfaceFeature(hit);
-    const clampV = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const rawLocal = (robotFrameGroup || worldGroup).worldToLocal(hit.point.clone());
+    let snapType = 'free';
+    let finalLocal = rawLocal.clone();
+    let feat = null;
 
-    if (feat.kind === 'free') {
-      pickHover.faceKey = feat.faceKey;
-      pickHover.locked = false;
-      pickHover.enterLocal = rawLocal.clone();
-    } else if (pickHover.faceKey !== feat.faceKey) {
-      // Entered a new face or cylinder -> automatically catch its center!
-      pickHover.faceKey = feat.faceKey;
-      pickHover.locked = true;
-      pickHover.enterLocal = rawLocal.clone();
-    } else if (pickHover.enterLocal) {
-      const dEnter = rawLocal.clone().sub(pickHover.enterLocal);
-      const dCenter = rawLocal.clone().sub(feat.center);
-      if (feat.kind === 'cylinder') {
-        const span = Math.max(feat.lenU || 0.05, feat.lenV || 0.05);
-        const relR = clampV(span * 0.34, 0.020, 0.24);
-        const moveDist = dEnter.length();
-        const axialOff = Math.abs(dCenter.dot(feat.nAxis));
-        const coreH = clampV((feat.cylHeight || span) * 0.16, 0.010, 0.09);
-        if (pickHover.locked) {
-          if (moveDist > relR && axialOff > coreH) pickHover.locked = false;
-        } else {
-          if (axialOff < coreH * 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
+    let snapLabel = '마우스 자유';
+
+    if (snapEnabled) {
+      // ONLY when Ctrl is held: snap to planar face center / face corner, or cylinder axis center!
+      feat = analyzeSurfaceFeature(hit);
+      if (feat && feat.kind !== 'free') {
+        snapType = feat.kind;
+        snapLabel = feat.label;
+        finalLocal = feat.center.clone();
+        if (feat.kind === 'face' && Array.isArray(feat.corners) && feat.corners.length >= 3) {
+          let bestC = null, bestD = Infinity;
+          for (let i = 0; i < feat.corners.length; i++) {
+            const d = rawLocal.distanceTo(feat.corners[i]);
+            if (d < bestD) { bestD = d; bestC = feat.corners[i]; }
+          }
+          if (bestC) {
+            let pickCorner = false;
+            if (feat.isRect && feat.lenU > 1e-4 && feat.lenV > 1e-4) {
+              const dCtr = rawLocal.clone().sub(feat.center);
+              const uNorm = Math.abs(dCtr.dot(feat.uAxis)) / (feat.lenU * 0.5);
+              const vNorm = Math.abs(dCtr.dot(feat.vAxis)) / (feat.lenV * 0.5);
+              if (uNorm >= 0.52 && vNorm >= 0.52) pickCorner = true;
+            } else {
+              const dToCenter = rawLocal.distanceTo(feat.center);
+              if (bestD < dToCenter * 0.72) pickCorner = true;
+            }
+            if (pickCorner) {
+              snapType = 'corner';
+              snapLabel = '면 코너';
+              finalLocal = bestC.clone();
+            }
+          }
         }
+        pickHover.faceKey = feat.faceKey;
+        pickHover.locked = true;
       } else {
-        // Planar face: release threshold proportional to face width/length!
-        const relU = clampV((feat.lenU || 0.05) * 0.26, 0.014, 0.22);
-        const relV = clampV((feat.lenV || 0.05) * 0.26, 0.014, 0.22);
-        const coreU = clampV((feat.lenU || 0.05) * 0.14, 0.008, 0.085);
-        const coreV = clampV((feat.lenV || 0.05) * 0.14, 0.008, 0.085);
-        const normMove = Math.hypot(dEnter.dot(feat.uAxis) / relU, dEnter.dot(feat.vAxis) / relV);
-        const normCore = Math.hypot(dCenter.dot(feat.uAxis) / coreU, dCenter.dot(feat.vAxis) / coreV);
-        if (pickHover.locked) {
-          if (normMove > 1.0 && normCore > 1.0) pickHover.locked = false;
-        } else {
-          if (normCore < 0.85) { pickHover.locked = true; pickHover.enterLocal = rawLocal.clone(); }
-        }
+        pickHover.faceKey = null;
+        pickHover.locked = false;
       }
+    } else {
+      // Default (Ctrl NOT held): 100% pure mouse-cursor surface pick (no auto-center jump!)
+      pickHover.faceKey = null;
+      pickHover.locked = false;
+      const nLocal = hit.face ? hit.face.normal.clone().normalize() : new THREE.Vector3(0, 0, 1);
+      const originR = pickToRobotPt(hit.object, new THREE.Vector3(0, 0, 0));
+      const nAxis = pickToRobotPt(hit.object, nLocal).sub(originR).normalize();
+      feat = { nAxis };
     }
 
-    const snapType = (feat.kind !== 'free' && pickHover.locked) ? feat.kind : 'free';
-    const finalLocal = snapType !== 'free' ? feat.center.clone() : rawLocal.clone();
     const res = {
       x: +(finalLocal.x * 1000).toFixed(1),
       y: +(finalLocal.y * 1000).toFixed(1),
@@ -5315,7 +5557,7 @@ const Scene3D = (() => {
       rawY: +(rawLocal.y * 1000).toFixed(1),
       rawZ: +(rawLocal.z * 1000).toFixed(1),
       snapType,
-      snapLabel: snapType !== 'free' ? feat.label : '자유 표면',
+      snapLabel,
       finalLocal,
       rawLocal,
       feat,
@@ -5346,7 +5588,7 @@ const Scene3D = (() => {
   }
   function getInternals() {
     return {
-      scene, camera, renderer, worldGroup, robotRoot, j6G, tcpTriad, camState, updateCamera,
+      scene, camera, renderer, worldGroup, robotRoot, robotFrameGroup, j6G, tcpTriad, camState, updateCamera,
       getParts: () => parts, getCustomObjGroup: () => customObjGroup, getCadGroup: () => cadGroup,
       makeLabelTexture, disposeGroup, setTraceColorMode, getTraceColorMode, setThemeColors
     };
@@ -6586,7 +6828,7 @@ const RobotCtrl = (() => {
     if (ln.t === 'RAW' || ln.t === 'REM' || ln.t === 'BLANK') return false;
     if (ln.t === 'LBL' && ln.i === '*') return true;
     const j = JSON.stringify(ln);
-    return /"k":"PH"/.test(j) || /"(i|j|pr|lbl)":null/.test(j) || /"(i|j|pr|lbl|v)":"\*"/.test(j) || /"k":"C","v":null/.test(j) || /"k":"CNT","v":null/.test(j);
+    return /"k":"PH"/.test(j) || /"(i|j|pr|lbl|op)":null/.test(j) || /"(i|j|pr|lbl|v)":"\*"/.test(j) || /"k":"C","v":null/.test(j) || /"k":"CNT","v":null/.test(j);
   }
   function validateProgram(prog, visited = new Set()) {
     if (!prog) return { code: 'TPIF-048', msg: '실행할 프로그램이 없습니다.' };
@@ -7198,23 +7440,25 @@ const RobotCtrl = (() => {
     if (repaired) save();
     return true;
   }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    const snap = snapshot();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(snap)); }
+    catch (e) {
+      // Fallback when large 3D CAD meshes exceed localStorage quota (~5MB): preserve metadata & programs
+      try {
+        const light = Object.assign({}, snap, {
+          workcell: Object.assign({}, snap.workcell, {
+            cads: (snap.workcell && Array.isArray(snap.workcell.cads)) ? snap.workcell.cads.map(c => Object.assign({}, c, { dataB64: '' })) : []
+          })
+        });
+        localStorage.setItem(STORE_KEY, JSON.stringify(light));
+      } catch (e2) { }
+    }
+  }
   function save() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      const snap = snapshot();
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(snap)); }
-      catch (e) {
-        // Fallback when large 3D CAD meshes exceed localStorage quota (~5MB): preserve metadata & programs
-        try {
-          const light = Object.assign({}, snap, {
-            workcell: Object.assign({}, snap.workcell, {
-              cads: (snap.workcell && Array.isArray(snap.workcell.cads)) ? snap.workcell.cads.map(c => Object.assign({}, c, { dataB64: '' })) : []
-            })
-          });
-          localStorage.setItem(STORE_KEY, JSON.stringify(light));
-        } catch (e2) { }
-      }
-    }, 400);
+    saveTimer = setTimeout(saveNow, 400);
   }
   function load() {
     try {
@@ -7262,7 +7506,7 @@ const RobotCtrl = (() => {
     setIO, getVal, evalCond, tick,
     hasPending, validateProgram, pointWorldT, pointWorldPos, isAtPoint, recordPointData, recordPR, setPRFromPose, refreshWaypoints,
     progSize, bytesFree, computeFrame, makeDefaultPrograms,
-    save, load, snapshot, restore, factoryReset, defaultWorkcell, resetWorkcellData, setRobotModel, registerHook,
+    save, saveNow, load, snapshot, restore, factoryReset, defaultWorkcell, resetWorkcellData, setRobotModel, registerHook,
     get activeJog() { return activeJog; }, get manual() { return manual; }
   };
 })();
@@ -7288,6 +7532,22 @@ const TP = (() => {
   // ------------------------------------------------------------------ helpers
   function pane(i = ui.focus) { return ui.panes[i]; }
   function st(i = ui.focus) { const p = pane(i); if (!p.st[p.scr]) { p.st[p.scr] = {}; const S = SCREENS[p.scr]; if (S && S.init) S.init(p.st[p.scr]); } return p.st[p.scr]; }
+  function syncFocusProg() {
+    const p = pane();
+    if (p && p.scr === 'EDIT' && p.st.EDIT && p.st.EDIT.prog && RC.programs[p.st.EDIT.prog]) {
+      const ep = p.st.EDIT;
+      if (!ep.monitor && RC.state.progStatus === 'ABORTED') {
+        if (RC.state.selProg !== ep.prog) RC.setSelProg(ep.prog);
+        RC.setLinePointer(ep.prog, Math.min(ep.line || 0, RC.programs[ep.prog].lines.length));
+        if (typeof App !== 'undefined' && App.renderCellBrowser) App.renderCellBrowser();
+      }
+    }
+  }
+  function setFocus(idx) {
+    ui.focus = idx ? 1 : 0;
+    syncFocusProg();
+    render();
+  }
   function cur() { return SCREENS[pane().scr]; }
   function prompt(t) { ui.prompt = t || ''; ui.promptKeep = true; requestRender(); }
   function requestRender() { ui.dirty = true; }
@@ -7543,7 +7803,9 @@ const TP = (() => {
     return false;
   }
   function popupNum(ch) {
-    const p = activePop(); if (!p || p.noNum) return false;
+    const p = activePop(); if (!p) return false;
+    if (p.onNum) { p.onNum(ch, p); return true; }
+    if (p.noNum) return false;
     let n = parseInt(ch); if (isNaN(n)) return true;
     if (p.style === 'side') {
       if (n === 0) { p.page = (p.page + 1) % p.pages.length; p.sel = 0; render(); return true; }
@@ -7591,6 +7853,7 @@ const TP = (() => {
   }
 
   // ------------------------------------------------------------------ screen switching
+  let needReveal = true;
   function openScreen(id, opt = {}, paneIdx = ui.focus) {
     const p = ui.panes[paneIdx];
     if (!SCREENS[id]) return;
@@ -7601,14 +7864,15 @@ const TP = (() => {
     s.sk = 0;
     if (SCREENS[id].onOpen) SCREENS[id].onOpen(s, opt);
     ui.prompt = ''; ui.promptKeep = false;
+    needReveal = true;
     render();
   }
   function goPrev(cancelOnly = false) {
     const p = pane();
     const s = st();
     const S = cur();
-    if (S.back && S.back(s)) { render(); return; }
-    if (!cancelOnly && p.hist.length) { const id = p.hist.pop(); p.scr = id; ui.prompt = ''; render(); }
+    if (S.back && S.back(s)) { needReveal = true; render(); return; }
+    if (!cancelOnly && p.hist.length) { const id = p.hist.pop(); p.scr = id; ui.prompt = ''; needReveal = true; render(); }
   }
 
   // ------------------------------------------------------------------ status bar
@@ -7648,7 +7912,7 @@ const TP = (() => {
   }
 
   // ------------------------------------------------------------------ render
-  let lastMainHtml = '', lastSkHtml = '';
+  let lastMainHtml = '', lastSkHtml = '', progScrollUntil = [0, 0], lastScrollEventTs = 0;
   function render() {
     ui.dirty = false; ui.lastRender = performance.now();
     renderStatus();
@@ -7676,9 +7940,9 @@ const TP = (() => {
         else if (S.prompt) pr = S.prompt(s) || '';
         prHtml = `<div class="pn-p">${esc(pr)}</div>`;
       }
-      html += `<div class="pn ${foc ? 'foc' : ''}" data-pane="${i}" style="left:${i * 320}px;width:${w}px">
+      html += `<div class="pn ${foc ? 'foc' : ''}" data-pane="${i}" style="left:${n === 2 ? i * 50 : 0}%;width:${n === 2 ? 50 : 100}%">
         <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '⊕ ☰ ⊞' : '⊞'}</span></div>
-        <div class="pn-s" id="pn-s-${i}">${body}</div>
+        <div class="pn-s scr-${p.scr.toLowerCase()}" id="pn-s-${i}">${body}</div>
         ${prHtml}
       </div>`;
     }
@@ -7689,17 +7953,23 @@ const TP = (() => {
     if (html !== lastMainHtml) {
       main.innerHTML = html;
       lastMainHtml = html;
-      // keep cursor visible
+      const reveal = needReveal || RC.state.progStatus === 'RUNNING';
+      needReveal = false;
+      const until = performance.now() + 100;
       for (let i = 0; i < n; i++) {
         const sc = document.getElementById('pn-s-' + i);
         if (!sc) continue;
         sc.scrollTop = ui.scroll[i] || 0;
-        const c = sc.querySelector('.cur, .ent, .rcur');
-        if (c) {
-          const top = c.offsetTop, h = 17;
-          if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);
-          else if (top + h > sc.scrollTop + sc.clientHeight - 2) sc.scrollTop = top + h - sc.clientHeight + 4;
+        if (reveal) {
+          const c = sc.querySelector('.cur, .ent, .rcur');
+          if (c) {
+            const top = c.offsetTop, h = 17;
+            if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);
+            else if (top + h > sc.scrollTop + sc.clientHeight - 2) sc.scrollTop = top + h - sc.clientHeight + 4;
+          }
         }
+        sc._progScrollTop = sc.scrollTop;
+        progScrollUntil[i] = until;
         ui.scroll[i] = sc.scrollTop;
       }
     }
@@ -7758,6 +8028,7 @@ const TP = (() => {
     const s = RC.state;
     if (!ui.promptKeep) ui.prompt = ''; ui.promptKeep = false;
     App.keyFeedback(k);
+    needReveal = true;
     // global hardware keys that work in any state
     switch (k) {
       case 'SHIFT': s.shiftLatched = !s.shiftLatched; renderStatus(); render(); return;
@@ -7782,6 +8053,7 @@ const TP = (() => {
     if (ui.entry) { if (entryKey(k)) return; }
     if (activePop()) {
       if (popupKey(k)) return;
+      if (k === 'COORD' && ui.popup && ui.popup.isJogMenu) { ui.popup = null; render(); return; }
       if (/^F[1-5]$/.test(k) && ui.popup && ui.popup.choice) { ui.popup = null; render(); return; }
       if (['MENU', 'SELECT', 'EDIT', 'DATA', 'FCTN', 'POSN', 'IO', 'STATUS', 'SETUP', 'DIAG_HELP', 'DISP'].includes(k)) { ui.popup = null; ui.popup2 = null; }
       else return;
@@ -7790,7 +8062,8 @@ const TP = (() => {
       if (k === 'F4') { pressSoftkey(3); return; }
       if (k === 'F5') { pressSoftkey(4); return; }
       if (k === 'PREV' || k === 'ESC') { const c = ui.confirm; ui.confirm = null; ui.prompt = ''; const fn = c.cancel || c.no; if (fn) fn(); render(); return; }
-      if (!['UP', 'DOWN'].includes(k)) return;
+      if (['MENU', 'SELECT', 'EDIT', 'DATA', 'FCTN', 'POSN', 'IO', 'STATUS', 'SETUP', 'DIAG_HELP', 'DISP'].includes(k)) { ui.confirm = null; ui.prompt = ''; }
+      else if (!['UP', 'DOWN'].includes(k)) return;
     }
     switch (k) {
       case 'MENU': openMenu(); return;
@@ -7806,14 +8079,17 @@ const TP = (() => {
       case 'INFO': openScreen('HELP'); return;
       case 'DISP':
         if (RC.isShift() || ui.layout === 'single') openDisp();
-        else { ui.focus = ui.focus ? 0 : 1; render(); }
+        else { setFocus(ui.focus ? 0 : 1); }
         return;
       case 'PREV': goPrev(false); render(); return;
       case 'ESC': goPrev(true); render(); return;
       case 'NEXT': { const s2 = st(); s2.sk = (s2.sk || 0) + 1; render(); return; }
       case 'F1': case 'F2': case 'F3': case 'F4': case 'F5': pressSoftkey(+k[1] - 1); return;
       case 'COORD':
-        if (RC.isShift()) openJogMenu();
+        if (RC.isShift()) {
+          if (ui.popup && ui.popup.isJogMenu) { ui.popup = null; render(); }
+          else openJogMenu();
+        }
         else { const m = ['JOINT', 'JGFRM', 'WORLD', 'TOOL', 'USER']; s.coord = m[(m.indexOf(s.coord) + 1) % m.length]; renderStatus(); App.hint(`조그 좌표계: ${s.coord}`); }
         return;
       case 'TOOL1': case 'TOOL2':
@@ -7895,7 +8171,7 @@ const TP = (() => {
   }
   function openDisp() {
     openPopup({ title: 'DISPLAY', items: [
-      { l: 'Single', f: () => { ui.layout = 'single'; ui.focus = 0; } },
+      { l: 'Single', f: () => { ui.layout = 'single'; setFocus(0); } },
       { l: 'Double', f: () => { if (ui.layout !== 'double') { ui.layout = 'double'; if (ui.panes[1].scr === ui.panes[0].scr) ui.panes[1].scr = ui.panes[0].scr === 'DATA' ? 'EDIT' : 'DATA'; } } },
       { l: 'Triple', dis: true }, { l: 'Status/Single', dis: true }, { l: 'Related Views', dis: true },
       { l: 'Maximize', f: () => App.setView('only', true) }
@@ -7903,12 +8179,37 @@ const TP = (() => {
   }
   function openJogMenu() {
     const s = RC.state;
-    const rows = [['Tool', 'utool', 1, 10], ['Jog', 'jgfrm', 1, 5], ['User', 'uframe', 0, 9], ['Group', null, 1, 1], ['Robot', null, 1, 1]];
+    const rows = [['Tool', 'utool', 1, 10], ['Jog', 'jgfrm', 1, 5], ['User', 'uframe', 0, 9], ['Group', null, 1, 1]];
+    const applyVal = (idx, v) => {
+      const [l, k, mn, mx] = rows[idx] || [];
+      if (!k) return;
+      if (v < mn || v > mx) { prompt(`${l} frame range: ${mn}-${mx}`); render(); return; }
+      s[k] = v;
+      ui.popup = null;
+      prompt(`${l} frame = ${v}`);
+      RC.save();
+      if (typeof Scene3D !== 'undefined' && Scene3D.updateFrames) {
+        Scene3D.updateFrames(s.uframe ? RC.userFrames[s.uframe] : null, RC.tool());
+      }
+      render();
+    };
     openPopup({
-      title: 'Jog Menu', w: 260, x: 330, y: 60, noNum: true,
+      title: 'Jog Menu', w: 240, x: 340, y: 60, noNum: true, isJogMenu: true,
+      onNum: (ch, p) => {
+        if (!/^[0-9]$/.test(ch)) return;
+        const d = parseInt(ch, 10);
+        const row = rows[p.sel];
+        if (!row || !row[1]) return;
+        applyVal(p.sel, d);
+      },
       items: rows.map(([l, k, mn, mx]) => ({ l: `${rpad(l, 8)}${k ? s[k] : 1}`, f: () => {
         if (!k) return;
-        askNum('jogmenu', `Enter ${l} frame number (${mn}-${mx})`, '', v => { s[k] = v; prompt(`${l} frame = ${v}`); RC.save(); }, { int: true, min: mn, max: mx });
+        askNum('jogmenu', `Enter ${l} frame number (${mn}-${mx})`, '', v => {
+          s[k] = v; prompt(`${l} frame = ${v}`); RC.save();
+          if (typeof Scene3D !== 'undefined' && Scene3D.updateFrames) {
+            Scene3D.updateFrames(s.uframe ? RC.userFrames[s.uframe] : null, RC.tool());
+          }
+        }, { int: true, min: mn, max: mx });
       } }))
     });
   }
@@ -7934,7 +8235,7 @@ const TP = (() => {
     if (!t) {
       if (!ui.entry && !activePop() && ui.layout === 'double') {
         const pEl = e.target.closest('.pn');
-        if (pEl && +pEl.dataset.pane !== ui.focus) { ui.focus = +pEl.dataset.pane; render(); }
+        if (pEl && +pEl.dataset.pane !== ui.focus) { setFocus(+pEl.dataset.pane); }
       }
       return;
     }
@@ -7946,11 +8247,11 @@ const TP = (() => {
     if (act === 'next') { handleKey('NEXT'); return; }
     if (act === 'menu') { handleKey('MENU'); return; }
     if (act === 'kb') { kbPress(t.dataset.c); return; }
-    if (act === 'focus') { ui.focus = +t.dataset.pane; render(); return; }
+    if (act === 'focus') { setFocus(+t.dataset.pane); return; }
     if (t.dataset.f) {
       const pEl = t.closest('.pn'); const pi = pEl ? +pEl.dataset.pane : ui.focus;
       if (ui.entry || activePop()) return;
-      ui.focus = pi;
+      if (pi !== ui.focus) { ui.focus = pi; syncFocusProg(); }
       const S = cur(), s = st();
       if (S.click) S.click(s, t.dataset.f);
       render();
@@ -8199,31 +8500,103 @@ const TP = (() => {
     return `PR[${pos.ind ? `R[${pos.i}]` : pos.i}${c}]`;
   }
   function nextPointId(prog) { let m = 0; Object.keys(prog.points).forEach(k => m = Math.max(m, +k)); return m + 1; }
+  function openPrListPopup(ctx, curVal, onPick) {
+    const items = [];
+    for (let i = 1; i <= 100; i++) {
+      const r = RC.pregs[i];
+      const c = r && r.c ? ':' + r.c : '';
+      const uninit = !r || !r.init ? ' *' : '';
+      items.push({ l: `PR[${i}${c}]${uninit}`, f: () => { onPick(i); edited(ctx.prog); } });
+    }
+    const curI = typeof curVal === 'number' && curVal >= 1 && curVal <= 100 ? curVal - 1 : 0;
+    openPopup({ title: 'PR List', choice: true, x: 100, y: 60, w: 260, lineKey: ctx.li, items, page: Math.floor(curI / 7), sel: curI % 7 });
+  }
   function posTok(ln, prog, field) {
     const pos = ln[field];
-    return {
-      t: posText(pos, prog), sp: '', e: {
-        pos: field,
-        ch: ctx => openPopup({ title: 'Position', choice: true, x: 60, y: 70, w: 200, items: [
-          { l: 'P[ ]', f: () => { if (pos && pos.k === 'P' && !pos.ind) return; ln[field] = { k: 'P', i: nextPointId(prog) }; prog.points[ln[field].i] = { uninit: true, c: '' }; edited(prog); prompt('Record the position by SHIFT+TOUCHUP'); } },
-          { l: 'P[R[ ]]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { ln[field] = { k: 'P', i, ind: true }; edited(prog); }, { int: true, min: 1, max: 200 }) },
-          { l: 'PR[ ]', f: () => askNum(ctx.key, 'Enter PR index (1-100)', '', i => { ln[field] = { k: 'PR', i }; edited(prog); }, { int: true, min: 1, max: 100 }) },
-          { l: 'PR[R[ ]]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { ln[field] = { k: 'PR', i, ind: true }; edited(prog); }, { int: true, min: 1, max: 200 }) }
-        ] }),
-        num: (ctx, first) => {
-          if (!pos || pos.k === 'PH') return;
-          askNum(ctx.key, pos.ind ? 'Enter R index (1-200)' : (pos.k === 'P' ? 'Enter position number' : 'Enter PR index (1-100)'), first, i => {
-            if (pos.k === 'P' && !pos.ind && !prog.points[i]) prog.points[i] = { uninit: true, c: '' };
-            pos.i = i; edited(prog);
-          }, { int: true, min: 1, max: pos.ind ? 200 : (pos.k === 'P' ? 9999 : 100) });
-        },
-        alpha: ctx => {
-          if (!pos || pos.k !== 'P' || pos.ind || !prog.points[pos.i]) return;
+    const isPR = !!(pos && pos.k === 'PR');
+    const isPH = !pos || pos.k === 'PH';
+    const askPosConst = (ctx, first) => {
+      const cur = ln[field];
+      const curPR = cur && cur.k === 'PR';
+      askNum(ctx.key, curPR ? 'Enter PR index (1-100)' : 'Enter position number', first, i => {
+        if (!curPR && !prog.points[i]) prog.points[i] = { uninit: true, c: '' };
+        ln[field] = { k: curPR ? 'PR' : 'P', i };
+        edited(prog);
+      }, { int: true, min: 1, max: curPR ? 100 : 9999 });
+    };
+    const askPosR = (ctx, first) => {
+      const cur = ln[field];
+      const curPR = cur && cur.k === 'PR';
+      askNum(ctx.key, 'Enter R index (1-200)', first, i => {
+        ln[field] = { k: curPR ? 'PR' : 'P', i, ind: true };
+        edited(prog);
+      }, { int: true, min: 1, max: 200 });
+    };
+    const posTypeMenu = ctx => openPopup({ title: 'Position', choice: true, x: 60, y: 70, w: 180, lineKey: ctx.li, items: [
+      { l: 'P[ ]', f: () => {
+        if (pos && pos.k === 'P') return;
+        const nid = nextPointId(prog);
+        ln[field] = { k: 'P', i: nid };
+        if (!prog.points[nid]) prog.points[nid] = { uninit: true, c: '' };
+        edited(prog);
+        prompt('Record the position by SHIFT+TOUCHUP');
+      } },
+      { l: 'PR[ ]', f: () => {
+        if (!pos || pos.k !== 'PR') {
+          ln[field] = { k: 'PR', i: null };
+          edited(prog);
+        }
+        askPosConst(ctx, '');
+      } }
+    ] });
+    const idxTxt = isPH ? '...' : (pos.ind ? `R[${pos.i == null ? '...' : pos.i}]` : (pos.i == null ? '...' : String(pos.i)));
+    const idxPend = isPH || pos.i == null;
+    const idxE = {
+      pos: field,
+      pr: 'Enter value or press ENTER',
+      ch: posTypeMenu,
+      enter: ctx => {
+        if (isPH || pos.i == null) { askPosConst(ctx, ''); return; }
+        if (pos.ind) { askPosR(ctx, ''); return; }
+        if (!isPR) {
+          if (!prog.points[pos.i]) prog.points[pos.i] = { uninit: true, c: '' };
           const pt = prog.points[pos.i];
           askAlpha(ctx.key, 'Enter comment', pt.c, v => { pt.c = v; edited(prog); }, { max: 16 });
+        } else {
+          const prObj = RC.pregs[pos.i];
+          askAlpha(ctx.key, 'Enter comment', prObj ? prObj.c : '', v => { if (prObj) prObj.c = v; edited(prog); }, { max: 16 });
         }
-      }
+      },
+      num: (ctx, first) => {
+        if (!isPH && pos.ind) askPosR(ctx, first);
+        else askPosConst(ctx, first);
+      },
+      pend: idxPend,
+      pendAct: ctx => (!isPH && pos.ind) ? askPosR(ctx, '') : askPosConst(ctx, ''),
+      sk: ctx => isPR ? [
+        { l: 'DIRECT', f: () => askPosConst(ctx, '') },
+        { l: 'INDIRECT', f: () => askPosR(ctx, '') },
+        { l: '' },
+        { l: '[CHOICE]', f: () => posTypeMenu(ctx) },
+        { l: 'POSITION', f: () => openPosDetail(ctx.s), sf: () => touchup(ctx.s) }
+      ] : [
+        { l: '' },
+        { l: '' },
+        { l: '' },
+        { l: '[CHOICE]', f: () => posTypeMenu(ctx) },
+        { l: 'POSITION', f: () => openPosDetail(ctx.s), sf: () => touchup(ctx.s) }
+      ]
     };
+    let cmt = '';
+    if (!isPH && !pos.ind && ui.showCmt) {
+      if (isPR) cmt = RC.pregs[pos.i] && RC.pregs[pos.i].c ? ':' + RC.pregs[pos.i].c : '';
+      else cmt = prog.points[pos.i] && prog.points[pos.i].c ? ':' + prog.points[pos.i].c : '';
+    }
+    return [
+      { t: (isPR ? 'PR' : 'P') + '[', sp: '' },
+      { t: idxTxt, sp: '', e: idxE },
+      { t: `${cmt}]`, sp: '' }
+    ];
   }
   const MO_J1 = ['No option', 'ACC', 'Skip,LBL[]', 'MROT', 'BREAK', 'Offset/Frames', 'Offset,PR[ ]'];
   const MO_L1 = ['No option', 'Wrist Joint', 'ACC', 'Skip,LBL[]', 'BREAK', 'Offset/Frames', 'Offset,PR[ ]'];
@@ -8262,29 +8635,41 @@ const TP = (() => {
   }
   function makeOpt(label, ctx, cb) {
     const done = o => cb(o);
-    const addCR = (initObj, field, title, promptLbl, min, max, after) => {
+    const focusOptCol = (target, second) => {
+      const eds = editables(lineToks(ctx.ln, ctx.prog, ctx.li));
+      const idx = second
+        ? eds.findIndex(t => t.e && t.e.optObj === target && t.e.isPrTok)
+        : eds.findIndex(t => t.e && t.e.optObj === target);
+      if (idx >= 0) ctx.s.col = idx + 1;
+      return `${ctx.li}:${ctx.s.col}`;
+    };
+    const addCR = (initObj, field, promptLbl, min, max, after) => {
       const target = done(initObj);
       if (!target) return;
-      pickCR(ctx, title, promptLbl, min, max, v => {
+      const key = focusOptCol(target, false);
+      askNum(key, promptLbl, '', v => {
         target[field] = v; edited(ctx.prog);
         if (after) after(target);
-      });
+      }, { int: true, min, max });
     };
     switch (label) {
       case 'No option': return done(null);
       case 'Wrist Joint': return done({ k: 'WJNT' });
-      case 'ACC': return addCR({ k: 'ACC', v: '*' }, 'v', 'ACC', 'Enter ACC value (0-150)', 0, 150);
-      case 'Skip,LBL[]': return addCR({ k: 'SKIP', lbl: '*' }, 'lbl', 'Skip,LBL', 'Enter label number', 1, 32766);
-      case 'Skip,LBL,PR': return addCR({ k: 'SKIPPR', lbl: '*', pr: '*' }, 'lbl', 'Skip,LBL', 'Enter label number', 1, 32766, t => pickCR(ctx, 'Skip PR', 'Enter PR index (1-100)', 1, 100, p => { t.pr = p; edited(ctx.prog); }));
+      case 'ACC': return addCR({ k: 'ACC', v: '*' }, 'v', 'Enter ACC value (0-150)', 0, 150);
+      case 'Skip,LBL[]': return addCR({ k: 'SKIP', lbl: '*' }, 'lbl', 'Enter label number', 1, 32766);
+      case 'Skip,LBL,PR': return addCR({ k: 'SKIPPR', lbl: '*', pr: '*' }, 'lbl', 'Enter label number', 1, 32766, t => {
+        const key2 = focusOptCol(t, true);
+        askNum(key2, 'Enter PR index (1-100)', '', p => { t.pr = p; edited(ctx.prog); }, { int: true, min: 1, max: 100 });
+      });
       case 'MROT': return done({ k: 'MROT' });
       case 'BREAK': return done({ k: 'BREAK' });
       case 'Offset/Frames': return openPopup({ title: 'Offset/Frames', choice: true, x: 120, y: 80, w: 220, items: [
-        { l: 'Offset', f: () => done({ k: 'OFFSET' }) }, { l: 'Offset,PR[ ]', f: () => addCR({ k: 'OFFSET_PR', i: '*' }, 'i', 'Offset PR', 'Enter PR index (1-100)', 1, 100) },
-        { l: 'Tool_Offset', f: () => done({ k: 'TOOL_OFFSET' }) }, { l: 'Tool_Offset,PR[ ]', f: () => addCR({ k: 'TOOL_OFFSET_PR', i: '*' }, 'i', 'Tool_Offset PR', 'Enter PR index (1-100)', 1, 100) }] });
-      case 'Offset,PR[ ]': return addCR({ k: 'OFFSET_PR', i: '*' }, 'i', 'Offset PR', 'Enter PR index (1-100)', 1, 100);
+        { l: 'Offset', f: () => done({ k: 'OFFSET' }) }, { l: 'Offset,PR[ ]', f: () => addCR({ k: 'OFFSET_PR', i: '*' }, 'i', 'Enter PR index (1-100)', 1, 100) },
+        { l: 'Tool_Offset', f: () => done({ k: 'TOOL_OFFSET' }) }, { l: 'Tool_Offset,PR[ ]', f: () => addCR({ k: 'TOOL_OFFSET_PR', i: '*' }, 'i', 'Enter PR index (1-100)', 1, 100) }] });
+      case 'Offset,PR[ ]': return addCR({ k: 'OFFSET_PR', i: '*' }, 'i', 'Enter PR index (1-100)', 1, 100);
       case 'Incremental': return done({ k: 'INC' });
       case 'Tool_Offset': return done({ k: 'TOOL_OFFSET' });
-      case 'Tool_Offset,PR[': return addCR({ k: 'TOOL_OFFSET_PR', i: '*' }, 'i', 'Tool_Offset PR', 'Enter PR index (1-100)', 1, 100);
+      case 'Tool_Offset,PR[': return addCR({ k: 'TOOL_OFFSET_PR', i: '*' }, 'i', 'Enter PR index (1-100)', 1, 100);
       case 'TIME BEFORE': return askNum(ctx.key, 'Enter time (sec)', '', v => askNum(ctx.key, 'DO[ ] index to turn ON', '', i => done({ k: 'TB', v, act: { io: 'DO', i, val: true } }), { int: true, min: 1, max: 64 }), { min: 0, max: 30 });
       case 'TIME AFTER': return askNum(ctx.key, 'Enter time (sec)', '', v => askNum(ctx.key, 'DO[ ] index to turn ON', '', i => done({ k: 'TA', v, act: { io: 'DO', i, val: true } }), { int: true, min: 1, max: 64 }), { min: 0, max: 30 });
       case 'DISTANCE BEFORE': return askNum(ctx.key, 'Enter distance (mm)', '', v => askNum(ctx.key, 'DO[ ] index to turn ON', '', i => done({ k: 'DB', v, act: { io: 'DO', i, val: true } }), { int: true, min: 1, max: 64 }), { min: 0, max: 9999 });
@@ -8310,76 +8695,179 @@ const TP = (() => {
   }
   function moveToks(ln, prog, li) {
     const out = [];
-    out.push({ t: ln.mt, sp: '', mtTok: true, e: { ch: ctx => openPopup({ title: 'Motion Modify  1/1', choice: true, x: 10, y: 90, w: 230, lineKey: ctx.li, items: [
+    const mtMenu = ctx => openPopup({ title: 'Motion Modify  1/1', choice: true, x: 10, y: 90, w: 230, lineKey: ctx.li, items: [
       { l: 'Joint', f: () => setMt(ln, prog, 'J') }, { l: 'Linear', f: () => setMt(ln, prog, 'L') },
-      { l: 'Circular', f: () => setMt(ln, prog, 'C') }, { l: 'Circle Arc', f: () => setMt(ln, prog, 'A') }] }) } });
+      { l: 'Circular', f: () => setMt(ln, prog, 'C') }, { l: 'Circle Arc', f: () => setMt(ln, prog, 'A') }] });
+    out.push({ t: ln.mt, sp: '', mtTok: true, e: {
+      ch: mtMenu,
+      sk: ctx => [{ l: '' }, { l: '' }, { l: '' }, { l: '[CHOICE]', f: () => mtMenu(ctx) }, { l: '', sf: () => touchup(ctx.s) }]
+    } });
     out.push({ t: RC.isAtPoint(prog, ln.pos) ? '@' : ' ', sp: ' ' });
-    out.push(posTok(ln, prog, 'pos'));
-    if (ln.mt === 'C') { out.push({ t: '', sp: '', br: true }); out.push(posTok(ln, prog, 'pos2')); }
+    out.push(...posTok(ln, prog, 'pos'));
+    if (ln.mt === 'C') { out.push({ t: '', sp: '', br: true }); out.push(...posTok(ln, prog, 'pos2')); }
     const sp = ln.spd || { k: 'C', v: 100 };
+    const spIsR = sp.k === 'R';
     const spdMax = ln.unit === '%' ? 100 : ln.unit === 'mm/sec' ? 2000 : ln.unit === 'msec' ? 99999 : 9999;
     const spdMin = ln.unit === 'sec' ? 0.1 : 1;
     const spdInt = ln.unit !== 'sec';
-    out.push({ t: sp.k === 'R' ? `R[${sp.i == null ? '...' : sp.i}]` : RC.fmtNum(sp.v), sp: ' ', e: {
-      num: (ctx, first) => {
-        if (sp.k === 'R') return askNum(ctx.key, 'Enter R index (1-200)', first, i => { ln.spd = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
-        askNum(ctx.key, 'Enter speed value', first, v => { ln.spd = { k: 'C', v }; edited(prog); }, { min: spdMin, max: spdMax, int: spdInt });
-      },
-      ch: ctx => openPopup({ title: 'Speed', choice: true, x: 120, y: 90, w: 200, lineKey: ctx.li, items: [
-        { l: 'Constant', f: () => askNum(ctx.key, 'Enter speed value', '', v => { ln.spd = { k: 'C', v }; edited(prog); }, { min: spdMin, max: spdMax, int: spdInt }) },
-        { l: 'R[ ]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { ln.spd = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 }) }] })
-    } });
     const units = ln.mt === 'J' ? ['%', 'sec', 'msec'] : ['mm/sec', 'cm/min', 'inch/min', 'deg/sec', 'sec', 'msec'];
-    out.push({ t: ln.unit, sp: '', e: { ch: ctx => openPopup({ title: 'Motion Modify  1/1', choice: true, x: 150, y: 90, w: 200, lineKey: ctx.li, items: units.map(u => ({ l: u, f: () => { ln.unit = u; if (u === '%' && ln.spd.k === 'C') ln.spd.v = Math.min(100, Math.max(1, ln.spd.v)); edited(prog); } })) }) } });
+    const askSpdConst = (ctx, first) => askNum(ctx.key, 'Enter speed value', first, v => { ln.spd = { k: 'C', v }; edited(prog); }, { min: spdMin, max: spdMax, int: spdInt });
+    const askSpdR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { ln.spd = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
+    const unitMenu = ctx => openPopup({ title: 'Motion Modify  1/1', choice: true, x: 150, y: 90, w: 200, lineKey: ctx.li, items: units.map(u => ({ l: u, f: () => { ln.unit = u; if (u === '%' && ln.spd.k === 'C') ln.spd.v = Math.min(100, Math.max(1, ln.spd.v)); edited(prog); } })) });
+    out.push({ t: spIsR ? `R[${sp.i == null ? '...' : sp.i}]` : RC.fmtNum(sp.v), sp: ' ', e: {
+      pr: 'Enter value',
+      num: (ctx, first) => spIsR ? askSpdR(ctx, first) : askSpdConst(ctx, first),
+      enter: ctx => spIsR ? askSpdR(ctx, '') : askSpdConst(ctx, ''),
+      ch: unitMenu,
+      sk: ctx => [
+        spIsR ? { l: 'CONSTANT', f: () => askSpdConst(ctx, '') } : { l: 'REGISTER', f: () => askSpdR(ctx, '') },
+        { l: '' }, { l: '' },
+        { l: '[CHOICE]', f: () => unitMenu(ctx) },
+        { l: '', sf: () => touchup(ctx.s) }
+      ]
+    } });
+    out.push({ t: ln.unit, sp: '' });
     const tm = ln.term || { k: 'FINE' };
     const tmIsR = tm.k === 'CNT' && tm.v && typeof tm.v === 'object' && tm.v.k === 'R';
-    const tmTxt = tm.k === 'FINE' ? 'FINE' : (tmIsR ? `CNT R[${tm.v.i == null ? '...' : tm.v.i}]` : `CNT${tm.v == null ? '...' : tm.v}`);
-    out.push({ t: tmTxt, sp: ' ', e: {
-      ch: ctx => openPopup({ title: 'Termination', choice: true, x: 150, y: 90, w: 200, lineKey: ctx.li, items: [
-        { l: 'Fine', f: () => { ln.term = { k: 'FINE' }; edited(prog); } },
-        { l: 'Cnt (0-100)', f: () => askNum(ctx.key, 'Enter CNT value (0-100)', '', v => { ln.term = { k: 'CNT', v }; edited(prog); }, { int: true, min: 0, max: 100 }) },
-        { l: 'Cnt R[ ]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { ln.term = { k: 'CNT', v: { k: 'R', i } }; edited(prog); }, { int: true, min: 1, max: 200 }) }] }),
-      num: tm.k === 'CNT' ? (ctx, first) => {
-        if (tmIsR) askNum(ctx.key, 'Enter R index (1-200)', first, i => { ln.term = { k: 'CNT', v: { k: 'R', i } }; edited(prog); }, { int: true, min: 1, max: 200 });
-        else askNum(ctx.key, 'Enter CNT value (0-100)', first, v => { ln.term = { k: 'CNT', v }; edited(prog); }, { int: true, min: 0, max: 100 });
-      } : null
-    } });
+    const tmMenu = ctx => openPopup({ title: 'Termination', choice: true, x: 150, y: 90, w: 180, lineKey: ctx.li, items: [
+      { l: 'FINE', f: () => { ln.term = { k: 'FINE' }; edited(prog); } },
+      { l: 'CNT', f: () => {
+        const keep = (tm.k === 'CNT' && tm.v != null) ? tm.v : 100;
+        ln.term = { k: 'CNT', v: keep };
+        edited(prog);
+      } }
+    ] });
+    if (tm.k === 'FINE') {
+      out.push({ t: 'FINE', sp: ' ', e: {
+        ch: tmMenu,
+        enter: tmMenu,
+        sk: ctx => [{ l: '' }, { l: '' }, { l: '' }, { l: '[CHOICE]', f: () => tmMenu(ctx) }, { l: '', sf: () => touchup(ctx.s) }]
+      } });
+    } else {
+      const askCntConst = (ctx, first) => askNum(ctx.key, 'Enter CNT value (0-100)', first, v => { ln.term = { k: 'CNT', v }; edited(prog); }, { int: true, min: 0, max: 100 });
+      const askCntR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { ln.term = { k: 'CNT', v: { k: 'R', i } }; edited(prog); }, { int: true, min: 1, max: 200 });
+      out.push({ t: 'CNT', sp: ' ' });
+      out.push({ t: crDisp(tm.v), sp: tmIsR ? ' ' : '', e: {
+        pr: 'Enter value',
+        num: (ctx, first) => tmIsR ? askCntR(ctx, first) : askCntConst(ctx, first),
+        enter: ctx => tmIsR ? askCntR(ctx, '') : askCntConst(ctx, ''),
+        ch: tmMenu,
+        pend: crPend(tm.v),
+        pendAct: ctx => tmIsR ? askCntR(ctx, '') : askCntConst(ctx, ''),
+        sk: ctx => [
+          tmIsR ? { l: 'CONSTANT', f: () => askCntConst(ctx, '') } : { l: 'REGISTER', f: () => askCntR(ctx, '') },
+          { l: '' }, { l: '' },
+          { l: '[CHOICE]', f: () => tmMenu(ctx) },
+          { l: '', sf: () => touchup(ctx.s) }
+        ]
+      } });
+    }
     (ln.opts || []).forEach((o, oi) => {
-      const crMeta = {
-        ACC: ['v', 'ACC', 'Enter ACC value (0-150)', 0, 150],
-        SKIP: ['lbl', 'Skip,LBL', 'Enter label number', 1, 32766],
-        SKIPPR: ['lbl', 'Skip,LBL', 'Enter label number', 1, 32766],
-        OFFSET_PR: ['i', 'Offset PR', 'Enter PR index (1-100)', 1, 100],
-        TOOL_OFFSET_PR: ['i', 'Tool_Offset PR', 'Enter PR index (1-100)', 1, 100]
-      }[o.k];
-      const e = { ch: ctx => {
-        if (!crMeta) { optMenu(ctx, ln, oi); return; }
-        const [key, title, lbl, mn, mx] = crMeta;
-        const its = [
-          { l: 'Constant', f: () => askNum(ctx.key, lbl, '', v => { o[key] = v; edited(prog); }, { int: true, min: mn, max: mx }) },
-          { l: 'R[ ]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { o[key] = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 }) }
-        ];
-        if (o.k === 'SKIPPR') {
-          its.push({ l: 'PR Constant', f: () => askNum(ctx.key, 'Enter PR index (1-100)', '', p => { o.pr = p; edited(prog); }, { int: true, min: 1, max: 100 }) });
-          its.push({ l: 'PR R[ ]', f: () => askNum(ctx.key, 'Enter R index (1-200)', '', i => { o.pr = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 }) });
+      if (o.k === 'OFFSET_PR' || o.k === 'TOOL_OFFSET_PR') {
+        const idxIsR = o.i && typeof o.i === 'object' && o.i.k === 'R';
+        const askPrConst = (ctx, first) => askNum(ctx.key, 'Enter PR index (1-100)', first, v => { o.i = v; edited(prog); }, { int: true, min: 1, max: 100 });
+        const askPrR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { o.i = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
+        const cmt = typeof o.i === 'number' && ui.showCmt && RC.pregs[o.i] && RC.pregs[o.i].c ? ':' + RC.pregs[o.i].c : '';
+        out.push({ t: o.k === 'OFFSET_PR' ? 'Offset,PR[' : 'Tool_Offset,PR[', sp: ' ' });
+        out.push({ t: crDisp(o.i), sp: '', e: {
+          optObj: o,
+          pr: 'Enter value',
+          num: (ctx, first) => idxIsR ? askPrR(ctx, first) : askPrConst(ctx, first),
+          enter: ctx => idxIsR ? askPrR(ctx, '') : askPrConst(ctx, ''),
+          ch: ctx => optMenu(ctx, ln, oi),
+          pend: crPend(o.i),
+          pendAct: ctx => idxIsR ? askPrR(ctx, '') : askPrConst(ctx, ''),
+          sk: ctx => [
+            { l: 'DIRECT', f: () => askPrConst(ctx, '') },
+            { l: 'INDIRECT', f: () => askPrR(ctx, '') },
+            { l: '' },
+            { l: '[CHOICE]', f: () => optMenu(ctx, ln, oi) },
+            { l: '[LIST]', f: () => openPrListPopup(ctx, o.i, v => { o.i = v; }) }
+          ]
+        } });
+        out.push({ t: `${cmt}]`, sp: '' });
+      } else if (o.k === 'ACC') {
+        const accIsR = o.v && typeof o.v === 'object' && o.v.k === 'R';
+        const askAccConst = (ctx, first) => askNum(ctx.key, 'Enter ACC value (0-150)', first, v => { o.v = v; edited(prog); }, { int: true, min: 0, max: 150 });
+        const askAccR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { o.v = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
+        out.push({ t: 'ACC', sp: ' ' });
+        out.push({ t: crDisp(o.v), sp: accIsR ? ' ' : '', e: {
+          optObj: o,
+          pr: 'Enter value',
+          num: (ctx, first) => accIsR ? askAccR(ctx, first) : askAccConst(ctx, first),
+          enter: ctx => accIsR ? askAccR(ctx, '') : askAccConst(ctx, ''),
+          ch: ctx => optMenu(ctx, ln, oi),
+          pend: crPend(o.v),
+          pendAct: ctx => accIsR ? askAccR(ctx, '') : askAccConst(ctx, ''),
+          sk: ctx => [
+            accIsR ? { l: 'CONSTANT', f: () => askAccConst(ctx, '') } : { l: 'REGISTER', f: () => askAccR(ctx, '') },
+            { l: '' }, { l: '' },
+            { l: '[CHOICE]', f: () => optMenu(ctx, ln, oi) },
+            { l: '', sf: () => touchup(ctx.s) }
+          ]
+        } });
+      } else if (o.k === 'SKIP' || o.k === 'SKIPPR') {
+        const lblIsR = o.lbl && typeof o.lbl === 'object' && o.lbl.k === 'R';
+        const askLblConst = (ctx, first) => askNum(ctx.key, 'Enter label number', first, v => { o.lbl = v; edited(prog); }, { int: true, min: 1, max: 32766 });
+        const askLblR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { o.lbl = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
+        out.push({ t: 'Skip,LBL[', sp: ' ' });
+        out.push({ t: crDisp(o.lbl), sp: '', e: {
+          optObj: o,
+          pr: 'Enter value',
+          num: (ctx, first) => lblIsR ? askLblR(ctx, first) : askLblConst(ctx, first),
+          enter: ctx => lblIsR ? askLblR(ctx, '') : askLblConst(ctx, ''),
+          ch: ctx => optMenu(ctx, ln, oi),
+          pend: crPend(o.lbl),
+          pendAct: ctx => lblIsR ? askLblR(ctx, '') : askLblConst(ctx, ''),
+          sk: ctx => [
+            { l: 'DIRECT', f: () => askLblConst(ctx, '') },
+            { l: 'INDIRECT', f: () => askLblR(ctx, '') },
+            { l: '' },
+            { l: '[CHOICE]', f: () => optMenu(ctx, ln, oi) },
+            { l: '', sf: () => touchup(ctx.s) }
+          ]
+        } });
+        if (o.k === 'SKIP') {
+          out.push({ t: ']', sp: '' });
+        } else {
+          const prIsR = o.pr && typeof o.pr === 'object' && o.pr.k === 'R';
+          const askSPrConst = (ctx, first) => askNum(ctx.key, 'Enter PR index (1-100)', first, v => { o.pr = v; edited(prog); }, { int: true, min: 1, max: 100 });
+          const askSPrR = (ctx, first) => askNum(ctx.key, 'Enter R index (1-200)', first, i => { o.pr = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
+          out.push({ t: '],PR[', sp: '' });
+          out.push({ t: crDisp(o.pr), sp: '', e: {
+            optObj: o,
+            isPrTok: true,
+            pr: 'Enter value',
+            num: (ctx, first) => prIsR ? askSPrR(ctx, first) : askSPrConst(ctx, first),
+            enter: ctx => prIsR ? askSPrR(ctx, '') : askSPrConst(ctx, ''),
+            ch: ctx => optMenu(ctx, ln, oi),
+            pend: crPend(o.pr),
+            pendAct: ctx => prIsR ? askSPrR(ctx, '') : askSPrConst(ctx, ''),
+            sk: ctx => [
+              { l: 'DIRECT', f: () => askSPrConst(ctx, '') },
+              { l: 'INDIRECT', f: () => askSPrR(ctx, '') },
+              { l: '' },
+              { l: '[CHOICE]', f: () => optMenu(ctx, ln, oi) },
+              { l: '[LIST]', f: () => openPrListPopup(ctx, o.pr, v => { o.pr = v; }) }
+            ]
+          } });
+          out.push({ t: ']=LPOS', sp: '' });
         }
-        its.push({ l: 'Change / Remove option...', f: () => optMenu(ctx, ln, oi) });
-        openPopup({ title, choice: true, x: 100, y: 90, w: 230, lineKey: ctx.li, items: its });
-      } };
-      if (crMeta) {
-        const [key, , lbl, mn, mx] = crMeta;
-        e.num = (ctx, first) => {
-          const cur = o[key];
-          if (cur && typeof cur === 'object' && cur.k === 'R') askNum(ctx.key, 'Enter R index (1-200)', first, i => { o[key] = { k: 'R', i }; edited(prog); }, { int: true, min: 1, max: 200 });
-          else askNum(ctx.key, lbl, first, v => { o[key] = v; edited(prog); }, { int: true, min: mn, max: mx });
-        };
       } else {
+        const e = {
+          optObj: o,
+          ch: ctx => optMenu(ctx, ln, oi),
+          sk: ctx => [{ l: '' }, { l: '' }, { l: '' }, { l: '[CHOICE]', f: () => optMenu(ctx, ln, oi) }, { l: '', sf: () => touchup(ctx.s) }]
+        };
         const numKey = { TB: 'v', TA: 'v', DB: 'v', IO: 'i' }[o.k];
         if (numKey) e.num = (ctx, first) => askNum(ctx.key, 'Enter value', first, v => { o[numKey] = v; edited(prog); });
+        out.push({ t: optText(o), sp: ' ', e });
       }
-      out.push({ t: optText(o), sp: ' ', e });
     });
-    out.push({ t: '', sp: ' ', slot: true, e: { ch: ctx => optMenu(ctx, ln, -1) } });
+    out.push({ t: '', sp: ' ', slot: true, e: {
+      ch: ctx => optMenu(ctx, ln, -1),
+      sk: ctx => [{ l: '' }, { l: '' }, { l: '' }, { l: '[CHOICE]', f: () => optMenu(ctx, ln, -1) }, { l: '', sf: () => touchup(ctx.s) }]
+    } });
     return out;
   }
   function setMt(ln, prog, mt) {
@@ -8391,29 +8879,49 @@ const TP = (() => {
     if (mt !== 'C') delete ln.pos2;
     edited(prog);
   }
-  function condToks(ln) {
+  function condToks(ln, closeParen = false) {
     const out = [];
     ln.cond.forEach((c, ci) => {
       if (ci > 0) out.push(chTok(ln.joins[ci - 1], ['AND', 'OR', 'Delete condition'], (l) => {
         if (l === 'Delete condition') { ln.cond.splice(ci, 1); ln.joins.splice(ci - 1, 1); } else ln.joins[ci - 1] = l;
       }, ' ', 'Logic'));
       out.push(opTok(() => c.l, v => c.l = v, K_COND_L, 'Condition', ci > 0 ? ' ' : ''));
-      out.push(chTok(c.op, ['=', '<>', '<', '<=', '>', '>='], l => c.op = l, '', 'Operator'));
+      const opMenu = ctx => openPopup({ title: 'Operator', items: ['=', '<>', '<', '<=', '>', '>='].map(l => ({ l, f: () => { c.op = l; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } })), choice: true, x: 60, y: 70, w: 200 });
+      out.push({ t: c.op || '...', sp: '', e: { ch: opMenu, pend: !c.op, pendAct: opMenu } });
       out.push(opTok(() => c.r, v => c.r = v, K_COND_R, 'Condition', ''));
     });
-    out.push({ t: '', sp: '', slot: true, e: { ch: ctx => openPopup({ title: 'Logic', choice: true, x: 80, y: 80, w: 200, items: ['AND', 'OR'].map(l => ({ l, f: () => { ln.cond.push({ l: PH(), op: '=', r: PH() }); ln.joins.push(l); edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti - 1); } })) }) } });
+    const logicMenu = ctx => openPopup({ title: 'Logic', choice: true, x: 80, y: 80, w: 200, items: ['AND', 'OR'].map(l => ({ l, f: () => { ln.cond.push({ l: PH(), op: null, r: PH() }); ln.joins.push(l); edited(ctx.prog); autoAdvance(ctx.s, ctx.li, 0); } })) });
+    if (closeParen) out.push({ t: ')', sp: '', e: { ch: logicMenu } });
+    else out.push({ t: '', sp: '', slot: true, e: { ch: logicMenu } });
     return out.flat();
   }
-  function actToks(ln, field = 'act') {
+  function actToks(ln, field = 'act', allowLogic = false) {
     const a = ln[field];
-    const menu = ctx => openPopup({ title: 'Action', choice: true, x: 80, y: 80, w: 230, items: [
-      { l: 'JMP LBL[ ]', f: () => { ln[field] = { k: 'JMP', lbl: null }; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } },
-      { l: 'JMP LBL[R[ ]]', f: () => { ln[field] = { k: 'JMP', lbl: { k: 'R', i: null } }; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } },
-      { l: 'CALL', f: () => { ln[field] = { k: 'CALL', prog: null }; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } },
-      { l: 'END (현재 프로그램 종료)', f: () => { ln[field] = { k: 'END' }; edited(ctx.prog); } }] });
-    if (!a || a.k === 'PH') return [T(',', ''), { t: '...', sp: '', e: { ch: menu, pend: true, pendAct: menu } }];
+    const menu = ctx => {
+      const items = [
+        { l: 'JMP LBL[ ]', f: () => { ln[field] = { k: 'JMP', lbl: null }; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } },
+        { l: 'CALL program', f: () => { ln[field] = { k: 'CALL', prog: null }; edited(ctx.prog); autoAdvance(ctx.s, ctx.li, ctx.ti); } }
+      ];
+      if (allowLogic && Array.isArray(ln.cond)) {
+        items.push(
+          { l: 'AND', f: () => { ln.cond.push({ l: PH(), op: null, r: PH() }); ln.joins.push('AND'); edited(ctx.prog); autoAdvance(ctx.s, ctx.li, 0); } },
+          { l: 'OR', f: () => { ln.cond.push({ l: PH(), op: null, r: PH() }); ln.joins.push('OR'); edited(ctx.prog); autoAdvance(ctx.s, ctx.li, 0); } }
+        );
+      }
+      if (!allowLogic) {
+        items.push(
+          { l: 'END (현재 프로그램 종료)', f: () => { ln[field] = { k: 'END' }; edited(ctx.prog); } }
+        );
+      }
+      openPopup({ title: allowLogic ? 'IF statement' : 'Action', choice: true, x: 80, y: 80, w: 240, lineKey: ctx.li, items });
+    };
+    if (!a || a.k === 'PH') {
+      return allowLogic
+        ? [{ t: '...', sp: ' ', e: { ch: menu, pend: true, pendAct: menu } }]
+        : [T(',', ''), { t: '...', sp: '', e: { ch: menu, pend: true, pendAct: menu } }];
+    }
     if (a.k === 'END') return [T(',', ''), { t: 'END', sp: ' ', e: { ch: menu } }];
-    if (a.k === 'JMP') return [T(',', ''), { t: 'JMP', sp: '', e: { ch: menu } }, crTok('LBL[', ']', () => a.lbl, v => a.lbl = v, { title: 'JMP LBL', label: 'Enter label number', min: 1, max: 32766 })];
+    if (a.k === 'JMP') return [T(',', ''), { t: 'JMP LBL', sp: '', e: { ch: menu } }, T('[', ''), crTok('', '', () => a.lbl, v => a.lbl = v, { title: 'JMP LBL', label: 'Enter label number', min: 1, max: 32766, enterChoice: true }, ''), T(']', '')];
     const pc = ctx => progChooser(ctx, (n, sr) => { a.prog = n; a.sr = sr; }, true, () => { ln[field] = { k: 'END' }; });
     return [T(',', ''), { t: 'CALL', sp: '', e: { ch: menu } }, { t: a.sr ? `SR[${a.sr}]` : (a.prog || '...'), sp: ' ', e: { ch: pc, pend: !a.prog && !a.sr, pendAct: pc } }];
   }
@@ -8489,11 +8997,10 @@ const TP = (() => {
       case 'IF': {
         const out = [S('IF', '')];
         if (ln.paren) out.push(S('(', ' '));
-        condToks(ln).forEach((t, i) => { if (i === 0 && !ln.paren) t.sp = ' '; out.push(t); });
-        if (ln.paren) out.push(S(')', ''));
-        return out.concat(actToks(ln));
+        condToks(ln, !!ln.paren).forEach((t, i) => { if (i === 0 && !ln.paren) t.sp = ' '; out.push(t); });
+        return out.concat(actToks(ln, 'act', true));
       }
-      case 'IFTHEN': return [S('IF', ''), S('(', ' ')].concat(condToks(ln), [S(')', ''), S('THEN')]);
+      case 'IFTHEN': return [S('IF', ''), S('(', ' ')].concat(condToks(ln, true), [S('THEN')]);
       case 'ELSE': return [S('ELSE', '')];
       case 'ENDIF': return [S('ENDIF', '')];
       case 'SELECT': return [S('SELECT', ''), opTok(() => ln.reg, v => ln.reg = v, ['R'], 'SELECT', ' '), S('=', ''), opTok(() => ln.val, v => ln.val = v, K_CR, 'Value', '')].concat(actToks(ln));
@@ -8513,8 +9020,7 @@ const TP = (() => {
         const multi = ln.cond.length > 1;
         const out = [S('WAIT', '')];
         if (multi) out.push(S('(', ' '));
-        condToks(ln).forEach((t, i) => { if (i === 0 && !multi) t.sp = ' '; out.push(t); });
-        if (multi) out.push(S(')', ''));
+        condToks(ln, multi).forEach((t, i) => { if (i === 0 && !multi) t.sp = ' '; out.push(t); });
         const toIsR = ln.timeout && typeof ln.timeout === 'object' && ln.timeout.k === 'R';
         out.push({ t: ln.timeout != null ? `TIMEOUT,LBL[${crDisp(ln.timeout)}]` : '', sp: ' ', slot: ln.timeout == null, e: {
           ch: ctx => openPopup({ title: 'WAIT', choice: true, x: 100, y: 90, w: 230, lineKey: ctx.li, items: [
@@ -8528,22 +9034,63 @@ const TP = (() => {
         } });
         return out;
       }
-      case 'LBL': return [
-        { t: 'LBL', sp: '', e: { alpha: ctx => askAlpha(ctx.key, 'Enter comment', ln.c, v => { ln.c = v; edited(prog); }, { max: 16 }) } },
-        S('[', ''),
-        crTok('', '', () => ln.i, v => ln.i = v, {
-          title: 'LBL', label: 'Enter label number', min: 1, max: 32766, rawConst: true, enterChoice: true,
-          validate: val => {
-            if (typeof val === 'number') {
-              const dup = prog.lines.findIndex((o, oi) => oi !== li && o.t === 'LBL' && !o.rmk && o.i === val);
-              if (dup >= 0) return `LBL[${val}] 이미 ${dup + 1}번 줄에 존재합니다 (중복 불가)`;
+      case 'LBL': {
+        const lblSwMenu = ctx => openPopup({ title: 'JMP/LBL', choice: true, x: 60, y: 70, w: 200, items: [
+          { l: 'LBL[ ]', f: () => {} },
+          { l: 'JMP LBL[ ]', f: () => {
+            const cur = ln.i;
+            const nextLbl = (cur && typeof cur === 'object' && cur.k === 'R') ? { k: 'R', i: cur.i }
+              : (typeof cur === 'number' ? { k: 'C', v: cur } : { k: 'C', v: null });
+            prog.lines[ctx.li] = { t: 'JMP', lbl: nextLbl };
+            if (ln.rmk) prog.lines[ctx.li].rmk = true;
+            edited(ctx.prog);
+            if (nextLbl.k === 'C' && nextLbl.v == null) autoAdvance(ctx.s, ctx.li, 0);
+          } }
+        ] });
+        return [
+          { t: 'LBL', sp: '', e: { ch: lblSwMenu, alpha: ctx => askAlpha(ctx.key, 'Enter comment', ln.c, v => { ln.c = v; edited(prog); }, { max: 16 }) } },
+          S('[', ''),
+          crTok('', '', () => ln.i, v => ln.i = v, {
+            title: 'LBL', label: 'Enter label number', min: 1, max: 32766, rawConst: true, enterChoice: true,
+            validate: val => {
+              if (typeof val === 'number') {
+                const dup = prog.lines.findIndex((o, oi) => oi !== li && o.t === 'LBL' && !o.rmk && o.i === val);
+                if (dup >= 0) return `LBL[${val}] 이미 ${dup + 1}번 줄에 존재합니다 (중복 불가)`;
+              }
+              return null;
             }
-            return null;
-          }
-        }, ''),
-        S(`${ln.c ? ':' + ln.c : ''}]`, '')
-      ];
-      case 'JMP': return [S('JMP', ''), crTok('LBL[', ']', () => ln.lbl, v => ln.lbl = v, { title: 'JMP LBL', label: 'Enter label number', min: 1, max: 32766 })];
+          }, ''),
+          S(`${ln.c ? ':' + ln.c : ''}]`, '')
+        ];
+      }
+      case 'JMP': {
+        const jmpSwMenu = ctx => openPopup({ title: 'JMP/LBL', choice: true, x: 60, y: 70, w: 200, items: [
+          { l: 'LBL[ ]', f: () => {
+            const cur = ln.lbl;
+            let nextI = null;
+            if (cur && typeof cur === 'object' && cur.k === 'R') nextI = { k: 'R', i: cur.i };
+            else {
+              const nv = typeof cur === 'number' ? cur : (cur && cur.k === 'C' ? cur.v : null);
+              if (typeof nv === 'number') {
+                const dup = prog.lines.findIndex((o, oi) => oi !== ctx.li && o.t === 'LBL' && !o.rmk && o.i === nv);
+                if (dup >= 0) { nextI = '*'; prompt(`LBL[${nv}] 중복으로 LBL[*]로 변환됨`); }
+                else nextI = nv;
+              }
+            }
+            prog.lines[ctx.li] = { t: 'LBL', i: nextI, c: '' };
+            if (ln.rmk) prog.lines[ctx.li].rmk = true;
+            edited(ctx.prog);
+            if (nextI == null) autoAdvance(ctx.s, ctx.li, 0);
+          } },
+          { l: 'JMP LBL[ ]', f: () => {} }
+        ] });
+        return [
+          { t: 'JMP LBL', sp: '', e: { ch: jmpSwMenu } },
+          S('[', ''),
+          crTok('', '', () => ln.lbl, v => ln.lbl = v, { title: 'JMP LBL', label: 'Enter label number', min: 1, max: 32766, enterChoice: true }, ''),
+          S(']', '')
+        ];
+      }
       case 'CALL': case 'RUN': case 'MONITOR': case 'MONEND': {
         const kw = { CALL: 'CALL', RUN: 'RUN', MONITOR: 'MONITOR', MONEND: 'MONITOR END' }[ln.t];
         const onEnd = ln.t === 'CALL' ? ctx => { prog.lines[ctx.li] = { t: 'END' }; ctx.s.col = 0; } : null;
@@ -8558,9 +9105,42 @@ const TP = (() => {
       case 'TIMER': return [S('TIMER', ''), crTok('[', ']', () => ln.i, v => ln.i = v, { title: 'TIMER', label: 'Enter timer number', min: 1, max: 10, rawConst: true }, ''), S('=', ''), chTok(ln.act, ['START', 'STOP', 'RESET'], l => ln.act = l, '', 'TIMER')];
       case 'OVERRIDE': return [S('OVERRIDE=', ''), crTok('', '%', () => ln.v, v => ln.v = v, { title: 'OVERRIDE', label: 'Enter override (1-100)', min: 1, max: 100 }, '')];
       case 'MESSAGE': return [S('MESSAGE[', ''), { t: ln.text || '', sp: '', e: { alpha: ctx => askAlpha(ctx.key, 'Enter message', ln.text, v => { ln.text = v; edited(prog); }, { max: 24 }) } }, S(']', '')];
-      case 'UFRAME_NUM': case 'UTOOL_NUM': return [S(ln.t + '=', ''), opTok(() => ln.v, v => ln.v = v, K_CR, ln.t, '')];
-      case 'UFRAME_SET': case 'UTOOL_SET': return [S(ln.t === 'UFRAME_SET' ? 'UFRAME' : 'UTOOL', ''), numTok(`[${ln.i == null ? '...' : ln.i}]`, () => ln.i, v => ln.i = v, { int: true, min: 1, max: ln.t === 'UFRAME_SET' ? 9 : 10 }, ''), S('=PR', ''), crTok('[', ']', () => ln.pr, v => ln.pr = v, { title: 'PR Index', label: 'Enter PR index (1-100)', min: 1, max: 100, rawConst: true }, '')];
-      case 'OFFSET_COND': return [S('OFFSET CONDITION PR', ''), crTok('[', ']', () => ln.pr, v => ln.pr = v, { title: 'OFFSET PR', label: 'Enter PR index (1-100)', min: 1, max: 100, rawConst: true }, '')];
+      case 'UFRAME_NUM': case 'UTOOL_NUM': case 'UFRAME_SET': case 'UTOOL_SET': case 'OFFSET_COND': {
+        const ofSwMenu = ctx => {
+          const toLine = next => {
+            if (ln.rmk) next.rmk = true;
+            prog.lines[ctx.li] = next;
+            edited(ctx.prog);
+            autoAdvance(ctx.s, ctx.li, 0);
+          };
+          const keepV = (ln.t === 'UFRAME_NUM' || ln.t === 'UTOOL_NUM') && ln.v ? ln.v : PH();
+          const keepI = (ln.t === 'UFRAME_SET' || ln.t === 'UTOOL_SET') ? ln.i : null;
+          const keepPR = (ln.t === 'UFRAME_SET' || ln.t === 'UTOOL_SET' || ln.t === 'OFFSET_COND') ? ln.pr : null;
+          openPopup({ title: 'Offset/Frames statement', choice: true, x: 60, y: 70, w: 250, items: [
+            { l: 'OFFSET CONDITION PR[ ]', f: () => toLine({ t: 'OFFSET_COND', pr: keepPR }) },
+            { l: 'UFRAME_NUM=...', f: () => toLine({ t: 'UFRAME_NUM', v: keepV }) },
+            { l: 'UTOOL_NUM=...', f: () => toLine({ t: 'UTOOL_NUM', v: keepV }) },
+            { l: 'UFRAME[ ]=PR[ ]', f: () => toLine({ t: 'UFRAME_SET', i: keepI != null && keepI <= 9 ? keepI : null, pr: keepPR }) },
+            { l: 'UTOOL[ ]=PR[ ]', f: () => toLine({ t: 'UTOOL_SET', i: keepI, pr: keepPR }) }
+          ] });
+        };
+        if (ln.t === 'UFRAME_NUM' || ln.t === 'UTOOL_NUM') {
+          return [{ t: ln.t, sp: '', e: { ch: ofSwMenu } }, S('=', ''), opTok(() => ln.v, v => ln.v = v, K_CR, ln.t, '')];
+        }
+        if (ln.t === 'UFRAME_SET' || ln.t === 'UTOOL_SET') {
+          return [
+            { t: ln.t === 'UFRAME_SET' ? 'UFRAME' : 'UTOOL', sp: '', e: { ch: ofSwMenu } },
+            numTok(`[${ln.i == null ? '...' : ln.i}]`, () => ln.i, v => ln.i = v, { int: true, min: 1, max: ln.t === 'UFRAME_SET' ? 9 : 10 }, ''),
+            S('=PR', ''),
+            crTok('[', ']', () => ln.pr, v => ln.pr = v, { title: 'PR Index', label: 'Enter PR index (1-100)', min: 1, max: 100, rawConst: true }, '')
+          ];
+        }
+        return [
+          { t: 'OFFSET CONDITION', sp: '', e: { ch: ofSwMenu } },
+          S('PR', ' '),
+          crTok('[', ']', () => ln.pr, v => ln.pr = v, { title: 'OFFSET PR', label: 'Enter PR index (1-100)', min: 1, max: 100, rawConst: true }, '')
+        ];
+      }
       case 'TOOL_OFFSET_COND': return [S('TOOL_OFFSET CONDITION PR', ''), crTok('[', ']', () => ln.pr, v => ln.pr = v, { title: 'TOOL_OFFSET PR', label: 'Enter PR index (1-100)', min: 1, max: 100, rawConst: true }, '')];
       case 'SKIP_COND': return [S('SKIP CONDITION', '')].concat(condToks(ln).map((t, i) => { if (i === 0) t.sp = ' '; return t; }));
       case 'PAYLOAD': return [S('PAYLOAD', ''), crTok('[', ']', () => ln.i, v => ln.i = v, { title: 'PAYLOAD', label: 'Enter payload number', min: 1, max: 10, rawConst: true }, '')];
@@ -8672,7 +9252,13 @@ const TP = (() => {
   // ==================================================================== EDIT SCREEN
   function editProg(s) {
     const RS = RC.state;
-    if (!s.monitor) s.prog = RS.progStatus !== 'ABORTED' ? RC.ex.prog : RS.selProg;
+    if (!s.monitor) {
+      if (RS.progStatus !== 'ABORTED' && (ui.layout === 'single' || !s.prog || s.prog === RC.ex.prog)) {
+        s.prog = RC.ex.prog;
+      } else if (!s.prog || !RC.programs[s.prog]) {
+        s.prog = RS.selProg;
+      }
+    }
     return RC.programs[s.prog];
   }
   function insertAt(s, prog, lines, mode = 'auto') {
@@ -8788,11 +9374,11 @@ const TP = (() => {
       ['Registers', sub('Registers statement', [['...=...', ASG(PH(), [PH()])], ['...=...+...', ASG(PH(), [PH(), '+', PH()])], ['...=...-...', ASG(PH(), [PH(), '-', PH()])], ['...=...*...', ASG(PH(), [PH(), '*', PH()])], ['...=.../...', ASG(PH(), [PH(), '/', PH()])], ['...=...DIV...', ASG(PH(), [PH(), 'DIV', PH()])], ['...=...MOD...', ASG(PH(), [PH(), 'MOD', PH()])], ['...=(...)  [복합 괄호 수식]', ASG(PH(), [PH(), '*', '(', PH(), '-', PH(), ')'])]])],
       ['I/O', sub('I/O statement', [['DO[ ]=...', ASG({ k: 'DO', i: null }, [PH()], 'IO')], ['R[ ]=DI[ ]', ASG({ k: 'R', i: null }, [{ k: 'DI', i: null }])], ['RO[ ]=...', ASG({ k: 'RO', i: null }, [PH()], 'IO')], ['R[ ]=RI[ ]', ASG({ k: 'R', i: null }, [{ k: 'RI', i: null }])], ['GO[ ]=...', ASG({ k: 'GO', i: null }, [PH()], 'IO')], ['R[ ]=GI[ ]', ASG({ k: 'R', i: null }, [{ k: 'GI', i: null }])], ['AO[ ]=...', ASG({ k: 'AO', i: null }, [PH()], 'IO')], ['R[ ]=AI[ ]', ASG({ k: 'R', i: null }, [{ k: 'AI', i: null }])], ['F[ ]=...', ASG({ k: 'F', i: null }, [PH()], 'IO')]])],
       ['IF/SELECT', sub('IF/SELECT statement', CMPS.map(op => [`IF ...${op}...`, { t: 'IF', cond: cnd(op), joins: [], paren: false, act: PH() }]).concat([
-        ['IF (...)', { t: 'IF', cond: cnd('='), joins: [], paren: true, act: PH() }],
-        ['IF (...) THEN', { t: 'IFTHEN', cond: cnd('='), joins: [] }], ['ELSE', { t: 'ELSE' }], ['ENDIF', { t: 'ENDIF' }],
+        ['IF (...)', { t: 'IF', cond: cnd(null), joins: [], paren: true, act: PH() }],
+        ['IF (...) THEN', { t: 'IFTHEN', cond: cnd(null), joins: [] }], ['ELSE', { t: 'ELSE' }], ['ENDIF', { t: 'ENDIF' }],
         ['SELECT ...=...', { t: 'SELECT', reg: { k: 'R', i: null }, val: PH(), act: PH() }], ['   =...', { t: 'SELCASE', val: PH(), act: PH() }], ['   ELSE,...', { t: 'SELELSE', act: PH() }]]))],
       ['WAIT', sub('WAIT statement', [['WAIT (time)', { t: 'WAIT_T', v: PH() }]].concat(CMPS.map(op => [`WAIT ...${op}...`, { t: 'WAIT_C', cond: cnd(op), joins: [], timeout: null }]), [['WAIT (...)', { t: 'WAIT_C', cond: cnd('='), joins: [], timeout: null }]]))],
-      ['JMP/LBL', sub('JMP/LBL statement', [['LBL[ ]', { t: 'LBL', i: null, c: '' }], ['JMP LBL[ ]', { t: 'JMP', lbl: { k: 'C', v: null } }], ['JMP LBL[R[ ]]', { t: 'JMP', lbl: { k: 'R', i: null } }]])],
+      ['JMP/LBL', sub('JMP/LBL statement', [['LBL[ ]', { t: 'LBL', i: null, c: '' }], ['JMP LBL[ ]', { t: 'JMP', lbl: { k: 'C', v: null } }]])],
       ['CALL', sub('CALL statement', [['CALL program', { t: 'CALL', prog: null, sr: null }], ['CALL SR[ ]', null, () => askNum('callsr', 'Enter SR index', '', i => insertInst(s, { t: 'CALL', prog: null, sr: i }), { int: true, min: 1, max: 25 })], ['END', { t: 'END' }]])],
       ['Palletizing', sub('Palletizing statement', [['PALLETIZING-B', raw('PALLETIZING-B_1')], ['PALLETIZING-BX', raw('PALLETIZING-BX_1')], ['PALLETIZING-E', raw('PALLETIZING-E_1')], ['PALLETIZING-EX', raw('PALLETIZING-EX_1')], ['PALLETIZING-END', raw('PALLETIZING-END_1')], ['PL[ ]=...', raw('PL[1]=[1,1,1]')]])]
     ];
@@ -8866,8 +9452,7 @@ const TP = (() => {
       ] }) },
       { l: 'Replace term type', f: () => openPopup({ title: 'Term type', x: 260, y: 80, w: 230, items: [
         { l: 'FINE', f: () => { s.rep = { match: l => l.t === 'MOVE' && !l.rmk, apply: l => { l.term = { k: 'FINE' }; } }; s.mode = 'rep'; repNext(s, s.line); } },
-        { l: 'CNT (0-100)', f: () => askNum('rep', 'Enter CNT value (0-100)', '', v => { s.rep = { match: l => l.t === 'MOVE' && !l.rmk, apply: l => { l.term = { k: 'CNT', v }; } }; s.mode = 'rep'; repNext(s, s.line); }, { int: true, min: 0, max: 100 }) },
-        { l: 'CNT R[ ]', f: () => askNum('rep', 'Enter R index (1-200)', '', i => { s.rep = { match: l => l.t === 'MOVE' && !l.rmk, apply: l => { l.term = { k: 'CNT', v: { k: 'R', i } }; } }; s.mode = 'rep'; repNext(s, s.line); }, { int: true, min: 1, max: 200 }) }] }) }
+        { l: 'CNT', f: () => askNum('rep', 'Enter CNT value (0-100)', '', v => { s.rep = { match: l => l.t === 'MOVE' && !l.rmk, apply: l => { l.term = { k: 'CNT', v }; } }; s.mode = 'rep'; repNext(s, s.line); }, { int: true, min: 0, max: 100 }) }] }) }
     ] });
   }
   function renumber(prog) {
@@ -8902,24 +9487,42 @@ const TP = (() => {
 
   SCREENS.EDIT = {
     init(s) { s.line = 0; s.col = 0; s.sk = 0; },
-    onOpen(s, opt) {
+    onOpen(s, opt = {}) {
       if (opt.monitor) { s.monitor = true; s.prog = opt.monitor; s.line = 0; }
-      else if (s.monitor) s.monitor = false;
+      else {
+        if (s.monitor) s.monitor = false;
+        if (opt.prog && RC.programs[opt.prog]) {
+          if (s.prog !== opt.prog) { s.line = 0; s.col = 0; }
+          s.prog = opt.prog;
+        }
+      }
       s.pd = null; s.mode = null;
-      const prog = editProg(s); if (prog) { s.line = RC.state.progStatus === 'ABORTED' ? Math.min(RC.ex.prog === s.prog ? RC.ex.idx : 0, prog.lines.length) : RC.ex.idx; }
+      const prog = editProg(s);
+      if (prog) {
+        if (RC.state.progStatus !== 'ABORTED' && RC.ex.prog === s.prog) s.line = RC.ex.idx;
+        else s.line = Math.max(0, Math.min(s.line || 0, prog.lines.length));
+      }
       if (prog && !ui.recent.includes(prog.name)) { ui.recent.unshift(prog.name); ui.recent = ui.recent.slice(0, 10); }
     },
     title(s) { const p = editProg(s); return p ? `${p.name}${s.monitor ? '  (MONITOR)' : ''}` : 'EDIT'; },
-    prompt(s) { if (s.mode === 'del') return 'Delete line(s) ?'; return ''; },
+    prompt(s) {
+      if (s.mode === 'del') return 'Delete line(s) ?';
+      if (!s.pd && !s.mode) {
+        const c = tokCtx(s);
+        if (c && c.tok.e && c.tok.e.pr) return c.tok.e.pr;
+      }
+      return '';
+    },
     back(s) { if (s.pd) { s.pd = null; return true; } if (s.mode) { s.mode = null; ui.prompt = ''; return true; } return false; },
     render(s, pi) {
       const prog = editProg(s);
       if (!prog) return row(' No program is selected. Press SELECT.');
       const RS = RC.state;
-      if (RS.progStatus === 'RUNNING' && !s.monitor) { s.line = Math.min(RC.ex.idx, prog.lines.length); s.col = 0; s.pd = null; }
+      if (RS.progStatus === 'RUNNING' && !s.monitor && RC.ex.prog === prog.name) { s.line = Math.min(RC.ex.idx, prog.lines.length); s.col = 0; s.pd = null; }
       s.line = Math.max(0, Math.min(s.line, prog.lines.length));
       const cols = paneCols(pi);
-      let h = row(lpad(`${s.line + 1}/${prog.lines.length + 1}`, cols - 1), 'hdr');
+      const wrapCols = ui.layout === 'double' ? 40 : 69;
+      let h = row(lpad(`${s.line + 1}/${prog.lines.length + 1}`, wrapCols - 1), 'hdr');
       if (s.pd) h += pdHtml(s.pd);
       const foc = pi === ui.focus;
       const [sa, sb] = s.mode === 'del' || s.mode === 'rmk' || (s.mode === 'copy' && s.cp === 1) ? selRange(s) : [-1, -2];
@@ -8936,24 +9539,32 @@ const TP = (() => {
         const openRmk = () => { if (ln.rmk && !rmkOpen) { curHtml += '<span class="crem">'; rmkOpen = true; } };
         const closeRmk = () => { if (rmkOpen) { curHtml += '</span>'; rmkOpen = false; } };
         let first = true;
-        toks.forEach(tk => {
+        toks.forEach((tk, ti) => {
           if (tk.br) { closeRmk(); rows.push(curHtml); curTxt = '    :  '; curHtml = '    :  '; return; }
           let sp = tk.mtTok ? '' : (first && ln.t !== 'MOVE' ? (ln.rmk ? '' : '  ') : tk.sp);
           first = false;
           const isEd = !!tk.e; if (isEd) ei++;
           const sel = isEd && isCur && s.col === ei && !s.pd;
           let text = tk.slot ? (sel ? ' ' : '') : tk.t;
-          if (tk.slot) sp = '';
+          if (tk.slot && !sel) sp = '';
           let cls = tk.cls || '';
           if (ui.ioStatus && tk.io && ['DI', 'DO', 'RI', 'RO', 'UI', 'UO', 'SI', 'SO', 'F'].includes(tk.io.k) && tk.io.i != null) cls += RC.io[tk.io.k] && RC.io[tk.io.k][tk.io.i] ? ' ioon' : ' iooff';
           const piece = sp + text;
-          if (curTxt.length + piece.length > cols && curTxt.length > 8) {
+          let groupLen = piece.length;
+          if (!tk.slot && sp !== '') {
+            for (let nj = ti + 1; nj < toks.length; nj++) {
+              const nt = toks[nj];
+              if (nt.br || nt.slot || nt.sp !== '') break;
+              groupLen += nt.t.length;
+            }
+          }
+          if (curTxt.length + groupLen > wrapCols && curTxt.length > 8) {
             closeRmk(); rows.push(curHtml); curTxt = '    :  '; curHtml = '    :  '; sp = '';
           }
           // split overly long text
           let remain = text;
-          while (remain.length + sp.length + curTxt.length > cols && remain.length > 4) {
-            const room = Math.max(4, cols - curTxt.length - sp.length);
+          while (remain.length + sp.length + curTxt.length > wrapCols && remain.length > 4) {
+            const room = Math.max(4, wrapCols - curTxt.length - sp.length);
             const part = remain.slice(0, room); remain = remain.slice(room);
             openRmk();
             curHtml += esc(sp) + (isEd ? F(`${li}:${ei}`, part, sel, cls) : `<span class="${cls}">${esc(part)}</span>`);
@@ -8973,7 +9584,7 @@ const TP = (() => {
       return h;
     },
     softkeys(s) {
-      const prog = RC.programs[s.prog];
+      const prog = editProg(s);
       if (s.pd) return pdSoftkeys(s, () => { s.pd = null; });
       if (s.mode === 'del') return [[{ l: '' }, { l: '' }, { l: '' }, { l: 'YES', f: () => { const [a, b] = selRange(s); prog.lines.splice(a, b - a + 1); cleanupPoints(prog); s.line = a; s.mode = null; ui.prompt = ''; edited(prog); } }, { l: 'NO', f: () => { s.mode = null; ui.prompt = ''; } }]];
       if (s.mode === 'rmk') return [[{ l: '' }, { l: '' }, { l: '' }, { l: 'REMARK', f: () => { const [a, b] = selRange(s); for (let i = a; i <= b; i++) if (prog.lines[i] && prog.lines[i].t !== 'BLANK') prog.lines[i].rmk = true; s.mode = null; edited(prog); } }, { l: 'UNREMARK', f: () => {
@@ -9001,7 +9612,7 @@ const TP = (() => {
         return [[{ l: 'LOGIC', f: () => { pasteLines(s, 'LOGIC'); s.cp = 0; } }, { l: 'POS-ID', f: () => { pasteLines(s, 'POS-ID'); s.cp = 0; } }, { l: 'POSITION', f: () => { pasteLines(s, 'POSITION'); s.cp = 0; } }, { l: 'CANCEL', f: () => { s.cp = 0; } }, { l: '' }]];
       }
       const c = tokCtx(s);
-      const p1 = [
+      const p1 = (c && c.tok.e && c.tok.e.sk) ? c.tok.e.sk(c) : [
         { l: 'POINT', icon: '◢', f: () => pointMenu(s), sf: () => teachPoint(s, defMotion) },
         { l: '' }, { l: '' },
         c && c.tok.e.ch ? { l: '[CHOICE]', f: () => c.tok.e.ch(c) } : { l: '' },
@@ -9016,17 +9627,20 @@ const TP = (() => {
       const RS = RC.state;
       const toksN = ln => ln ? editables(lineToks(ln, prog, s.line)).length : 0;
       if (k === 'UP' || k === 'DOWN') {
-        if (RS.progStatus === 'RUNNING' && !s.monitor) { prompt('Program is running'); return true; }
+        if (RS.progStatus === 'RUNNING' && !s.monitor && RC.ex.prog === prog.name) { prompt('Program is running'); return true; }
         const step = RC.isShift() ? 10 : 1;
         s.line = Math.max(0, Math.min(prog.lines.length, s.line + (k === 'UP' ? -step : step)));
         s.col = Math.min(s.col, toksN(prog.lines[s.line]));
-        if (!s.monitor) RC.setLinePointer(prog.name, Math.min(s.line, prog.lines.length));
+        if (!s.monitor && RS.progStatus === 'ABORTED') {
+          if (RC.state.selProg !== prog.name) RC.setSelProg(prog.name);
+          RC.setLinePointer(prog.name, Math.min(s.line, prog.lines.length));
+        }
         if (s.mode === 'find' || s.mode === 'rep') { }
         return true;
       }
       if (k === 'LEFT') { s.col = Math.max(0, s.col - 1); return true; }
       if (k === 'RIGHT') { s.col = Math.min(toksN(prog.lines[s.line]), s.col + 1); return true; }
-      if (k === 'ITEM') { askNum('item', 'Enter line number', '', n => { s.line = Math.max(0, Math.min(prog.lines.length, n - 1)); s.col = 0; if (!s.monitor) RC.setLinePointer(prog.name, s.line); }, { int: true, min: 1 }); return true; }
+      if (k === 'ITEM') { askNum('item', 'Enter line number', '', n => { s.line = Math.max(0, Math.min(prog.lines.length, n - 1)); s.col = 0; if (!s.monitor && RS.progStatus === 'ABORTED') { if (RC.state.selProg !== prog.name) RC.setSelProg(prog.name); RC.setLinePointer(prog.name, s.line); } }, { int: true, min: 1 }); return true; }
       if (k === 'ENTER') {
         const c = tokCtx(s); if (!c) return true;
         if (!canEdit(s, prog)) return true;
@@ -9048,9 +9662,9 @@ const TP = (() => {
     click(s, key) {
       if (key.startsWith('pd:')) { if (s.pd) s.pd.row = +key.slice(3); return; }
       const [li, col] = key.split(':').map(Number);
-      if (RC.state.progStatus === 'RUNNING' && !s.monitor) return;
+      if (RC.state.progStatus === 'RUNNING' && !s.monitor && RC.ex.prog === s.prog) return;
       s.line = li; s.col = col || 0;
-      if (!s.monitor) RC.setLinePointer(s.prog, li);
+      if (!s.monitor && RC.state.progStatus === 'ABORTED') RC.setLinePointer(s.prog, li);
     }
   };
 
@@ -9071,7 +9685,7 @@ const TP = (() => {
   }
   SCREENS.SELECT = {
     init(s) { s.sel = 0; s.type = 'TP'; s.attr = 'COMMENT'; s.mode = null; },
-    onOpen(s) { const names = selList(s); const i = names.indexOf(RC.state.selProg); if (i >= 0) s.sel = i; s.mode = null; },
+    onOpen(s) { const names = selList(s); const curP = ui.panes[ui.focus].st.EDIT && ui.panes[ui.focus].st.EDIT.prog; const i = names.indexOf(curP || RC.state.selProg); if (i >= 0) s.sel = i; s.mode = null; },
     title(s) { return s.mode === 'detail' ? 'Select  Program detail' : 'Select'; },
     back(s) { if (s.mode) { s.mode = null; s.copyErr = ''; return true; } return false; },
     prompt(s) {
@@ -9137,7 +9751,7 @@ const TP = (() => {
       return [[
         { l: '[TYPE]', f: () => openPopup({ title: 'TYPE', x: 100, y: 120, w: 220, items: [['Recent', 'RECENT'], ['All', 'ALL'], ['Collections', 'COLL'], ['TP Programs', 'TP'], ['Macro', 'MACRO'], ['Cond', 'COND']].map(([l, t]) => ({ l, f: () => { s.type = t; s.sel = 0; } })), sel: 0 }) },
         { l: 'CREATE', f: () => { if (!needTP()) return; s.mode = 'create'; s.copyErr = ''; askAlpha('newname', 'Enter program name', '', v => createProg(s, v.toUpperCase()), { max: 36, onCancel: () => { s.mode = null; s.copyErr = ''; } }); } },
-        { l: 'DELETE', f: () => { if (!n) return; if (!needTP()) return; if (RC.state.progStatus !== 'ABORTED' && (RC.ex.prog === n || RC.ex.stack.some(f => f.prog === n))) { prompt('Program is in use'); return; } confirm(`Delete ${n} ?`, () => { delete RC.programs[n]; if (RC.state.selProg === n) RC.setSelProg(Object.keys(RC.programs).sort()[0] || ''); RC.save(); App.renderCellBrowser(); prompt(`${n} deleted`); }); } },
+        { l: 'DELETE', f: () => { if (!n) return; if (!needTP()) return; if (RC.state.progStatus !== 'ABORTED' && (RC.ex.prog === n || RC.ex.stack.some(f => f.prog === n))) { prompt('Program is in use'); return; } confirm(`Delete ${n} ?`, () => { delete RC.programs[n]; ui.panes.forEach(pn => { if (pn.st.EDIT && pn.st.EDIT.prog === n) delete pn.st.EDIT.prog; }); if (RC.state.selProg === n) RC.setSelProg(Object.keys(RC.programs).sort()[0] || ''); RC.save(); App.renderCellBrowser(); prompt(`${n} deleted`); }); } },
         { l: 'MONITOR', f: () => { if (n) openScreen('EDIT', { monitor: n }); } },
         { l: '[ATTR]', f: () => openPopup({ title: 'ATTR', x: 330, y: 120, w: 220, items: [['Comment', 'COMMENT'], ['Protection', 'PROTECT'], ['Last Modified', 'MODIFIED'], ['Size', 'SIZE'], ['Copy Source', 'SRC']].map(([l, a]) => ({ l, f: () => { s.attr = a; } })) }) }
       ], [
@@ -9171,11 +9785,11 @@ const TP = (() => {
       if (k === 'ITEM') { askNum('item', 'Enter item number', '', n => { s.sel = Math.max(0, Math.min(names.length - 1, n - 1)); }, { int: true, min: 1 }); return true; }
       if (k === 'ENTER') {
         const n = names[s.sel]; if (!n) return true;
-        if (RC.state.progStatus !== 'ABORTED' && n !== RC.state.selProg) { prompt('Other program is running/paused - ABORT first (FCTN > ABORT)'); return true; }
-        RC.setSelProg(n);
+        if (RC.state.progStatus !== 'ABORTED' && ui.layout === 'single' && n !== RC.state.selProg) { prompt('Other program is running/paused - ABORT first (FCTN > ABORT)'); return true; }
+        if (RC.state.progStatus === 'ABORTED') RC.setSelProg(n);
         Lab.notify('select');
         App.renderCellBrowser();
-        openScreen('EDIT');
+        openScreen('EDIT', { prog: n });
         return true;
       }
       return false;
@@ -9191,7 +9805,7 @@ const TP = (() => {
     RC.setSelProg(name);
     RC.save(); App.renderCellBrowser();
     Lab.notify('create');
-    openScreen('EDIT');
+    openScreen('EDIT', { prog: name });
     prompt(`${name} created`);
   }
   function copyProg(s, src, name) {
@@ -9225,6 +9839,7 @@ const TP = (() => {
     delete RC.programs[old]; p.name = name; RC.programs[name] = p;
     Object.values(RC.programs).forEach(q => q.lines.forEach(l => { if ((l.t === 'CALL' || l.t === 'RUN') && l.prog === old) l.prog = name; if (l.act && l.act.prog === old) l.act.prog = name; }));
     if (RC.state.selProg === old) RC.setSelProg(name);
+    ui.panes.forEach(pn => { if (pn.st.EDIT && pn.st.EDIT.prog === old) pn.st.EDIT.prog = name; });
     s.detail = name; RC.save(); App.renderCellBrowser();
   }
 
@@ -9974,8 +10589,98 @@ const TP = (() => {
     return t;
   }
 
+  function onPaneScroll(pi, sc) {
+    if (!sc) return;
+    ui.scroll[pi] = sc.scrollTop;
+    const now = performance.now();
+    if (now < (progScrollUntil[pi] || 0) && Math.abs(sc.scrollTop - (sc._progScrollTop ?? -1)) <= 1) return;
+    lastScrollEventTs = now;
+    if (ui.entry || ui.confirm || activePop()) return;
+    const p = ui.panes[pi]; if (!p) return;
+    const s = p.st[p.scr]; if (!s) return;
+    const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    if (maxScroll <= 0) return;
+
+    // Smooth center-locked targetY: glides smoothly from top (line 1) to exact center, and center to bottom ([End])
+    const half = sc.clientHeight * 0.5;
+    let targetY;
+    if (sc.scrollTop <= 2) {
+      targetY = 0;
+    } else if (sc.scrollTop >= maxScroll - 2) {
+      targetY = sc.scrollHeight;
+    } else if (sc.scrollTop < half) {
+      const f = sc.scrollTop / half;
+      targetY = sc.scrollTop + half * f;
+    } else if (maxScroll - sc.scrollTop < half) {
+      const f = (maxScroll - sc.scrollTop) / half;
+      targetY = sc.scrollTop + sc.clientHeight - half * f;
+    } else {
+      targetY = sc.scrollTop + half;
+    }
+
+    const pickClosest = els => {
+      if (!els || !els.length) return null;
+      if (targetY <= 0) return els[0];
+      if (targetY >= sc.scrollHeight) return els[els.length - 1];
+      let lo = 0, hi = els.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (els[mid].offsetTop + 8 < targetY) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo > 0) {
+        const dPrev = Math.abs((els[lo - 1].offsetTop + 8) - targetY);
+        const dCur = Math.abs((els[lo].offsetTop + 8) - targetY);
+        if (dPrev < dCur) return els[lo - 1];
+      }
+      return els[lo];
+    };
+
+    if (p.scr === 'EDIT') {
+      if (s.pd || s.mode) return;
+      if (RC.state.progStatus === 'RUNNING' && !s.monitor) return;
+      const prog = editProg(s); if (!prog) return;
+      const els = sc.querySelectorAll('.f[data-f$=":0"]');
+      const best = pickClosest(els);
+      if (!best) return;
+      const li = parseInt(best.dataset.f, 10);
+      if (isNaN(li)) return;
+      if (s.line === li && s.col === 0 && best.classList.contains('cur')) return;
+      s.line = li;
+      s.col = 0;
+      if (!s.monitor && pi === ui.focus && RC.state.progStatus === 'ABORTED') RC.setLinePointer(prog.name, Math.min(li, prog.lines.length));
+      // Move black cursor highlight in-place (zero innerHTML rebuild so native touch scroll stays 100% smooth)
+      const prevCur = sc.querySelector('.f.cur');
+      if (prevCur && prevCur !== best) prevCur.classList.remove('cur');
+      best.classList.add('cur');
+      const hdr = sc.querySelector('.r.hdr');
+      if (hdr) hdr.textContent = lpad(`${li + 1}/${prog.lines.length + 1}`, paneCols(pi) - 1);
+      lastMainHtml = '';
+      renderStatus();
+    } else if (p.scr === 'SELECT' && !s.mode) {
+      const names = selList(s); if (!names.length) return;
+      const els = sc.querySelectorAll('.f[data-f^="p"]');
+      const best = pickClosest(els);
+      if (!best) return;
+      const idx = parseInt(best.dataset.f.slice(1), 10);
+      if (isNaN(idx) || idx === s.sel) return;
+      s.sel = idx;
+      const prevCur = sc.querySelector('.f.cur');
+      if (prevCur && prevCur !== best) prevCur.classList.remove('cur');
+      best.classList.add('cur');
+      lastMainHtml = '';
+      const pnEl = sc.parentElement;
+      const prEl = pnEl && pnEl.querySelector('.pn-p');
+      if (prEl) prEl.textContent = SCREENS.SELECT.prompt(s) || '';
+    }
+  }
+
   function tickLive() {
     const now = performance.now();
+    if (now - lastScrollEventTs < 280) {
+      if (now - ui.lastRender > 250) renderStatus();
+      return;
+    }
     const p0 = SCREENS[ui.panes[0].scr], p1 = SCREENS[ui.panes[1].scr];
     const live = (p0 && p0.live) || (ui.layout === 'double' && p1 && p1.live);
     const running = RC.state.progStatus === 'RUNNING';
@@ -10003,7 +10708,7 @@ const TP = (() => {
   }
 
   return {
-    ui, render, requestRender, prompt, handleKey, handleNum, typeChar, openScreen, onLcdClick, onLcdWheel, tickLive,
+    ui, render, requestRender, prompt, handleKey, handleNum, typeChar, openScreen, setFocus, onLcdClick, onLcdWheel, onPaneScroll, tickLive,
     lineText: lsLine, renderStatus, pressSoftkey, getAlphaEntry, setAlphaBuf,
     get entryActive() { return !!ui.entry; }, get alphaActive() { return !!(ui.entry && ui.entry.type === 'alpha'); }
   };
@@ -10173,7 +10878,7 @@ const App = (() => {
     const wc = RC.workcell || { gripper: {}, objects: [], parts: [], cads: [] };
     const cads = Array.isArray(wc.cads) ? wc.cads : [];
     const mdl = Kinematics.getModel();
-    const gNames = { parallel2: '2지 평행 그리퍼', vacuum1: '진공 흡착(1구)', vacuum4: '진공 흡착(4구)', torch: '용접 토치', pointer: '핀/포인터', box: '블럭 툴', cylinder: '원기둥 툴' };
+    const gNames = { none: '툴 없음 (플랜지)', parallel2: '2지 평행 그리퍼', vacuum1: '진공 흡착(1구)', vacuum4: '진공 흡착(4구)', torch: '용접 토치', pointer: '핀/포인터', box: '블럭 툴', cylinder: '원기둥 툴' };
     const shpIco = { box: '⬛', cylinder: '⚪', sphere: '🔵', table: '🪑', fence: '🚧', conveyor: '🎞' };
     el.innerHTML = `<div class="tree-root">
       <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">🏭</span><b>Workcell1</b></div>
@@ -10181,7 +10886,7 @@ const App = (() => {
         <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">🤖</span><span>R-30iB Plus (Robot 1)</span></div>
         <div class="tree-node">
           <div class="tree-row" onclick="TP.openScreen('STATUS',{type:'AXIS'})"><span class="tree-toggle">•</span><span class="tree-icon">🦾</span><span>${escH(mdl.name)}</span></div>
-          <div class="tree-row" onclick="App.openWorkcellTab('gripper')"><span class="tree-toggle">•</span><span class="tree-icon">🧰</span><span>EOAT: ${gNames[wc.gripper.type] || '그리퍼'} (${wc.gripper.length || 145}mm)</span></div>
+          <div class="tree-row" onclick="App.openWorkcellTab('gripper')"><span class="tree-toggle">•</span><span class="tree-icon">🧰</span><span>EOAT: ${gNames[wc.gripper.type] || '그리퍼'}${wc.gripper.type === 'none' ? '' : ` (${wc.gripper.length || 145}mm)`}</span></div>
           <div class="tree-row" onclick="TP.openScreen('FRAMES')"><span class="tree-toggle">•</span><span class="tree-icon">🔧</span><span>UT[${RC.state.utool}] ${tf.c || ''}</span></div>
           <div class="tree-row" onclick="TP.openScreen('FRAMES')"><span class="tree-toggle">•</span><span class="tree-icon">✛</span><span>UF[${RC.state.uframe}] ${RC.state.uframe ? (RC.userFrames[RC.state.uframe].c || '') : 'WORLD'}</span></div>
           <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">📄</span><span>Programs (${names.length})</span></div>
@@ -10199,7 +10904,7 @@ const App = (() => {
   }
   function selectProgram(name) {
     if (RC.state.progStatus !== 'ABORTED') { hint('실행/일시정지 중인 프로그램이 있습니다. FCTN → ABORT 후 선택하세요.'); return; }
-    RC.setSelProg(name); renderCellBrowser(); TP.openScreen('EDIT'); logEvent(`프로그램 선택: ${name}`);
+    RC.setSelProg(name); renderCellBrowser(); TP.openScreen('EDIT', { prog: name }); logEvent(`프로그램 선택: ${name}`);
   }
   const WATCH_KEY = 'fanuc_rg_watch_v1';
   const WATCH_LIMITS = { DI: [1, 64], DO: [1, 64], RI: [1, 8], RO: [1, 8], GI: [1, 20], GO: [1, 20], AI: [1, 5], AO: [1, 5], UI: [1, 18], UO: [1, 20], SI: [0, 15], SO: [0, 15], F: [1, 32], R: [1, 200], SR: [1, 25] };
@@ -10507,7 +11212,7 @@ const App = (() => {
     }
     if (imported.length) {
       RC.save(); renderCellBrowser();
-      if (RC.state.progStatus === 'ABORTED') { RC.setSelProg(imported[0]); TP.openScreen('EDIT'); }
+      if (RC.state.progStatus === 'ABORTED') { RC.setSelProg(imported[0]); TP.openScreen('EDIT', { prog: imported[0] }); }
       const msg = `📂 실기 .TP 가져오기 완료 (${imported.length}개): ${imported.join(', ')}`;
       logEvent(msg); hint(msg);
     }
@@ -10522,9 +11227,9 @@ const App = (() => {
       openModal('📂 실기 .TP 파일 가져오기',
         `<p style="margin-top:0;color:#94a3b8;">아래 <b>파일 선택</b> 버튼을 직접 터치해 실기 <code>.TP</code> 파일을 선택하세요 (여러 개 동시 선택 가능).</p>
          <div style="padding:14px;background:#0f172a;border:2px dashed #38bdf8;border-radius:8px;text-align:center;margin-bottom:8px;">
-           <input type="file" id="tp-file-vis" multiple style="width:100%;font-size:14px;color:#f8fafc;">
+           <input type="file" id="tp-file-vis" accept=".tp,.TP,.ls,.LS,application/octet-stream,text/plain" multiple style="width:100%;font-size:14px;color:#f8fafc;">
          </div>
-         <p style="margin:0;font-size:11px;color:#94a3b8;">💡 파일 선택창이 안 열리면 Android 'HTML 뷰어' 대신 <b>Chrome</b> 또는 <b>삼성 인터넷</b>으로 열어주세요.</p>`,
+         <p style="margin:0;font-size:11px;color:#94a3b8;">💡 만약 '작업 선택(카메라/사진)' 창이 뜨면 흰색 창을 <b>위로 밀어 올려 [파일]</b>을 선택하세요.</p>`,
         `<button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
       const vis = document.getElementById('tp-file-vis');
       if (vis) vis.onchange = () => { if (vis.files && vis.files.length) { const fl = Array.from(vis.files); closeModal(); importTPFiles(fl); } };
@@ -10584,6 +11289,7 @@ const App = (() => {
     RC.refreshWaypoints();
     if (wcState.open) renderWorkcellEditor();
     renderInspector(true);
+    TP.ui.panes.forEach(p => { if (p.st.EDIT) { delete p.st.EDIT.prog; p.st.EDIT.line = 0; p.st.EDIT.col = 0; } });
     TP.openScreen('SELECT');
     if (typeof PlcSim !== 'undefined') PlcSim.toggle(!!(parsed.plc && parsed.plc.autoOpen));
     const nP = Object.keys(RC.programs).length;
@@ -10621,11 +11327,11 @@ const App = (() => {
   function restoreBackup() {
     if (isTouchEnv()) {
       openModal('📂 백업 복원 (.json)',
-        `<p style="margin-top:0;color:#cbd5e1;">아래 <b>파일 선택</b> 버튼을 직접 터치해 다운로드한 <code>.json</code> 백업 파일을 고르면 바로 복원됩니다.</p>
+        `<p style="margin-top:0;color:#cbd5e1;">아래 <b>파일 선택</b> 버튼을 터치해 다운로드한 <code>.json</code> 백업 파일을 고르면 바로 복원됩니다.</p>
          <div style="padding:14px;background:#0f172a;border:2px dashed #60a5fa;border-radius:8px;text-align:center;margin-bottom:10px;">
-           <input type="file" id="restore-file-vis" style="width:100%;font-size:14px;color:#f8fafc;">
+           <input type="file" id="restore-file-vis" accept=".json,application/json,text/plain,application/octet-stream" style="width:100%;font-size:14px;color:#f8fafc;">
          </div>
-         <p style="margin:0 0 8px;font-size:11px;color:#fde047;">💡 만약 파일 선택을 눌러도 창이 안 뜬다면, Android 기본 'HTML 뷰어' 앱이 파일 선택을 막고 있는 것입니다. <b>Chrome</b>이나 <b>삼성 인터넷</b>으로 열어주시거나 아래 칸에 JSON 내용을 붙여넣어 복원하세요.</p>
+         <p style="margin:0 0 8px;font-size:11px;color:#fde047;">💡 만약 '작업 선택(카메라/사진)' 창이 뜨면 흰색 창을 <b>위로 밀어 올려 [미디어 선택기 / 파일]</b>을 선택하세요.</p>
          <textarea class="modal-code" id="restore-json-ta" style="height:110px;" placeholder="(대안) .json 파일 텍스트를 복사해서 여기에 붙여넣은 뒤 [텍스트로 복원]을 누르세요"></textarea>`,
         `<button class="tb-btn run-btn" onclick="App.doRestoreFromText()">📋 텍스트로 복원</button><button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
       const vis = document.getElementById('restore-file-vis');
@@ -10676,7 +11382,7 @@ const App = (() => {
     }
     RC.save(); renderCellBrowser(); closeModal();
     logEvent(`가져오기 완료: ${names.join(', ')}`);
-    if (RC.state.progStatus === 'ABORTED') { RC.setSelProg(names[0]); TP.openScreen('EDIT'); }
+    if (RC.state.progStatus === 'ABORTED') { RC.setSelProg(names[0]); TP.openScreen('EDIT', { prog: names[0] }); }
   }
   function printScreen() {
     const el = document.getElementById('ls-main');
@@ -10688,7 +11394,7 @@ const App = (() => {
     RC.state.eStop = false; RC.state.opEStop = false;
     RC.state.shiftLatched = false;
     Object.values(RC.io.DO).forEach((v, i) => { });
-    TP.ui.panes.forEach(p => { p.hist = []; });
+    TP.ui.panes.forEach(p => { p.hist = []; if (p.st.EDIT) { delete p.st.EDIT.prog; p.st.EDIT.line = 0; p.st.EDIT.col = 0; } });
     TP.openScreen('SELECT');
     logEvent('CYCLE POWER (컨트롤러 재시작)');
   }
@@ -10737,11 +11443,26 @@ const App = (() => {
     const host = inner.parentElement;
     const w = host.clientWidth, h = host.clientHeight;
     if (host.id === 'big-lcd-host') {
-      const sc = Math.max(0.3, Math.min((w - 12) / 640, (h - 12) / 480));
-      inner.style.transform = `scale(${sc})`;
-      inner.style.left = Math.max(0, (w - 640 * sc) / 2) + 'px';
-      inner.style.top = Math.max(0, (h - 480 * sc) / 2) + 'px';
+      if (view === 'only' && w > 80 && h > 80) {
+        const sc = Math.max(0.22, Math.min(w / 640, h / 480));
+        const vw = Math.max(640, Math.round(w / sc));
+        const vh = Math.max(480, Math.round(h / sc));
+        inner.style.width = vw + 'px';
+        inner.style.height = vh + 'px';
+        inner.style.transform = `scale(${sc})`;
+        inner.style.left = '0px';
+        inner.style.top = '0px';
+      } else {
+        inner.style.width = '640px';
+        inner.style.height = '480px';
+        const sc = Math.max(0.22, Math.min((w - 12) / 640, (h - 12) / 480));
+        inner.style.transform = `scale(${sc})`;
+        inner.style.left = Math.max(0, (w - 640 * sc) / 2) + 'px';
+        inner.style.top = Math.max(0, (h - 480 * sc) / 2) + 'px';
+      }
     } else {
+      inner.style.width = '640px';
+      inner.style.height = '480px';
       const sc = w / 640;
       host.style.height = (480 * sc) + 'px';
       inner.style.transform = `scale(${sc})`; inner.style.left = '0px'; inner.style.top = '0px';
@@ -10756,15 +11477,29 @@ const App = (() => {
     const big = v !== 'normal';
     const inner = document.getElementById('lcd-inner');
     (big ? document.getElementById('big-lcd-host') : document.getElementById('tp-lcd')).appendChild(inner);
-    document.getElementById('tb-zoom').classList.toggle('active', v === 'zoom');
-    document.getElementById('tb-only').classList.toggle('active', v === 'only');
+    const tbZ = document.getElementById('tb-zoom'); if (tbZ) tbZ.classList.toggle('active', v === 'zoom');
+    const tbO = document.getElementById('tb-only'); if (tbO) tbO.classList.toggle('active', v === 'only');
+    const dkO = document.getElementById('tp-dock-only-btn');
+    if (dkO) {
+      dkO.classList.toggle('active', v === 'only');
+      dkO.textContent = v === 'only' ? '✕ TP 전용 해제' : 'TP 전용';
+    }
+    const mtO = document.getElementById('mt-only-btn'); if (mtO) mtO.classList.toggle('primary', v === 'only');
     const dock = document.getElementById('tp-dock');
-    if (big) { dock.classList.remove('hidden', 'floating'); document.getElementById('tb-tp-toggle').classList.add('active'); }
+    if (big) {
+      dock.classList.remove('hidden', 'floating');
+      const tbTp = document.getElementById('tb-tp-toggle'); if (tbTp) tbTp.classList.add('active');
+      if (isTabbedUI() && v === 'only' && mobileTab !== 'tp') {
+        mobileTab = 'tp';
+        document.body.setAttribute('data-mtab', 'tp');
+        document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === 'tp'));
+      }
+    }
     bigMul = 1;
     layoutPendant();
     requestAnimationFrame(() => { layoutPendant(); setTimeout(layoutPendant, 60); });
     hint(v === 'zoom' ? 'TP 확대: 왼쪽 3D · 가운데 큰 화면(클릭 가능) · 오른쪽 키패드. 같은 버튼을 다시 누르면 원래대로.'
-      : v === 'only' ? 'TP 전용: 펜던트만 크게 표시합니다. ⛶ 전체화면을 함께 쓰면 더 크게 보입니다. 같은 버튼을 다시 누르면 원래대로.'
+      : v === 'only' ? 'TP 전용: 왼쪽 대형 LCD + 오른쪽 키패드만 표시합니다. 우측 상단 [✕ TP 전용 해제]로 복귀합니다.'
       : '기본 화면으로 복귀');
   }
   function toggleZoom(force) {
@@ -10772,12 +11507,54 @@ const App = (() => {
     else if (force === false) setView('normal', true);
     else setView('zoom');
   }
-  function toggleOnly() { setView('only'); }
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function updateFullscreenUI() {
+    const fs = isFullscreen();
+    const hb = document.getElementById('v10-fs-btn');
+    if (hb) {
+      hb.classList.toggle('active', fs);
+      const lbl = hb.querySelector('.v10-fs-lbl');
+      if (lbl) lbl.textContent = fs ? '전체해제' : '전체화면';
+    }
+    const db = document.getElementById('tp-dock-fs-btn');
+    if (db) {
+      db.classList.toggle('active', fs);
+      db.textContent = fs ? '⛶ 창모드' : '⛶ 전체화면';
+    }
+  }
+  function enterFullscreen(silent) {
+    if (isFullscreen()) return;
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        let p;
+        try { p = el.requestFullscreen({ navigationUI: 'hide' }); }
+        catch (_) { p = el.requestFullscreen(); }
+        if (p && p.catch) p.catch(() => { if (!silent) hint('전체화면을 쓸 수 없습니다. 크롬 메뉴 또는 F11을 이용해 보세요.'); });
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      } else if (!silent) {
+        hint('이 브라우저에서는 자동 전체화면을 지원하지 않습니다.');
+      }
+    } catch (_) {
+      if (!silent) hint('전체화면을 쓸 수 없습니다.');
+    }
+  }
+  function toggleOnly() {
+    if (view !== 'only' && !isFullscreen()) enterFullscreen(true);
+    setView('only');
+  }
   function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      const el = document.documentElement;
-      if (el.requestFullscreen) el.requestFullscreen().catch(() => hint('전체화면을 쓸 수 없습니다. F11 키를 눌러 보세요.'));
-    } else document.exitFullscreen();
+    if (!isFullscreen()) {
+      enterFullscreen(false);
+    } else {
+      try {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) {}
+    }
   }
   // ------------------------------------------------------------ responsive device / tablet / mobile layout
   let deviceMode = 'auto';   // auto | pc | tablet | mobile
@@ -10787,15 +11564,14 @@ const App = (() => {
 
   function detectDevice() {
     if (deviceMode !== 'auto') return deviceMode;
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = window.innerWidth;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (w < 700 || (coarse && Math.min(w, h) < 520)) return 'mobile';
-    if (w <= 1080 || (coarse && w <= 1280)) return 'tablet';
+    // Unified tablet experience for both tablets and smartphones (manual '모바일' still available in selector)
+    if (coarse || w <= 1080) return 'tablet';
     return 'pc';
   }
   function isTabbedUI() {
-    const isPort = window.innerHeight >= window.innerWidth;
-    return activeDevice === 'mobile' || (activeDevice === 'tablet' && isPort);
+    return activeDevice === 'mobile';
   }
   function setDeviceMode(mode, silent) {
     deviceMode = ['auto', 'pc', 'tablet', 'mobile'].includes(mode) ? mode : 'auto';
@@ -10811,6 +11587,7 @@ const App = (() => {
   }
   function setMobileTab(tab) {
     if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
+    if (view !== 'normal' && tab !== 'tp') setView('normal', true);
     mobileTab = tab;
     document.body.setAttribute('data-mtab', tab);
     document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
@@ -10850,11 +11627,11 @@ const App = (() => {
     document.body.setAttribute('data-mtab', mobileTab);
     document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === mobileTab));
 
-    if (activeDevice !== 'pc' && view !== 'normal') setView('normal', true);
+    if (activeDevice === 'mobile' && isPort && view === 'zoom') setView('normal', true);
 
     const lp = document.getElementById('left-panel');
     const bd = document.getElementById('drawer-backdrop');
-    if (activeDevice === 'tablet' && !isPort) {
+    if (activeDevice === 'tablet') {
       if (prev !== 'tablet') { lp.classList.add('collapsed'); document.getElementById('tb-cell-toggle').classList.remove('active'); }
       if (bd) bd.classList.toggle('open', !lp.classList.contains('collapsed'));
     } else {
@@ -10886,7 +11663,19 @@ const App = (() => {
     let sc;
 
     if (isTabbedUI()) {
-      if (mobileTab === 'tp') {
+      if (view === 'only') {
+        if (isPort) {
+          const aw = Math.max(260, (dock.clientWidth || W) - 12);
+          const ah = Math.max(220, (dock.clientHeight || ws.clientHeight * 0.54) - 38);
+          sc = Math.min(1.45, aw / n.w, ah / n.h) * bigMul;
+          sc = Math.max(0.45, Math.min(1.8, sc));
+          dock.style.width = '';
+        } else {
+          sc = Math.min(H / n.h, (W * 0.44) / n.w, 1.8) * bigMul;
+          sc = Math.max(0.42, sc);
+          dock.style.width = Math.ceil(n.w * sc + 12) + 'px';
+        }
+      } else if (mobileTab === 'tp') {
         const aw = Math.max(260, (dock.clientWidth || W) - 10);
         const ah = Math.max(260, (dock.clientHeight || ws.clientHeight) - 38);
         sc = userScale != null ? userScale : Math.min(1.35, aw / n.w, ah / n.h);
@@ -10908,13 +11697,16 @@ const App = (() => {
         return;
       }
     } else if (activeDevice === 'tablet') {
+      const narrow = W < 520;
       if (view === 'normal') {
-        sc = userScale != null ? userScale : Math.min(1.05, H / n.h, (W * 0.48) / n.w);
+        const maxFrac = narrow ? 0.46 : 0.46;
+        sc = userScale != null ? userScale : Math.min(1.05, H / n.h, (W * maxFrac) / n.w);
       } else {
-        sc = Math.min(H / n.h, (W * (view === 'only' ? 0.44 : 0.36)) / n.w, 2.2) * bigMul;
+        const maxFrac = view === 'only' ? (narrow ? 0.43 : 0.42) : 0.35;
+        sc = Math.min(H / n.h, (W * maxFrac) / n.w, 2.2) * bigMul;
       }
-      sc = Math.max(0.45, sc);
-      dock.style.width = Math.ceil(n.w * sc + 16) + 'px';
+      sc = Math.max(0.25, sc);
+      dock.style.width = Math.ceil(n.w * sc + (narrow ? 6 : 14)) + 'px';
     } else {
       if (view === 'normal') {
         sc = userScale != null ? userScale : Math.min(1.1, H / n.h);
@@ -10934,7 +11726,7 @@ const App = (() => {
   }
   function autoScalePendant() { layoutPendant(); }
   function scalePendant(d) {
-    if (view === 'normal') userScale = Math.max(0.4, Math.min(2.4, tpScale + d));
+    if (view === 'normal') userScale = Math.max(0.25, Math.min(2.4, tpScale + d));
     else bigMul = Math.max(0.5, Math.min(1, bigMul + d));
     layoutPendant();
   }
@@ -10944,7 +11736,7 @@ const App = (() => {
     lp.classList.toggle('collapsed', !willOpen);
     document.getElementById('tb-cell-toggle').classList.toggle('active', willOpen);
     const bd = document.getElementById('drawer-backdrop');
-    if (bd) bd.classList.toggle('open', activeDevice === 'tablet' && window.innerHeight < window.innerWidth && willOpen);
+    if (bd) bd.classList.toggle('open', activeDevice === 'tablet' && willOpen);
     setTimeout(autoScalePendant, 30);
   }
   function toggleTeachPendant() { const d = document.getElementById('tp-dock'); d.classList.toggle('hidden'); document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden')); setTimeout(autoScalePendant, 30); }
@@ -11019,6 +11811,7 @@ const App = (() => {
     { k: 'conveyor', ico: '🎞', lbl: '컨베이어' }
   ];
   const WC_GRIPPERS = [
+    { k: 'none',      lbl: '🚫 툴 없음 (플랜지)', def: { length: 0,   width: 0,   depth: 0 } },
     { k: 'parallel2', lbl: '🦾 2지 평행',  def: { length: 145, width: 84,  depth: 48, color: '#2b303a', accentColor: '#e11d48' } },
     { k: 'vacuum1',   lbl: '🔵 진공 1구',  def: { length: 135, width: 52,  depth: 52, color: '#334155', accentColor: '#0284c7' } },
     { k: 'vacuum4',   lbl: '🟦 진공 4구',  def: { length: 150, width: 130, depth: 90, color: '#334155', accentColor: '#0284c7' } },
@@ -11353,11 +12146,17 @@ const App = (() => {
     const u = RC.state.utool || 1;
     const tf = RC.toolFrames[u];
     if (!tf) return;
-    tf.z = +(RC.workcell.gripper.length || 145);
+    if (RC.workcell.gripper.type === 'none') {
+      tf.x = 0; tf.y = 0; tf.z = 0; tf.w = 0; tf.p = 0; tf.r = 0;
+    } else {
+      tf.z = +(RC.workcell.gripper.length || 145);
+    }
     Scene3D.updateFrames(RC.state.uframe ? RC.userFrames[RC.state.uframe] : null, RC.tool());
     Scene3D.updateRobotPose(RC.state.joints, null);
     RC.save(); renderCellBrowser(); TP.render();
-    hint(`UT[${u}]의 Z 오프셋을 ${tf.z} mm로 반영했습니다.`);
+    hint(RC.workcell.gripper.type === 'none'
+      ? `UT[${u}] 오프셋을 0mm (플랜지 기준)로 초기화했습니다.`
+      : `UT[${u}]의 Z 오프셋을 ${tf.z} mm로 반영했습니다.`);
   }
   function wcTestGrip() {
     wcState.gripTestClosed = !wcState.gripTestClosed;
@@ -11742,6 +12541,13 @@ const App = (() => {
           </div>
         </div>
         <div class="wc-sec">
+          ${g.type === 'none' ? `
+          <div class="wc-sec-title"><span>🚫 툴 없음 (베어 플랜지 모드)</span></div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.5;background:rgba(15,23,42,0.55);border:1px solid #334155;border-radius:6px;padding:8px;">
+            로봇 J6 플랜지에 툴(그리퍼)이 장착되지 않은 상태입니다.<br>3D 그리퍼 외형 및 툴 충돌 감지가 모두 해제됩니다.
+          </div>
+          <button type="button" class="wc-btn-primary" onclick="App.wcSyncUTool()">✓ 활성 UT[${RC.state.utool}] 오프셋 0mm(플랜지 기준)로 초기화</button>
+          ` : `
           <div class="wc-sec-title"><span>📏 그리퍼 치수 (mm)</span></div>
           <div class="wc-grid3">
             <div class="wc-field"><label>길이 Z (mm)</label><input type="number" step="5" value="${g.length}" oninput="App.wcUpdateGrip('length',this.value)"></div>
@@ -11754,6 +12560,7 @@ const App = (() => {
           </div>
           <button type="button" class="wc-btn-primary" onclick="App.wcSyncUTool()">✓ 활성 UT[${RC.state.utool}]의 Z 오프셋(<span id="wc-grip-len-lbl">${g.length}</span>mm)에 자동 반영</button>
           <button type="button" class="wc-mini-btn" style="padding:6px;" onclick="App.wcTestGrip()">${wcState.gripTestClosed ? '🔓 그리퍼 열기 테스트' : '🔒 그리퍼 닫기/흡착 테스트'}</button>
+          `}
         </div>`;
     } else if (wcState.tab === 'parts') {
       const pd = wcState.partDraft;
@@ -11917,12 +12724,54 @@ const App = (() => {
       TP.render();
     });
     document.getElementById('op-mode').addEventListener('change', e => { RC.setMode(e.target.value); TP.render(); });
+    const repeatKeys = new Set(['UP', 'DOWN', 'LEFT', 'RIGHT']);
+    const activeRepeatStops = new Set();
     document.querySelectorAll('[data-key]').forEach(b => {
-      if (b.dataset.key === 'SHIFT') {
+      const k = b.dataset.key;
+      if (k === 'SHIFT') {
         b.addEventListener('click', () => TP.handleKey('SHIFT'));
         return;
       }
-      b.addEventListener('click', () => TP.handleKey(b.dataset.key));
+      if (repeatKeys.has(k)) {
+        let holdTimer = null, repTimer = null, accelTimer = null, lastPtrTs = 0;
+        const stopRep = e => {
+          clearTimeout(holdTimer); holdTimer = null;
+          clearInterval(repTimer); repTimer = null;
+          clearTimeout(accelTimer); accelTimer = null;
+          activeRepeatStops.delete(stopRep);
+          b.classList.remove('pressed');
+          if (b.releasePointerCapture && e && e.pointerId != null) { try { b.releasePointerCapture(e.pointerId); } catch (_) {} }
+        };
+        const startRep = e => {
+          if (e.button != null && e.button !== 0) return;
+          e.preventDefault();
+          stopRep();
+          lastPtrTs = Date.now();
+          if (b.setPointerCapture && e.pointerId != null) { try { b.setPointerCapture(e.pointerId); } catch (_) {} }
+          b.classList.add('pressed');
+          activeRepeatStops.add(stopRep);
+          TP.handleKey(k);
+          holdTimer = setTimeout(() => {
+            repTimer = setInterval(() => TP.handleKey(k), 58);
+            accelTimer = setTimeout(() => {
+              if (!repTimer) return;
+              clearInterval(repTimer);
+              repTimer = setInterval(() => TP.handleKey(k), 32);
+            }, 950);
+          }, 260);
+        };
+        b.addEventListener('contextmenu', e => e.preventDefault());
+        b.addEventListener('pointerdown', startRep);
+        b.addEventListener('pointerup', stopRep);
+        b.addEventListener('pointercancel', stopRep);
+        b.addEventListener('lostpointercapture', stopRep);
+        b.addEventListener('click', () => {
+          if (Date.now() - lastPtrTs < 420) return;
+          TP.handleKey(k);
+        });
+        return;
+      }
+      b.addEventListener('click', () => TP.handleKey(k));
     });
     document.querySelectorAll('[data-num]').forEach(b => b.addEventListener('click', () => TP.handleNum(b.dataset.num)));
     document.querySelectorAll('[data-jog]').forEach(b => {
@@ -11944,23 +12793,16 @@ const App = (() => {
     lcd.addEventListener('click', e => TP.onLcdClick(e, false));
     lcd.addEventListener('dblclick', e => TP.onLcdClick(e, true));
     lcd.addEventListener('wheel', e => TP.onLcdWheel(e), { passive: false });
-    // Touch vertical swipe scrolling inside LCD (for phone/tablet long program & list navigation)
-    let lcdTouchY = null, lcdTouchMoved = false;
-    lcd.addEventListener('touchstart', e => {
-      if (e.touches.length === 1) { lcdTouchY = e.touches[0].clientY; lcdTouchMoved = false; }
-    }, { passive: true });
-    lcd.addEventListener('touchmove', e => {
-      if (lcdTouchY == null || e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - lcdTouchY;
-      if (Math.abs(dy) >= 24) {
-        const steps = Math.trunc(Math.abs(dy) / 24);
-        const key = dy > 0 ? 'UP' : 'DOWN';
-        for (let i = 0; i < Math.min(steps, 5); i++) TP.handleKey(key);
-        lcdTouchY = e.touches[0].clientY;
-        lcdTouchMoved = true;
-      }
-    }, { passive: true });
-    lcd.addEventListener('touchend', () => { lcdTouchY = null; lcdTouchMoved = false; }, { passive: true });
+    const lsMain = document.getElementById('ls-main');
+    if (lsMain) {
+      lsMain.addEventListener('scroll', e => {
+        const sc = e.target;
+        if (!sc || !sc.classList || !sc.classList.contains('pn-s')) return;
+        const pEl = sc.closest('.pn');
+        const pi = pEl ? +pEl.dataset.pane : 0;
+        TP.onPaneScroll(pi, sc);
+      }, { capture: true, passive: true });
+    }
     document.getElementById('ls-ovr-box').addEventListener('click', () => TP.handleKey('SPD_UP'));
     const maInp = document.getElementById('ma-input');
     if (maInp) {
@@ -11982,6 +12824,39 @@ const App = (() => {
     }
 
     const jogMap = { KeyQ: [0, 1], KeyA: [0, -1], KeyW: [1, 1], KeyS: [1, -1], KeyE: [2, 1], KeyD: [2, -1], KeyR: [3, 1], KeyF: [3, -1], KeyT: [4, 1], KeyG: [4, -1], KeyY: [5, 1], KeyH: [5, -1] };
+    document.addEventListener('change', e => {
+      if (e.target && e.target.tagName === 'SELECT') e.target.blur();
+    }, true);
+    document.addEventListener('pointerdown', e => {
+      if (e.target && e.target.closest && e.target.closest('#ls-main, #ls-sk, #big-lcd-host, .kp')) {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && !ae.closest('#m-alpha-bar')))) ae.blur();
+      }
+    }, true);
+    window.addEventListener('keydown', e => {
+      if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+      const modalEl = document.getElementById('modal-backdrop');
+      if (modalEl && modalEl.classList.contains('open')) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'TEXTAREA') return;
+      const kLow = (e.key || '').toLowerCase();
+      const isF = e.code === 'KeyF' || kLow === 'f';
+      const isS = e.code === 'KeyS' || kLow === 's';
+      const isD = e.code === 'KeyD' || kLow === 'd';
+      if (!isF && !isS && !isD) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ae = document.activeElement;
+      if (ae && ['SELECT', 'INPUT', 'BUTTON'].includes(ae.tagName)) ae.blur();
+      if (isF) TP.handleKey('FCTN');
+      else if (isS) TP.handleKey('SELECT');
+      else if (isD) {
+        if (TP.ui && TP.ui.layout === 'double') {
+          TP.ui.popup = null; TP.ui.popup2 = null;
+          TP.setFocus(TP.ui.focus ? 0 : 1);
+        }
+      }
+    }, true);
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'Escape' && wcState.drawActive) { e.preventDefault(); wcStopDraw(); renderWorkcellEditor(); return; }
@@ -12005,7 +12880,7 @@ const App = (() => {
       if (e.code === 'Space' && !RC.state.autoDeadman) { RC.setDeadman('OFF'); TP.render(); }
       if (jogMap[e.code]) RC.stopJog();
     });
-    window.addEventListener('blur', () => { RC.state.shiftKeyHeld = false; RC.stopJog(); });
+    window.addEventListener('blur', () => { RC.state.shiftKeyHeld = false; RC.stopJog(); activeRepeatStops.forEach(fn => fn()); });
     window.addEventListener('resize', () => applyDeviceLayout());
     window.addEventListener('orientationchange', () => setTimeout(() => applyDeviceLayout(), 120));
     window.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault(); });
@@ -12022,8 +12897,16 @@ const App = (() => {
         catch (err) { alert('백업 파일을 읽을 수 없습니다: ' + err.message); }
       });
     });
-    document.addEventListener('fullscreenchange', () => setTimeout(() => applyDeviceLayout(), 80));
+    const onFsChange = () => { updateFullscreenUI(); setTimeout(() => { updateFullscreenUI(); applyDeviceLayout(); }, 80); };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     new ResizeObserver(() => fitLcd()).observe(document.getElementById('big-lcd-host'));
+  }
+
+  function reloadApp() {
+    try { if (RC && RC.saveNow) RC.saveNow(); } catch (_) {}
+    try { saveWatch(); } catch (_) {}
+    window.location.reload();
   }
 
   function init() {
@@ -12055,7 +12938,7 @@ const App = (() => {
 
   return {
     init, logEvent, hint, keyFeedback, updateChrome, renderCellBrowser, selectProgram, switchInspTab, renderInspector, toggleIO, addWatch, removeWatch, setWatchVal, getWatchList, setWatchList, updateLiveHUD,
-    openModal, closeModal, openExportLS, downloadLS, exportTP, exportAllTP, importTP, openImportLS, doImportLS, backupAll, doBackupAll, backupLS, restoreBackup, doRestoreFromText, printScreen, cyclePower, openHelpModal,
+    openModal, closeModal, openExportLS, downloadLS, exportTP, exportAllTP, importTP, openImportLS, doImportLS, backupAll, doBackupAll, backupLS, restoreBackup, doRestoreFromText, printScreen, cyclePower, reloadApp, openHelpModal,
     toggleZoom, toggleOnly, toggleFullscreen, setView, autoScalePendant, scalePendant, toggleCellBrowser, toggleTeachPendant, toggleTPFloat, toggleLabPanel,
     setDeviceMode, setMobileTab, toggleMobileJog, cycleMobileSpeed, applyDeviceLayout, syncMobileAlpha, commitMobileAlpha, cancelMobileAlpha,
     simPlay, simHome, simPause, simStop, resetWorkcell, resetDefaultPrograms, loadSamplePrograms, exportLS, fitLcd, setRobotModel,
@@ -15455,6 +16338,7 @@ const V10Shell = (() => {
 
     window.addEventListener('keydown', e => {
       if (!walkActive) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.key === 'Escape') { e.preventDefault(); toggleWalkthrough(false); return; }
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault();
@@ -15517,8 +16401,9 @@ const PathTools = (() => {
     const intr = Scene3D.getInternals && Scene3D.getInternals();
     if (!intr || !intr.worldGroup) return null;
     if (!previewGroup) {
-      previewGroup = new THREE.Group(); intr.worldGroup.add(previewGroup);
-      cadPickGroup = new THREE.Group(); intr.worldGroup.add(cadPickGroup);
+      const fg = intr.robotFrameGroup || intr.worldGroup;
+      previewGroup = new THREE.Group(); fg.add(previewGroup);
+      cadPickGroup = new THREE.Group(); fg.add(cadPickGroup);
     }
     return intr;
   }
@@ -15910,7 +16795,7 @@ const PathTools = (() => {
         if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
         if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
       }, () => ({ targetLabel: getPickTargetLabel(), zOff: Number(cadCfg.standoff) || 0 }));
-      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 면 중앙·원기둥 중심 자동 캐치 · 클릭 시 현재 로봇 방향 그대로 티칭됩니다.`);
+      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 마우스 자유 피킹 · Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅`);
     } else {
       Scene3D.setSurfacePickCallback(null);
     }
@@ -16054,7 +16939,7 @@ const PathTools = (() => {
           <span>스마트 표면 클릭 피킹</span>
           <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
         </div>
-        <div class="v10-muted">면 중심·원기둥 중심 자동 스냅 · 클릭한 Z에 <b>오프셋 Z(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · <b>현재 로봇 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°)</b> 유지</div>
+        <div class="v10-muted">기본: <b>마우스 위치 자유 피킹</b> · <b>Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅</b> · Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
         <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '■ 3D 표면 피킹 종료' : '🎯 3D 표면 클릭 피킹'}</button>
         <div class="v10-grid2">
           <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
