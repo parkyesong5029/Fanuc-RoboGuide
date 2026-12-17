@@ -1560,6 +1560,7 @@
             <div class="menu-sep"></div>
             <div class="menu-action" onclick="App.exportTP()"><span>선택 프로그램 .TP 변환/저장 (실기용)</span></div>
             <div class="menu-action" onclick="App.exportAllTP()"><span>전체 프로그램 .TP 폴더 저장 (USB)</span></div>
+            <div class="menu-action" onclick="RegisterExport.open()"><span>R·PR·SR 레지스터 내보내기</span></div>
             <div class="menu-action" onclick="App.importTP()"><span>실기 .TP 파일 가져오기 (.tp)</span></div>
             <div class="menu-sep"></div>
             <div class="menu-action" onclick="App.backupAll()"><span>전체 워크셀 백업 (.json)</span></div>
@@ -2030,6 +2031,7 @@
           <button class="mt-btn" onclick="App.openImportLS()">.LS 가져오기</button>
           <button class="mt-btn" onclick="App.openExportLS()">.LS 내보내기</button>
           <button class="mt-btn" onclick="App.backupLS()">전체 .LS 백업</button>
+          <button class="mt-btn" onclick="RegisterExport.open()">R·PR·SR 레지스터 내보내기</button>
           <button class="mt-btn" onclick="App.loadSamplePrograms()">교육 샘플</button>
         </div>
         <button class="mt-btn danger" onclick="App.resetDefaultPrograms()">공장 초기화 (빈 상태로 새로 시작)</button>
