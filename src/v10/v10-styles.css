@@ -134,15 +134,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
 /* ==================== V10 WORKFLOW RIBBON ==================== */
 #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0;
+  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%;
   background: var(--v10-surface);
   border-bottom: 1px solid var(--v10-border);
-  display: flex; flex-direction: column; overflow: visible;
+  display: flex; flex-direction: column; align-items: stretch; overflow: hidden;
 }
 .v10-ribbon-tabs {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
   background: var(--v10-bg); border-bottom: 1px solid var(--v10-border);
-  padding: 0 10px; height: 30px; gap: 4px; overflow-x: auto;
+  padding: 0 10px; height: 30px; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
 }
 .v10-rtab-list { display: flex; align-items: center; gap: 2px; height: 100%; }
 .v10-rtab {
@@ -170,9 +170,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 
 .v10-ribbon-body {
-  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
-  min-height: 44px; overflow-x: auto; background: var(--v10-surface);
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 10px;
+  width: 100%; min-height: 44px; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  background: var(--v10-surface);
 }
+.v10-ribbon-body::-webkit-scrollbar { height: 5px; }
+.v10-ribbon-body::-webkit-scrollbar-track { background: transparent; }
+.v10-ribbon-body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 3px; }
 .v10-op-dock {
   display: flex; align-items: center; gap: 4px;
   padding: 3px 8px; border-radius: 7px;
@@ -180,17 +186,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   flex-shrink: 0;
 }
 .v10-op-sep { width: 1px; height: 22px; background: var(--v10-border); margin: 0 3px; }
-.v10-pane { display: none; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.v10-pane { display: none; align-items: center; gap: 6px; flex: 0 0 auto; }
 .v10-pane.active { display: flex; }
 
 .tb-group {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   padding-right: 8px; border-right: 1px solid var(--v10-border);
 }
 .tb-group:last-child { border-right: none; padding-right: 0; }
 
 .tb-btn {
-  height: 30px; padding: 0 9px; border-radius: 6px;
+  height: 30px; padding: 0 9px; border-radius: 6px; flex-shrink: 0;
   background: var(--v10-surface-2); color: var(--v10-text);
   border: 1px solid var(--v10-border);
   display: inline-flex; align-items: center; gap: 5px;
@@ -280,6 +286,7 @@ body.theme-light .vp-hint-bottom {
 .tp-dock-bar { background: var(--v10-surface); border-bottom: 1px solid var(--v10-border); color: var(--v10-text); }
 .tp-dock-btn { background: var(--v10-surface-2); color: var(--v10-text); border-color: var(--v10-border); border-radius: 4px; }
 .tp-dock-btn:hover { background: var(--v10-surface-3); }
+.tp-dock-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); font-weight: 800; }
 
 #statusbar {
   height: 24px; background: var(--v10-surface); border-top: 1px solid var(--v10-border);
@@ -377,6 +384,7 @@ body.theme-light .vp-hint-bottom {
 }
 .v10-pick-hud.show { display: block; }
 .v10-pick-hud.snap-cyl { border-color: #f472b6; }
+.v10-pick-hud.snap-corner { border-color: #f59e0b; }
 .v10-pick-hud.snap-free { border-color: #4ade80; }
 .v10-btn:hover { border-color: var(--v10-border-strong); filter: brightness(1.06); }
 .v10-btn.primary { background: var(--v10-blue); border-color: var(--v10-blue); color: #fff; }
@@ -461,7 +469,7 @@ body.theme-light #v10-edu-banner .eb-title { color: #b45309; }
 
 /* Mobile & Tablet adaptation for V10 Ribbon & Drawer */
 body.ui-tablet #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0; overflow: visible;
+  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%; align-items: stretch; overflow: hidden;
 }
 body.ui-mobile #v10-drawer {
   left: 6px !important; right: 6px !important; top: 6px !important; bottom: 6px !important;

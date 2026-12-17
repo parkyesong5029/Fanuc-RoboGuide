@@ -464,6 +464,7 @@ const V10Shell = (() => {
 
     window.addEventListener('keydown', e => {
       if (!walkActive) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.key === 'Escape') { e.preventDefault(); toggleWalkthrough(false); return; }
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault();

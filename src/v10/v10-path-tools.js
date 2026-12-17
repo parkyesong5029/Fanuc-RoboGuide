@@ -28,8 +28,9 @@ const PathTools = (() => {
     const intr = Scene3D.getInternals && Scene3D.getInternals();
     if (!intr || !intr.worldGroup) return null;
     if (!previewGroup) {
-      previewGroup = new THREE.Group(); intr.worldGroup.add(previewGroup);
-      cadPickGroup = new THREE.Group(); intr.worldGroup.add(cadPickGroup);
+      const fg = intr.robotFrameGroup || intr.worldGroup;
+      previewGroup = new THREE.Group(); fg.add(previewGroup);
+      cadPickGroup = new THREE.Group(); fg.add(cadPickGroup);
     }
     return intr;
   }
@@ -421,7 +422,7 @@ const PathTools = (() => {
         if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
         if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
       }, () => ({ targetLabel: getPickTargetLabel(), zOff: Number(cadCfg.standoff) || 0 }));
-      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 면 중앙·원기둥 중심 자동 캐치 · 클릭 시 현재 로봇 방향 그대로 티칭됩니다.`);
+      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 마우스 자유 피킹 · Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅`);
     } else {
       Scene3D.setSurfacePickCallback(null);
     }
@@ -565,7 +566,7 @@ const PathTools = (() => {
           <span>스마트 표면 클릭 피킹</span>
           <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
         </div>
-        <div class="v10-muted">면 중심·원기둥 중심 자동 스냅 · 클릭한 Z에 <b>오프셋 Z(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · <b>현재 로봇 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°)</b> 유지</div>
+        <div class="v10-muted">기본: <b>마우스 위치 자유 피킹</b> · <b>Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅</b> · Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
         <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '■ 3D 표면 피킹 종료' : '🎯 3D 표면 클릭 피킹'}</button>
         <div class="v10-grid2">
           <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
