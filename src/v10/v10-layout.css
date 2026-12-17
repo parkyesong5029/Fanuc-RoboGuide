@@ -1,0 +1,203 @@
+/* Shared classic layout. Keep the operator ribbon and the original physical
+   pendant. Only the work surfaces should scroll, never the browser shell. */
+:root {
+  --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
+  --grip:14px;
+}
+#app { padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); overflow:hidden; }
+#app > #titlebar, #app > #statusbar { flex-shrink:0; }
+#app select { color-scheme:dark; }
+body.theme-light #app select { color-scheme:light; }
+#app #ui-device-mode, #app .tb-select, #app .op-mode {
+  -webkit-appearance:none; appearance:none;
+  color:var(--v10-text); background-color:var(--v10-bg);
+  background-image:linear-gradient(45deg,transparent 50%,var(--v10-text-muted) 50%),
+    linear-gradient(135deg,var(--v10-text-muted) 50%,transparent 50%);
+  background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;
+  background-size:4px 4px; background-repeat:no-repeat; padding-right:21px;
+}
+#app .menu-dropdown { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 44px); overflow:auto; }
+#app .menu-item:last-child .menu-dropdown { left:auto; right:0; }
+#rotate-tip { display:none; }
+@media (max-width:949px) {
+  body.ui-tablet.ui-portrait #app:not(.tp-only) #rotate-tip {
+    display:block; padding:5px 4px; text-align:center; color:var(--v10-text-muted);
+    border-bottom:1px solid var(--v10-border); font-size:12px;
+  }
+}
+#workspace, #viewport-wrap, #tp-dock { min-width:0; min-height:0; }
+#workspace.stacked { flex-direction:column; }
+#app #workspace.stacked #viewport-wrap {
+  flex:0 0 var(--upper-size,39%) !important; width:100%; min-height:0 !important;
+}
+#app #workspace.stacked #tp-dock {
+  flex:1 1 0 !important; width:100%; min-height:0; border:0;
+}
+.pane-splitter {
+  box-sizing:border-box; position:relative; z-index:24; flex:0 0 var(--grip);
+  width:var(--grip); display:flex; align-items:center; justify-content:center;
+  background:var(--v10-surface); border-inline:1px solid var(--v10-border);
+  color:var(--v10-text-muted); cursor:col-resize; touch-action:none;
+  -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none;
+}
+.pane-splitter[hidden], #app:not(.tp-zoom) #lcd-splitter { display:none; }
+.pane-splitter span {
+  position:relative; display:block; background:currentColor; border-radius:3px;
+  width:4px; height:42px; flex:none; pointer-events:none;
+}
+.pane-splitter::before { content:""; position:absolute; inset:0 -4px; }
+.pane-splitter:hover, .pane-splitter:focus-visible, .pane-splitter.dragging {
+  background:var(--v10-selection); color:var(--v10-mark); outline:none;
+}
+.pane-splitter:focus-visible { outline:2px solid var(--v10-mark); outline-offset:-2px; }
+#workspace.stacked #tp-splitter {
+  width:100%; height:var(--grip); cursor:row-resize; border:0; border-block:1px solid var(--v10-border);
+}
+#workspace.stacked #tp-splitter span { transform:rotate(90deg); }
+#workspace.stacked #tp-splitter::before { inset:-4px 0; }
+#split-choices {
+  color:var(--v10-text); background:var(--v10-surface); border:1px solid var(--v10-border-strong);
+  box-shadow:var(--v10-shadow); border-radius:7px; padding:12px 16px 16px;
+  width:min(314px,90%); font:500 15px var(--v10-font);
+}
+#split-choices::backdrop { background:#090b0d80; }
+#split-choices form, #split-choices div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#split-choices form { margin-bottom:10px; }
+#split-choices button {
+  flex:1; height:44px; border:1px solid var(--v10-border-strong); background:var(--v10-surface-2);
+  border-radius:4px; color:inherit; cursor:pointer; font:600 14px var(--v10-font);
+}
+#split-choices form button { flex:0 0 44px; font-size:22px; background:none; border:0; }
+#split-choices button[data-ratio=""] { margin-top:8px; width:100%; color:var(--v10-mark); }
+#split-choices button:hover { background:var(--v10-surface-3); }
+#app.tp-zoom #canvas-container { width:var(--camera-size,30%); border-right:0; }
+#app.tp-zoom #lcd-splitter { position:absolute; z-index:32; inset:0 auto 0 var(--camera-size,30%); }
+#app.tp-zoom #big-lcd-host { left:calc(var(--camera-size,30%) + var(--grip)); }
+#app.tp-zoom .vp-hint-bottom { width:calc(var(--camera-size,30%) - 16px); }
+#app #big-lcd-host { padding:0; }
+#app:is(.tp-zoom,.tp-only) #big-lcd-host { display:flex; }
+#big-lcd-host, #tp-scroll {
+  overflow:auto; touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  scrollbar-color:var(--v10-border-strong) transparent; overflow-anchor:none;
+}
+#big-lcd-size, #tp-size {
+  flex:none; position:relative; overflow:hidden; overflow:clip; margin-inline:auto;
+}
+#big-lcd-size { margin-block:auto; }
+#app #lcd-inner, #app #tp-lcd, #app #ipendant-stage, #app .pn-s {
+  touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:auto;
+}
+#app #tp-dock { overflow:hidden; min-width:0; border-left:0; container-type:inline-size; }
+#app #tp-dock.floating { top:calc(var(--safe-t) + 44px); right:calc(var(--safe-r) + 8px); bottom:calc(var(--safe-b) + 8px); }
+#tp-scroll { flex:1; min-height:0; width:100%; }
+#tp-size #ipendant-stage { width:440px; padding:8px 12px 14px; transform-origin:0 0; }
+#app #tp-dock .tp-dock-bar {
+  justify-content:flex-start; overflow:auto hidden; gap:3px; padding:0 5px;
+  overscroll-behavior-x:contain; scrollbar-width:none;
+}
+#app #tp-dock .tp-dock-bar::-webkit-scrollbar { display:none; }
+#app .tp-dock-controls { margin-inline:auto 0; }
+#app #tp-dock .tp-dock-btn { min-height:25px; }
+#app #tp-dock .tp-dock-btn:disabled { opacity:.45; }
+#app #tp-zoom-shortcut { line-height:0; }
+#app #tp-smaller, #app #tp-larger { font:600 16px/1 var(--v10-font); min-width:27px; }
+#app #tp-fit { font:600 11px/1 var(--v10-mono); min-width:43px; }
+#app #tp-jump { color:var(--v10-mark); min-width:47px; }
+#app.tp-only #tp-dock .tp-dock-controls :is(#tp-smaller,#tp-fit,#tp-larger,#tp-jump:not([hidden])) { display:block !important; }
+#app.tp-only #tp-dock #tp-dock-only-btn { order:-1; }
+#app.tp-only #tp-dock #tp-dock-fs-btn { order:1; }
+#app #tp-dock #tp-jump[hidden] { display:none !important; }
+@container (max-width:515px) {
+  #app #tp-dock .tp-dock-bar > span { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-full { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:inline; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; gap:3px; }
+}
+@container (max-width:353px) {
+  #app #tp-dock .tp-dock-controls { gap:2px; }
+  #app #tp-dock .tp-dock-btn, #app #tp-dock .tp-mini-chk { padding:1px 4px; }
+  #app #tp-dock .tp-mini-chk input { margin:0; }
+}
+@container (max-width:300px) {
+  #app #tp-dock .tp-dock-btn[onclick*="toggleTPFloat"] { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:none; }
+  #app #tp-dock .tp-dock-bar { padding-inline:2px; }
+  #app #tp-dock .tp-dock-controls { gap:1px; }
+}
+.preview-note {
+  position:fixed; inset:0; z-index:9999; padding:30vh 8vw 0;
+  font:500 17px/1.6 var(--v10-font); color:var(--v10-text); background:var(--v10-bg);
+}
+@media (pointer:coarse) {
+  :root { --grip:24px; }
+  #app #tp-dock .tp-dock-bar { height:43px; }
+  #app #tp-dock .tp-dock-btn { min-height:36px; min-width:34px; font-size:12px; }
+  #app #tp-dock #tp-jump { min-width:48px; }
+  #app #tp-dock #tp-fit { min-width:41px; font-size:11px; }
+  #app #tp-dock :is(#tp-smaller,#tp-larger) { font-size:18px; }
+  #app #ma-input { font-size:16px; }
+  #app .vp-mini-btn { min-width:37px; min-height:32px; flex:none; }
+  #app .vp-view-btns {
+    left:6px; bottom:6px; width:max-content; max-width:calc(100% - 12px);
+    flex-wrap:nowrap; justify-content:flex-start; overflow:auto hidden; scrollbar-width:none;
+  }
+  .pane-splitter { background:var(--v10-surface-2); }
+  .pane-splitter span { width:5px; height:54px; }
+  #app .tp-lower-body { width:394px; }
+  #app .tp-key { height:42px; font-size:10.5px; }
+  #app .tp-key.k-jog { height:42px; }
+  #app .k-fwd-wrap, #app .k-bwd-wrap { height:42px; }
+  #app .k-fwd-inner, #app .k-bwd-inner { height:38px; }
+  #app .mid-cluster-area { height:auto; }
+  #app .dpad-grid { grid-template-rows:repeat(2,36px); row-gap:4px; }
+  #app .k-arrow { height:36px; width:42px; }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  #app #statusbar { display:none; }
+  #app #titlebar { height:30px; padding-inline:7px; }
+  #app #toolbar .v10-operator-row, #app #toolbar .v10-ribbon-body {
+    height:37px; min-height:37px; padding:0 6px; gap:6px;
+  }
+  #app #toolbar .v10-rtab { height:36px; }
+  #app #toolbar :is(.tb-btn,.op-mode,.tb-select) { height:32px; }
+  #app #toolbar #tb-robot-model { width:145px; }
+  #app #tp-dock .tp-dock-bar { height:38px; }
+  #app .vp-hud-top { left:6px; right:6px; gap:3px 8px; }
+  #app .hud-chip { white-space:nowrap; font-size:10px; }
+  #app #inspector { height:55%; }
+}
+@media (max-width:640px) {
+  #app #titlebar { gap:2px; padding-inline:4px; }
+  #app #menubar { padding-right:3px; margin-right:0; }
+  #app .v10-top-actions { gap:2px; }
+  #app #ui-device-mode { width:64px; margin-left:2px; }
+  #app .menu-dropdown { left:auto; right:-90px; }
+  #app .menu-item:last-child .menu-dropdown { right:-70px; }
+  #app .modal-box { min-width:0; max-width:calc(100vw - 16px); }
+  #app #tb-robot-model { width:140px; }
+  #app #ma-input { min-width:0; }
+  #app .ma-lbl { display:none; }
+}
+@media (max-width:375px) {
+  #app .fanuc-badge { font-size:10px; padding-inline:4px; }
+  #app #ui-device-mode { width:52px; padding-left:2px; padding-right:15px; }
+  #app #titlebar .v10-hdr-btn { padding:0 4px !important; }
+  #app #titlebar .menu-item { padding:3px 5px; }
+  #app .v10-top-actions .menu-dropdown { right:-133px; min-width:227px; }
+  #app .v10-top-actions .menu-item:last-child .menu-dropdown { right:-102px; }
+}
+@container (max-width:360px) {
+  #viewport-wrap .vp-hud-top .hud-chip:nth-child(2) { display:none; }
+  #viewport-wrap .vp-view-btns { overflow:auto hidden; flex-wrap:nowrap; justify-content:flex-start; }
+}
+@container (max-width:282px) {
+  #app #tp-dock .tp-dock-btn { min-width:28px; padding-inline:3px; }
+  #app #tp-dock .tp-mini-chk { padding:0 2px; gap:0; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; }
+  #app #tp-dock #tp-dock-only-btn span { display:none; }
+  #app #tp-dock #tp-jump { min-width:40px; }
+  #app #tp-dock #tp-fit { min-width:37px; }
+  #app #tp-dock .tp-dock-bar { padding-inline:0; }
+}

@@ -1500,7 +1500,7 @@
   body.ui-mobile[data-mtab="tp"] #left-panel,
   body.ui-mobile[data-mtab="tp"] #viewport-wrap,
   body.ui-mobile[data-mtab="tp"] #mobile-tools-sheet { display: none !important; }
-  body.ui-mobile[data-mtab="tp"] #tp-dock {
+  body.ui-mobile[data-mtab="tp"] #app:not(.tp-only) #tp-dock {
     display: flex !important; width: 100% !important; min-width: 0; flex: 1; border-left: none;
   }
 
@@ -2091,471 +2091,214 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-</style>
-<style>
-/* Dedicated touch workbench. The viewport, controller and LCD are the V10
-   instances; the desktop ribbon and chassis are not part of the mobile layout. */
+/* Shared classic layout. Keep the operator ribbon and the original physical
+   pendant. Only the work surfaces should scroll, never the browser shell. */
 :root {
-  --ink: #f1f4f5; --sub: #b0bac2; --base: #14181b; --panel: #1c2226;
-  --key: #30383e; --edge: #384047; --yellow: #ffd224; --ok: #60deb2;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --ui: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
-  --h: 100vh; --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px);
-  --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px);
-  --gutter: clamp(12px, 4vw, 22px);
-  color-scheme: dark;
+  --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
+  --grip:14px;
 }
-@supports (height: 100dvh) { :root { --h: 100dvh; } }
-html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -webkit-text-size-adjust: 100%; }
-#app { display: none !important; }
-#rg, #rg-sheet { color: var(--ink); font: 1rem var(--ui); letter-spacing: -.01em; word-break: keep-all; }
-#rg {
-  position: absolute; inset: 0; width: 100%; height: var(--h); padding: var(--t) var(--r) var(--b) var(--l);
-  display: grid; background: var(--base); overflow: hidden; isolation: isolate;
-  grid-template: "head" 56px "stage" minmax(0,1fr) "deck" auto "nav" 68px / minmax(0,1fr);
+#app { padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); overflow:hidden; }
+#app > #titlebar, #app > #statusbar { flex-shrink:0; }
+#app select { color-scheme:dark; }
+body.theme-light #app select { color-scheme:light; }
+#app #ui-device-mode, #app .tb-select, #app .op-mode {
+  -webkit-appearance:none; appearance:none;
+  color:var(--v10-text); background-color:var(--v10-bg);
+  background-image:linear-gradient(45deg,transparent 50%,var(--v10-text-muted) 50%),
+    linear-gradient(135deg,var(--v10-text-muted) 50%,transparent 50%);
+  background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;
+  background-size:4px 4px; background-repeat:no-repeat; padding-right:21px;
 }
-#rg [hidden], #rg-sheet [hidden] { display:none !important; }
-:where(#rg, #rg-sheet) button, :where(#rg, #rg-sheet) select {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 48px; min-width: 48px; padding: 0 10px; border: 0; border-radius: 10px;
-  color: var(--ink); background: var(--key); font: 650 .9375rem var(--ui); letter-spacing: -.015em;
-  touch-action: manipulation; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-  cursor: pointer; transition: background .12s, color .12s;
+#app .menu-dropdown { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 44px); overflow:auto; }
+#app .menu-item:last-child .menu-dropdown { left:auto; right:0; }
+#rotate-tip { display:none; }
+@media (max-width:949px) {
+  body.ui-tablet.ui-portrait #app:not(.tp-only) #rotate-tip {
+    display:block; padding:5px 4px; text-align:center; color:var(--v10-text-muted);
+    border-bottom:1px solid var(--v10-border); font-size:12px;
+  }
 }
-:where(#rg, #rg-sheet) button.flat { background: transparent; padding: 0; }
-:where(#rg, #rg-sheet) button.accent { color: #171810; background: var(--yellow); }
-:where(#rg, #rg-sheet) button[aria-pressed=true] { color: var(--yellow); box-shadow: inset 0 0 0 1.5px var(--yellow); }
-:where(#rg, #rg-sheet) button:active, #rg-motion button.held { filter: brightness(1.35); box-shadow: inset 0 0 0 2px var(--yellow); }
-:where(#rg, #rg-sheet) button:disabled { opacity: .48; cursor: default; }
-:where(#rg, #rg-sheet) button:focus-visible, :where(#rg, #rg-sheet) input:focus-visible { outline: 2px solid #74b8ff; outline-offset: -2px; }
-:where(#rg, #rg-sheet) [data-symbol] { display:inline-flex; flex:none; align-items:center; justify-content:center; }
-:where(#rg, #rg-sheet) [data-symbol] svg { width: 21px; height:21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-:where(#rg, #rg-sheet) [data-symbol=down] svg { width: 16px; height: 16px; }
-:where(#rg, #rg-sheet) small { color: var(--sub); font: 500 .8125rem var(--ui); }
-:where(#rg, #rg-sheet) input,textarea { user-select: text; -webkit-user-select: text; font-size: 16px; }
-#rg-head { grid-area: head; display: flex; align-items:center; padding: 0 4px 0 var(--gutter); gap: 8px; border-bottom: 1px solid var(--edge); }
-.rg-mark { background: var(--yellow); color: #b51b14; padding: 5px 6px 4px; font: 900 .9375rem Arial, sans-serif; letter-spacing: -.04em; border-radius:3px; }
-.rg-brand { display:none; font: 750 1rem var(--ui); }
-.rg-brand span { color: var(--sub); font-weight: 450; }
-#rg-model { max-width: 100%; min-width: 0; font-size: 1rem; }
-#rg-model-name, #rg-program-name { white-space: nowrap; text-overflow: ellipsis; overflow:hidden; }
-#rg-mode { margin-left: auto; gap: 6px; font: 600 .875rem var(--mono); color: var(--ok); white-space: nowrap; }
-#rg-mode[data-state=running] #rg-lamp { border-radius:0; width:9px; height:12px; background:transparent; border-inline:3px solid; }
-#rg-mode[data-state=hold] { color: var(--yellow); }
-#rg-mode[data-state=alarm] { color:#ff918b; }
-#rg-lamp { height: 7px; width: 7px; border-radius: 50%; background: currentColor; }
-#rg-stage, #rg-deck { position: relative; min-height:0; min-width: 0; overflow: hidden; }
-#rg-stage { grid-area:stage; }
-#rg-scene, #rg #viewport-wrap { position: absolute; inset: 0; height:100%; width:100%; }
-#rg #canvas-container canvas { display:block; outline: none; width: 100% !important; height: 100% !important; touch-action:none; }
-#rg #viewport-wrap > :not(#canvas-container, #wc-draw-hud, #v10-pick-hud) { display:none !important; }
-#rg-perspective, #rg-camera-keys, #rg-readout, #rg-presentation { position: absolute; z-index:2; display: flex; align-items:center; }
-#rg-perspective { inset: 10px 10px auto; justify-content: space-between; pointer-events:none; }
-#rg-perspective button, #rg-camera-keys button, #rg-presentation button:not(.accent) {
-  background: rgba(21, 26, 30, .9); color:#f7f8f8; border:1px solid #566067; pointer-events:auto;
+#workspace, #viewport-wrap, #tp-dock { min-width:0; min-height:0; }
+#workspace.stacked { flex-direction:column; }
+#app #workspace.stacked #viewport-wrap {
+  flex:0 0 var(--upper-size,39%) !important; width:100%; min-height:0 !important;
 }
-#rg-camera-label { font:600 .875rem var(--ui); }
-#rg-camera-keys { right:10px; bottom:52px; flex-direction:column; gap: 1px; }
-#rg-camera-keys button { border-radius:0; }
-#rg-camera-keys button:first-child { border-radius:11px 11px 0 0; border-bottom:0; }
-#rg-camera-keys button:nth-child(2) { border-top:0; border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
-#rg-camera-keys button:last-child { margin-top:6px; border-radius:11px; }
-#rg-readout { inset:auto 0 0; justify-content:center; pointer-events:none; gap:clamp(10px,4vw,28px); background:#14181beb; border-top:1px solid #485056; height:42px; font:500 .8125rem var(--mono); color:var(--sub); }
-#rg-readout b { color:var(--ink); font-weight:600; }
-#rg-readout small { font-size:.75rem; }
-#rg-presentation { display:none; }
-#rg-deck { grid-area: deck; background: var(--panel); border-top: 1px solid var(--edge); }
-.rg-screen { display:none; height:100%; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-[data-tab=run] #rg-run, [data-tab=jog] #rg-jog, [data-tab=tools] #rg-tools, [data-tab=panel] #rg-panel { display: block; }
-#rg-run { padding:12px var(--gutter) 16px; }
-.rg-run-top, #rg-monitor header, .rg-sequence header { display:flex; align-items:center; justify-content: space-between; }
-.rg-run-top { gap:14px; }
-#rg-program { min-width:0; text-align:left; gap:10px; }
-#rg-program > span, .rg-time { min-width:0; display:grid; gap:1px; }
-#rg-program-name { font-size:1.125rem; font-weight:700; }
-.rg-time { text-align:right; flex:none; }
-#rg-time { font:500 1.15rem var(--mono); letter-spacing:-.04em; }
-.rg-progress { height:3px; border-radius:3px; overflow:hidden; background:var(--edge); margin:11px 0 14px; }
-#rg-track { height:100%; transform-origin:left; transform:scaleX(0); background:var(--yellow); }
-#rg-transport { display:grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr) auto auto; gap:8px; }
-#rg-transport button { padding:0 8px; min-height:54px; white-space:nowrap; }
-#rg-transport .accent { font-size:1.0625rem; }
-#rg-rate { font:600 .9375rem var(--mono); }
-#rg-transport [data-symbol=square] svg, [data-action=play] svg { width:17px; height:17px; fill:currentColor; }
-#rg-monitor, #rg-cue, .rg-sequence { display:none; }
-#rg-joints { display:grid; gap:16px; margin-top:14px; }
-#rg-joints > div { display:grid; grid-template-columns: 32px auto 76px; gap:10px; align-items:center; font:500 .9rem var(--mono); }
-#rg-joints b { text-align:right; font-weight:500; }
-#rg-joints span { height:4px; background:var(--edge); position:relative; }
-#rg-joints i { position:absolute; left:50%; top:-3px; width:3px; height:10px; background:var(--yellow); }
-.rg-sequence header button { color:var(--yellow); font-size:.875rem; }
-#rg-lines { min-height:0; flex:1; overflow:auto; counter-reset:line; scrollbar-width:thin; }
-#rg-lines div { font: 500 .875rem/1.45 var(--mono); padding:11px 9px; display:flex; gap: 12px; overflow-wrap:anywhere; word-break:break-all; border-bottom:1px solid var(--edge); }
-#rg-lines div::before { content:counter(line, decimal-leading-zero); counter-increment:line; color:var(--sub); }
-#rg-lines div.current { background:#3e3924; color:var(--yellow); }
-#rg-nav { grid-area:nav; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--edge); }
-#rg-nav button { flex-direction:column; gap:4px; padding:0; border-radius:0; background:transparent; color:var(--sub); font-size:.8125rem; font-weight:550; }
-#rg-nav svg { width:23px; height:23px; }
-#rg-nav [aria-current] { color: var(--yellow); }
-#rg-jog { padding:12px var(--gutter); }
-#rg-jog-controls, #rg-motion, #rg-axes { display:grid; gap:7px; }
-#rg-jog-controls { grid-template-columns: 1.1fr 1.1fr .9fr 1fr; }
-#rg-jog-controls button { padding:0 4px; font-size:.875rem; }
-#rg-axes { grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0; }
-#rg-axes button { flex-direction: column; gap:1px; padding:4px; min-height:56px; color:var(--sub); border:1px solid var(--edge); background:transparent; }
-#rg-axes b { color:var(--ink); font:600 .9375rem var(--mono); }
-#rg-axes button[aria-pressed=true] { color:var(--yellow); background:#3d3822; }
-#rg-motion { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-#rg-motion button { min-height:60px; font:700 1.25rem var(--mono); touch-action:none; }
-#rg-motion button.held { background:var(--yellow); color:#14181b; }
-#rg-jog-hint { font-size:.875rem; text-align:center; margin:9px 0 0; color:var(--sub); }
-[data-tab=tools] #rg-deck { height: min(57vh, 440px); }
-#rg-tool-list { padding:0 var(--gutter) 12px; }
-#rg-tool-list h3 { color:var(--sub); font-size:.8125rem; font-weight:600; margin: 16px 0 6px; }
-.rg-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-.rg-list button { justify-content:flex-start; text-align:left; font-weight:550; font-size:.875rem; padding: 8px 10px; }
-.rg-list button i { color:#d3dae0; }
-#rg-start, #rg noscript { position:absolute; inset:0; background:var(--base); z-index:99; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; }
-#rg-alert, #rg-notice { position:absolute; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - var(--l) - var(--r) - 20px); border-radius:10px; color:white; box-shadow:0 4px 18px #0004; z-index:40; }
-#rg-alert { top:calc(62px + var(--t)); font-size:.875rem; padding:6px 14px; background:#ab2923; }
-#rg-notice { top:calc(64px + var(--t)); font-size:.875rem; padding:10px 14px; background:#12181ef5; border:1px solid #77838d; pointer-events:none; }
-#rg-alert:not([hidden]) + #rg-notice { display:none; }
-#rg-sheet { width:min(100%,460px); max-width:100%; max-height:min(calc(var(--h) - 24px - var(--t)),820px); box-sizing:border-box; margin:auto auto 0; border:1px solid var(--edge); border-radius:20px 20px 0 0; background:var(--panel); padding:0; }
-#rg-sheet[open] { display:flex; flex-direction:column; bottom:var(--kbd,0px); }
-#rg-sheet::backdrop, .modal-backdrop.open { background:#070b10a6; }
-#rg-sheet header { display:flex; justify-content:space-between; align-items:center; padding:6px var(--gutter) 6px max(var(--gutter),var(--l)); border-bottom:1px solid var(--edge); font-size:1.125rem; }
-#rg-sheet-body { padding:14px var(--gutter) max(16px,var(--b)); overflow:auto; overscroll-behavior:contain; }
-#rg-sheet-body > button { width:100%; padding:11px 14px; justify-content:space-between; text-align:left; margin-bottom:6px; }
-#rg-sheet-body button span { overflow-wrap:anywhere; }
-#rg-sheet-body button small { display:block; margin-top:4px; }
-#rg-sheet-body p { color:#d2dae0; font-size:.9375rem; line-height:1.65; margin: 0 0 16px; }
-#rg-sheet-body input { margin:6px 0 10px; background:var(--base); color:var(--ink); width:100%; height:48px; border:1px solid #60707a; border-radius:8px; padding:8px 10px; }
-#rg-sheet-body .alarm { background:#8f302c; color:#fff; }
-#rg-sheet-body .alarm small { color:#ffe1de; }
-#rg-sheet-body .alarm[aria-pressed=true] { background:#ad362d; }
-#rg-sheet-body .validation { color:#ffaa9d; }
-#rg-sheet-body h3 { margin:12px 0 6px; font-size:1rem; }
-#rg-sheet-body code { font: .875rem var(--mono); }
-#rg-sheet-body .rg-list { margin-bottom:12px; }
-#rg-sheet-body .rg-list button { justify-content:center; }
+#app #workspace.stacked #tp-dock {
+  flex:1 1 0 !important; width:100%; min-height:0; border:0;
+}
+.pane-splitter {
+  box-sizing:border-box; position:relative; z-index:24; flex:0 0 var(--grip);
+  width:var(--grip); display:flex; align-items:center; justify-content:center;
+  background:var(--v10-surface); border-inline:1px solid var(--v10-border);
+  color:var(--v10-text-muted); cursor:col-resize; touch-action:none;
+  -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none;
+}
+.pane-splitter[hidden], #app:not(.tp-zoom) #lcd-splitter { display:none; }
+.pane-splitter span {
+  position:relative; display:block; background:currentColor; border-radius:3px;
+  width:4px; height:42px; flex:none; pointer-events:none;
+}
+.pane-splitter::before { content:""; position:absolute; inset:0 -4px; }
+.pane-splitter:hover, .pane-splitter:focus-visible, .pane-splitter.dragging {
+  background:var(--v10-selection); color:var(--v10-mark); outline:none;
+}
+.pane-splitter:focus-visible { outline:2px solid var(--v10-mark); outline-offset:-2px; }
+#workspace.stacked #tp-splitter {
+  width:100%; height:var(--grip); cursor:row-resize; border:0; border-block:1px solid var(--v10-border);
+}
+#workspace.stacked #tp-splitter span { transform:rotate(90deg); }
+#workspace.stacked #tp-splitter::before { inset:-4px 0; }
+#split-choices {
+  color:var(--v10-text); background:var(--v10-surface); border:1px solid var(--v10-border-strong);
+  box-shadow:var(--v10-shadow); border-radius:7px; padding:12px 16px 16px;
+  width:min(314px,90%); font:500 15px var(--v10-font);
+}
+#split-choices::backdrop { background:#090b0d80; }
+#split-choices form, #split-choices div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#split-choices form { margin-bottom:10px; }
+#split-choices button {
+  flex:1; height:44px; border:1px solid var(--v10-border-strong); background:var(--v10-surface-2);
+  border-radius:4px; color:inherit; cursor:pointer; font:600 14px var(--v10-font);
+}
+#split-choices form button { flex:0 0 44px; font-size:22px; background:none; border:0; }
+#split-choices button[data-ratio=""] { margin-top:8px; width:100%; color:var(--v10-mark); }
+#split-choices button:hover { background:var(--v10-surface-3); }
+#app.tp-zoom #canvas-container { width:var(--camera-size,30%); border-right:0; }
+#app.tp-zoom #lcd-splitter { position:absolute; z-index:32; inset:0 auto 0 var(--camera-size,30%); }
+#app.tp-zoom #big-lcd-host { left:calc(var(--camera-size,30%) + var(--grip)); }
+#app.tp-zoom .vp-hint-bottom { width:calc(var(--camera-size,30%) - 16px); }
+#app #big-lcd-host { padding:0; }
+#app:is(.tp-zoom,.tp-only) #big-lcd-host { display:flex; }
+#big-lcd-host, #tp-scroll {
+  overflow:auto; touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  scrollbar-color:var(--v10-border-strong) transparent; overflow-anchor:none;
+}
+#big-lcd-size, #tp-size {
+  flex:none; position:relative; overflow:hidden; overflow:clip; margin-inline:auto;
+}
+#big-lcd-size { margin-block:auto; }
+#app #lcd-inner, #app #tp-lcd, #app #ipendant-stage, #app .pn-s {
+  touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:auto;
+}
+#app #tp-dock { overflow:hidden; min-width:0; border-left:0; container-type:inline-size; }
+#app #tp-dock.floating { top:calc(var(--safe-t) + 44px); right:calc(var(--safe-r) + 8px); bottom:calc(var(--safe-b) + 8px); }
+#tp-scroll { flex:1; min-height:0; width:100%; }
+#tp-size #ipendant-stage { width:440px; padding:8px 12px 14px; transform-origin:0 0; }
+#app #tp-dock .tp-dock-bar {
+  justify-content:flex-start; overflow:auto hidden; gap:3px; padding:0 5px;
+  overscroll-behavior-x:contain; scrollbar-width:none;
+}
+#app #tp-dock .tp-dock-bar::-webkit-scrollbar { display:none; }
+#app .tp-dock-controls { margin-inline:auto 0; }
+#app #tp-dock .tp-dock-btn { min-height:25px; }
+#app #tp-dock .tp-dock-btn:disabled { opacity:.45; }
+#app #tp-zoom-shortcut { line-height:0; }
+#app #tp-smaller, #app #tp-larger { font:600 16px/1 var(--v10-font); min-width:27px; }
+#app #tp-fit { font:600 11px/1 var(--v10-mono); min-width:43px; }
+#app #tp-jump { color:var(--v10-mark); min-width:47px; }
+#app.tp-only #tp-dock .tp-dock-controls :is(#tp-smaller,#tp-fit,#tp-larger,#tp-jump:not([hidden])) { display:block !important; }
+#app.tp-only #tp-dock #tp-dock-only-btn { order:-1; }
+#app.tp-only #tp-dock #tp-dock-fs-btn { order:1; }
+#app #tp-dock #tp-jump[hidden] { display:none !important; }
+@container (max-width:515px) {
+  #app #tp-dock .tp-dock-bar > span { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-full { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:inline; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; gap:3px; }
+}
+@container (max-width:353px) {
+  #app #tp-dock .tp-dock-controls { gap:2px; }
+  #app #tp-dock .tp-dock-btn, #app #tp-dock .tp-mini-chk { padding:1px 4px; }
+  #app #tp-dock .tp-mini-chk input { margin:0; }
+}
+@container (max-width:300px) {
+  #app #tp-dock .tp-dock-btn[onclick*="toggleTPFloat"] { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:none; }
+  #app #tp-dock .tp-dock-bar { padding-inline:2px; }
+  #app #tp-dock .tp-dock-controls { gap:1px; }
+}
+.preview-note {
+  position:fixed; inset:0; z-index:9999; padding:30vh 8vw 0;
+  font:500 17px/1.6 var(--v10-font); color:var(--v10-text); background:var(--v10-bg);
+}
+@media (pointer:coarse) {
+  :root { --grip:24px; }
+  #app #tp-dock .tp-dock-bar { height:43px; }
+  #app #tp-dock .tp-dock-btn { min-height:36px; min-width:34px; font-size:12px; }
+  #app #tp-dock #tp-jump { min-width:48px; }
+  #app #tp-dock #tp-fit { min-width:41px; font-size:11px; }
+  #app #tp-dock :is(#tp-smaller,#tp-larger) { font-size:18px; }
+  #app #ma-input { font-size:16px; }
+  #app .vp-mini-btn { min-width:37px; min-height:32px; flex:none; }
+  #app .vp-view-btns {
+    left:6px; bottom:6px; width:max-content; max-width:calc(100% - 12px);
+    flex-wrap:nowrap; justify-content:flex-start; overflow:auto hidden; scrollbar-width:none;
+  }
+  .pane-splitter { background:var(--v10-surface-2); }
+  .pane-splitter span { width:5px; height:54px; }
+  #app .tp-lower-body { width:394px; }
+  #app .tp-key { height:42px; font-size:10.5px; }
+  #app .tp-key.k-jog { height:42px; }
+  #app .k-fwd-wrap, #app .k-bwd-wrap { height:42px; }
+  #app .k-fwd-inner, #app .k-bwd-inner { height:38px; }
+  #app .mid-cluster-area { height:auto; }
+  #app .dpad-grid { grid-template-rows:repeat(2,36px); row-gap:4px; }
+  #app .k-arrow { height:36px; width:42px; }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  #app #statusbar { display:none; }
+  #app #titlebar { height:30px; padding-inline:7px; }
+  #app #toolbar .v10-operator-row, #app #toolbar .v10-ribbon-body {
+    height:37px; min-height:37px; padding:0 6px; gap:6px;
+  }
+  #app #toolbar .v10-rtab { height:36px; }
+  #app #toolbar :is(.tb-btn,.op-mode,.tb-select) { height:32px; }
+  #app #toolbar #tb-robot-model { width:145px; }
+  #app #tp-dock .tp-dock-bar { height:38px; }
+  #app .vp-hud-top { left:6px; right:6px; gap:3px 8px; }
+  #app .hud-chip { white-space:nowrap; font-size:10px; }
+  #app #inspector { height:55%; }
+}
+@media (max-width:640px) {
+  #app #titlebar { gap:2px; padding-inline:4px; }
+  #app #menubar { padding-right:3px; margin-right:0; }
+  #app .v10-top-actions { gap:2px; }
+  #app #ui-device-mode { width:64px; margin-left:2px; }
+  #app .menu-dropdown { left:auto; right:-90px; }
+  #app .menu-item:last-child .menu-dropdown { right:-70px; }
+  #app .modal-box { min-width:0; max-width:calc(100vw - 16px); }
+  #app #tb-robot-model { width:140px; }
+  #app #ma-input { min-width:0; }
+  #app .ma-lbl { display:none; }
+}
+@media (max-width:375px) {
+  #app .fanuc-badge { font-size:10px; padding-inline:4px; }
+  #app #ui-device-mode { width:52px; padding-left:2px; padding-right:15px; }
+  #app #titlebar .v10-hdr-btn { padding:0 4px !important; }
+  #app #titlebar .menu-item { padding:3px 5px; }
+  #app .v10-top-actions .menu-dropdown { right:-133px; min-width:227px; }
+  #app .v10-top-actions .menu-item:last-child .menu-dropdown { right:-102px; }
+}
+@container (max-width:360px) {
+  #viewport-wrap .vp-hud-top .hud-chip:nth-child(2) { display:none; }
+  #viewport-wrap .vp-view-btns { overflow:auto hidden; flex-wrap:nowrap; justify-content:flex-start; }
+}
+@container (max-width:282px) {
+  #app #tp-dock .tp-dock-btn { min-width:28px; padding-inline:3px; }
+  #app #tp-dock .tp-mini-chk { padding:0 2px; gap:0; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; }
+  #app #tp-dock #tp-dock-only-btn span { display:none; }
+  #app #tp-dock #tp-jump { min-width:40px; }
+  #app #tp-dock #tp-fit { min-width:37px; }
+  #app #tp-dock .tp-dock-bar { padding-inline:0; }
+}
 
-/* A reflowed pendant. The LCD rows remain selectable, never scaled to fit
-   a photograph-sized chassis. The keypad follows a separate layout. */
-#rg[data-tab=pendant] { grid-template-rows:56px 0 minmax(0,1fr) 68px; }
-[data-tab=pendant] #rg-pendant { display:grid; grid-template-rows:minmax(0,1fr) auto; }
-#rg-lcd { position:relative; min-height:0; }
-#rg #lcd-inner { width:100% !important; height:100% !important; transform:none !important; top:0 !important; left:0 !important; touch-action:pan-x pan-y; color-scheme:light; }
-#rg .ls-top { height:48px; background:var(--panel); }
-#rg .ls-lamps { display:none; }
-#rg .ls-msg { background:var(--panel); font:500 .8125rem/1.4 var(--ui); padding-left:9px; }
-#rg .ls-l { line-height:21px; }
-#rg .ls-ovr { font-size:1.25rem; width:54px; background:#285646; }
-#rg .ls-main { top:48px; bottom:54px; }
-#rg .pn-t { height:32px; background:#48545f; font:600 .875rem var(--ui); }
-#rg .pn-p { padding: 5px 7px; font-size:.8125rem; line-height:1.35; height:auto; min-height:28px; white-space:normal; overflow-wrap:anywhere; }
-#rg .pn-s { font:600 .9375rem/1.4 var(--mono); touch-action:pan-x pan-y; overflow:auto; padding:0; }
-#rg .r { min-width:100%; width:max-content; height:auto; line-height:42px; padding:0 6px; border-bottom:1px solid #cdd5d9; }
-#rg .r.hdr { line-height:30px; font-size:.8125rem; }
-#rg .r .f { display:inline-block; min-height:42px; vertical-align:top; }
-#rg .r .f:active { background:#2f5377; color:white; }
-#rg .ls-sk { height:54px; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--base); gap:2px; }
-#rg .sk { font:650 .75rem/1.2 var(--ui); white-space:normal; word-break:break-all; text-align:center; min-height:48px; border-radius:5px; }
-#rg .sk.menu, #rg .sk.nx, #rg .ski, #rg .pop.bg, #rg .kbd { display:none; }
-#rg .pop.act { inset:0 !important; width:auto !important; overflow:auto; overscroll-behavior:contain; font:500 1rem var(--ui); }
-#rg .pop-t { position:sticky; top:0; z-index:1; padding:7px 10px; }
-#rg .pop-i { height:auto; min-height:44px; line-height:1.35; padding:11px 22px 10px 12px; white-space:normal; }
-#rg-keyboard { padding:0 6px 6px; }
-.rg-banks { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; padding:3px 0; }
-.rg-banks button { padding:0; background:transparent; color:var(--sub); font-size:.875rem; }
-.rg-banks button[aria-pressed=true] { border-radius:6px; }
-#rg-keys { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
-#rg-keys button { padding:0 2px; font:700 .8125rem var(--ui); border-radius:6px; }
-#rg-keys button.number { font:650 1.125rem var(--mono); }
-#rg-keys [data-keypad=ENTER] { color:var(--yellow); }
-#rg #m-alpha-bar.open { display:flex; background:var(--base); position:absolute; top:0; left:0; right:0; z-index:91; height:58px; padding:4px; gap:4px; }
-#rg #ma-input { min-width:0; flex:1; height:46px; font-size:16px; }
-#rg .ma-lbl { display:none; }
-#rg .ma-btn { min-width:48px; font-size:.875rem; height:48px; }
-
-/* Reuse functional CAD, path, PLC, lab and file views, but dock them in the
-   second pane rather than over the 3D surface they operate on. */
-[data-tab=panel] #rg-deck { height:min(50vh,460px); }
-#rg-panel > :is(#wc-panel,#plc-panel,#v10-drawer,#lab-panel,#left-panel) {
-  inset:auto; position:relative; margin:0; height:100%; width:100%; min-width:0; max-height:none; max-width:none;
-  box-shadow:none; border:0; border-radius:0; transform:none; background:var(--panel); color:var(--ink); font-size:.875rem;
-}
-#rg-panel #left-panel { display:none !important; }
-#rg-panel.inspector #left-panel { display:flex !important; }
-#rg-panel #left-panel > :not(#inspector):not(.insp-tabs):not(#inspector-body) { display:none; }
-#rg-panel #inspector { flex:1; height:auto; min-height:0; }
-#rg-panel :is(.wc-body,.v10-drw-body,.plc-body,.lab-body) { flex:1; min-height:0; overflow:auto; font-size:.875rem; }
-#rg-panel :is(button,select,input:not([type=checkbox]),.wc-tab,.insp-tab), .modal-box :is(button,select,input:not([type=checkbox])) {
-  min-height:44px; max-width:100%; height:auto; padding:6px 9px; font-family:var(--ui); line-height:1.3;
-  font-size:.875rem; white-space:normal; flex-shrink:1; overflow-wrap:anywhere;
-}
-#rg-panel :is(input,select), .modal-box :is(input,select,textarea) { font-size:16px !important; min-width:0; }
-#rg-panel :is(.wc-hdr,.plc-hdr,.v10-drw-hdr,.lab-hdr,.wc-tabs,.wc-foot), .modal-box :is(.modal-hdr,.modal-ftr) { height:auto; min-height:48px; flex-shrink:0; flex-wrap:wrap; }
-#rg-panel .wc-tabs { display:grid; grid-template-columns:repeat(4,1fr); }
-#rg-panel .wc-tab { display:flex; align-items:center; justify-content:center; padding:5px 3px; text-align:center; font-size:.8125rem; }
-#rg-panel :is(.wc-btns,.wc-flex,.v10-row) { flex-wrap:wrap; }
-#rg-panel :is(.wc-field,.v10-field) { min-width:0; }
-#rg-panel #watch-kind { flex:0 0 82px; width:82px; white-space:nowrap; }
-#rg-panel #watch-idx { flex:1 1 70px; }
-#rg-panel #insp-content, #rg-panel .v10-pick-item, .modal-box .modal-body { font-size:.875rem; }
-#rg-panel .v10-pick-list { max-height:180px; }
-#rg-panel .v10-pick-item { min-height:44px; }
-#rg-panel .v10-pick-box { min-height:54px; }
-#rg-panel .v10-muted { font-size:.8125rem; }
-#rg-panel .insp-tab { display:flex; align-items:center; justify-content:center; }
-#rg-panel .tp-dock-btn, .modal-box .tp-dock-btn, .modal-box .tb-btn { min-width:44px; }
-#rg #v10-pick-hud, #rg #wc-draw-hud { top:auto; bottom:49px; max-width:95%; white-space:normal; font-size:.8125rem; }
-#rg #v10-pick-hud { width:max-content; }
-#rg #v10-pick-hud:not(.show) {display:none;}
-#rg-panel :is(.wc-field,.v10-field) label { font-size:.8125rem; }
-.modal-backdrop.open { top:var(--vtop,0px); padding: calc(var(--t) + 6px) calc(var(--r) + 8px) calc(var(--b) + 6px) calc(var(--l) + 8px); height:var(--h); }
-.modal-backdrop.open .modal-box { width:100%; min-width:0; max-width:640px; max-height:100%; overflow:auto; }
-.modal-box .modal-hdr { font-size:1rem; }
-.modal-box .modal-body { min-height:80px; flex:1 1 auto; }
-.modal-box textarea { max-width:100%; max-height:35vh; }
-
-/* Expanded and compact landscape windows get a supporting pane, not a
-   stretched phone or a rescaled desktop. Portrait tablets use the wide deck. */
-@media (min-width:600px) {
-  .rg-brand { display:inline; }
-  #rg-head { gap:16px; padding-right:12px; }
-  #rg-sheet { margin:auto; border-radius:18px; }
-  #rg-readout { font-size:.9375rem; }
-  #rg .sk { font-size:.875rem; }
-}
-@media (min-width:600px) and (orientation:portrait) {
-  #rg { grid-template-rows:62px minmax(0,1fr) auto 76px; }
-  #rg[data-tab=run] #rg-run { display:grid; grid-template-columns:1.05fr 1fr; grid-template-rows:auto auto minmax(0,1fr); gap:0 30px; height:clamp(245px,27vh,320px); padding:18px 22px; }
-  .rg-sequence { display:flex; flex-direction:column; grid-column:2; grid-row:1/-1; min-height:0; }
-  #rg-cue { display:block; grid-column:1; grid-row:3; align-self:start; font:500 .875rem var(--mono); color:var(--sub); }
-  #rg-transport { grid-column:1; grid-row:3; align-self:end; }
-  [data-tab=jog] #rg-jog { max-width:720px; margin:auto; }
-  #rg-axes button { min-height:66px; }
-  #rg[data-tab=pendant] { grid-template-rows:62px minmax(0,1fr) min(59vh,660px) 76px; }
-  #rg[data-tab=pendant].expanded { grid-template-rows:62px 0 minmax(0,1fr) 76px; }
-  #rg-tool-list .rg-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
-}
-@media (min-width:600px) and (orientation:landscape) {
-  #rg, #rg[data-tab=pendant] { --gutter:16px; grid-template:"head head" 60px "stage deck" minmax(0,1fr) "stage nav" 70px / minmax(0,1fr) clamp(360px,36vw,500px); }
-  #rg[data-tab=pendant], #rg[data-tab=panel] { grid-template-columns:minmax(0,1fr) clamp(420px,45vw,660px); }
-  #rg[data-tab=pendant].expanded { grid-template-columns:0 minmax(0,1fr); }
-  #rg #rg-deck { height:auto; border-top:none; border-left:1px solid var(--edge); }
-  #rg-run, #rg-jog { padding-top:20px; }
-  [data-tab=run] #rg-run, [data-tab=jog] #rg-jog { display:flex; flex-direction:column; }
-  #rg-run > *, #rg-jog > * { flex-shrink:0; }
-  .rg-progress { margin:18px 0; }
-  #rg-run .rg-sequence { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; margin:0 0 18px; }
-  #rg-monitor { display:block; margin:10px 0 18px; }
-  #rg-axes { margin:22px 0; flex:1; max-height:360px; gap:10px; }
-  #rg-axes button { gap:8px; min-height:80px; }
-  #rg-axes b { font-size:1.125rem; }
-  #rg-motion button { min-height:82px; }
-  #rg-jog-hint { margin-top:16px; }
-  #rg-stage #rg-readout { font-size:.875rem; gap:15px; }
-  #rg-nav { border-left:1px solid var(--edge); }
-  #rg-sheet { width:min(100% - 24px,480px); }
-}
-@media (orientation:landscape) and (max-height:625px) and (min-width:500px) {
-  #rg, #rg[data-tab=pendant] { --gutter:10px; grid-template:"head head nav" 48px "stage deck nav" minmax(0,1fr) / minmax(0,1fr) clamp(282px,38vw,350px) 66px; }
-  #rg[data-tab=panel] { grid-template-columns:minmax(0,1fr) clamp(310px,45vw,420px) 66px; }
-  #rg[data-tab=pendant] { grid-template:"deck nav" minmax(0,1fr) / minmax(0,1fr) 66px; }
-  #rg[data-tab=pendant] #rg-stage, #rg[data-tab=pendant] #rg-head { display:none; }
-  [data-tab=pendant] #rg-pendant { grid-template-columns:minmax(0,1fr) max(268px,42%); grid-template-rows:minmax(0,1fr); }
-  #rg-keyboard { overflow:auto; }
-  #rg-keys button { font-size:.75rem; }
-  #rg #rg-deck { height:auto; border-top:none; border-left:1px solid var(--edge); }
-  #rg-nav { border-top:none; grid-template-columns:1fr; grid-template-rows:repeat(4,minmax(48px,1fr)); overflow:auto; }
-  #rg-nav button { font-size:.75rem; }
-  .rg-brand {display:none;}
-  #rg-run { padding:8px var(--gutter) 10px; }
-  #rg-monitor {display:none;}
-  #rg-run .rg-sequence { min-height:0; margin:0 0 8px; }
-  #rg-lines div { padding:6px; }
-  .rg-sequence header { display:none; }
-  .rg-progress { margin:8px 0; }
-  #rg-transport { gap:5px; }
-  #rg-transport button { min-height:48px; padding:0 5px; font-size:.875rem; gap:4px; }
-  #rg-jog { padding:6px var(--gutter); }
-  #rg-axes { gap:4px; margin:6px 0; max-height:166px; }
-  #rg-axes button { min-height:48px; gap:0; padding:2px; }
-  #rg-axes b { font-size:.875rem; }
-  #rg-motion button { min-height:48px; }
-  #rg-jog-controls button { font-size:.8125rem; }
-  #rg-jog-controls button span { display:none; }
-  #rg-jog-hint { margin-top:4px; font-size:.8125rem; }
-  #rg-stage #rg-readout { gap:8px; font-size:.75rem; height:28px; }
-  #rg-readout small { display:none; }
-  #rg-camera-keys { bottom:32px; }
-  #rg-perspective { inset:5px 6px auto; }
-  #rg-camera-keys { right:6px; }
-}
-@media (max-width:599px) {
-  #rg[data-tab=pendant] #rg-stage { display:none; }
-}
-#rg[data-tab=pendant].expanded #rg-stage {display:none;}
-@media (max-width:599px) and (max-height:720px) and (orientation:portrait), (max-width:499px) and (max-height:720px) {
-  #rg, #rg[data-tab=pendant] { grid-template-rows:48px minmax(0,1fr) auto 58px; }
-  #rg[data-tab=pendant] { grid-template-rows:48px 0 minmax(0,1fr) 58px; }
-  #rg-jog { padding:6px 10px; }
-  #rg-axes { gap:4px; margin:6px 0; }
-  #rg-axes button, #rg-motion button { min-height:48px; }
-  #rg-jog-hint { margin:4px 0; font-size:.8125rem; }
-  #rg-run { padding-top:7px; padding-bottom:10px; }
-  #rg-transport {gap:5px;}
-  #rg-transport button { min-height:48px; padding:0 5px; font-size:.875rem; }
-  #rg-perspective { inset:5px 6px auto; }
-  #rg-camera-keys { right:6px; bottom:38px; }
-  #rg-readout { height:32px; gap:9px; font-size:.75rem; }
-  #rg-readout small { display:none; }
-  .rg-banks {padding:0;}
-}
-@media (max-width:360px) {
-  #rg-head { gap:4px; padding-left:8px; }
-  #rg-model { font-size:.875rem; }
-  #rg-jog-controls button span, #rg-readout small { display:none; }
-  #rg-keys button { font-size:.75rem; }
-}
-@media (max-width:599px) and (max-height:649px) and (orientation:portrait) {
-  #rg[data-tab=pendant] { grid-template-rows:0 0 minmax(0,1fr) 58px; }
-  #rg[data-tab=pendant] #rg-head {display:none;}
-  #rg .ls-top {height:42px;}
-  #rg .ls-main {top:42px;}
-  #rg .pn-p:empty {display:none;}
-}
-@media (max-height:530px) and (orientation:portrait) {
-  #rg-keyboard { max-height:180px; overflow:auto; }
-  #rg #m-alpha-bar.open { position:fixed; top:var(--t); left:var(--l); right:var(--r); }
-}
-@media (max-height:570px) {
-  #rg-camera-keys button:nth-child(-n+2) { display:none; }
-}
-@media (orientation:landscape) and (max-width:639px) {
-  #rg-stage #rg-readout {font-size:.6875rem; gap:5px;}
-  #rg-stage #rg-readout > span:first-child {display:none;}
-  #rg .sk {font-size:.6875rem;}
-  #rg #rg-perspective [data-symbol=box] {display:none;}
-}
-#rg-stage.compact #rg-camera-keys button:nth-child(-n+2),
-#rg-stage.minimal :is(#rg-camera-keys,#rg-readout),
-#rg-stage.tiny #rg-perspective {display:none;}
-#rg.focus { grid-template:"stage" minmax(0,1fr) / minmax(0,1fr) !important; }
-#rg.focus #rg-stage {display:block !important;}
-#rg.focus :is(#rg-head,#rg-nav,#rg-deck,#rg-perspective,#rg-camera-keys,#rg-readout) { display:none; }
-#rg.focus #rg-presentation { display:flex; bottom:12px; gap:6px; left:50%; transform:translateX(-50%); white-space:nowrap; }
-#rg-presentation [data-action=play] { min-width:105px; }
-#rg.focus #rg-alert { top:calc(10px + var(--t)); }
-@media (prefers-reduced-motion:reduce) {
-  #rg *, #rg-sheet * { transition:none !important; animation:none !important; }
-}
 </style>
 </head>
 <body>
-<main id="rg" data-tab="run" aria-label="RoboGuide Mobile 로봇 시뮬레이터">
-  <header id="rg-head">
-    <span class="rg-mark">FANUC</span>
-    <strong class="rg-brand">ROBOGUIDE <span>Mobile</span></strong>
-    <button id="rg-model" class="flat" data-action="models" aria-label="로봇 기종 선택">
-      <span id="rg-model-name">M-20iB/25</span><i data-symbol="down"></i>
-    </button>
-    <button id="rg-mode" data-action="controller" class="flat" aria-label="가상 컨트롤러 설정">
-      <span id="rg-lamp"></span><span id="rg-state">T1</span>
-    </button>
-    <button class="flat" data-action="help" aria-label="사용 안내"><i data-symbol="help"></i></button>
-  </header>
-  <section id="rg-stage" aria-label="3D 작업 셀">
-    <div id="rg-scene"></div>
-    <div id="rg-perspective">
-      <button data-action="camera" aria-label="카메라 시점"><i data-symbol="box"></i><span id="rg-camera-label">ISO</span><i data-symbol="down"></i></button>
-      <button data-action="focus" aria-label="발표 모드"><i data-symbol="maximize"></i></button>
-    </div>
-    <div id="rg-camera-keys">
-      <button data-action="in" aria-label="확대"><i data-symbol="plus"></i></button>
-      <button data-action="out" aria-label="축소"><i data-symbol="minus"></i></button>
-      <button data-action="fit" aria-label="시점 복원"><i data-symbol="scan"></i></button>
-    </div>
-    <div id="rg-readout" aria-label="TCP 월드 좌표, 밀리미터">
-      <span>TCP <small>mm</small></span>
-      <span>X <b id="rg-x"></b></span><span>Y <b id="rg-y"></b></span><span>Z <b id="rg-z"></b></span>
-    </div>
-    <div id="rg-presentation">
-      <button data-action="focus" aria-label="발표 모드 종료"><i data-symbol="exit"></i>종료</button>
-      <button data-action="play" class="accent"></button>
-      <button data-action="abort" aria-label="실행 중단"><i data-symbol="square"></i></button>
-    </div>
-  </section>
-
-  <section id="rg-deck" aria-label="조작 패널">
-    <section id="rg-run" class="rg-screen">
-      <div class="rg-run-top">
-        <button class="flat" id="rg-program" data-action="programs">
-          <span><small id="rg-line-count">프로그램</small><strong id="rg-program-name">프로그램 선택</strong></span>
-          <i data-symbol="down"></i>
-        </button>
-        <div class="rg-time"><small>사이클 타임</small><output id="rg-time">00:00.0</output></div>
-      </div>
-      <div class="rg-progress" aria-hidden="true"><div id="rg-track"></div></div>
-      <div id="rg-cue"></div>
-      <div id="rg-monitor">
-        <header><strong>관절 각도</strong><small>JOINT · °</small></header>
-        <div id="rg-joints"></div>
-      </div>
-      <div class="rg-sequence">
-        <header><strong>실행 순서</strong><button class="flat" data-action="edit">펜던트 편집</button></header>
-        <div id="rg-lines"></div>
-      </div>
-      <div id="rg-transport">
-        <button data-action="play" class="accent" id="rg-play"><i data-symbol="play"></i>실행</button>
-        <button data-action="abort" aria-label="실행 중단"><i data-symbol="square"></i>중단</button>
-        <button data-action="rate" id="rg-rate" aria-label="시뮬레이션 배속">1×</button>
-        <button data-action="run-options" aria-label="실행 옵션"><i data-symbol="sliders"></i></button>
-      </div>
-    </section>
-    <section id="rg-jog" class="rg-screen" aria-label="조그 조작">
-      <div id="rg-jog-controls">
-        <button data-action="arm" id="rg-arm">SHIFT</button>
-        <button data-action="coord" id="rg-coord">JOINT</button>
-        <button data-action="speed" id="rg-speed">50%</button>
-        <button data-action="teach" aria-label="현재 자세 기록"><i data-symbol="target"></i><span>기록</span></button>
-      </div>
-      <div id="rg-axes" role="group" aria-label="조그 축 선택"></div>
-      <div id="rg-motion"><button data-dir="-1"></button><button data-dir="1"></button></div>
-      <p id="rg-jog-hint"></p>
-    </section>
-    <section id="rg-pendant" class="rg-screen" aria-label="iPendant">
-      <div id="rg-lcd"></div>
-      <div id="rg-keyboard">
-        <div class="rg-banks" role="group" aria-label="펜던트 키 그룹">
-          <button data-bank="basic">기본</button><button data-bank="number">숫자</button><button data-bank="function">기능</button>
-          <button data-keypad="SHIFT">SHIFT</button>
-        </div>
-        <div id="rg-keys"></div>
-      </div>
-    </section>
-    <section id="rg-tools" class="rg-screen" aria-label="도구">
-      <div id="rg-tool-list"></div>
-    </section>
-    <section id="rg-panel" class="rg-screen" aria-label="고급 도구"></section>
-  </section>
-  <nav id="rg-nav" aria-label="주 메뉴">
-    <button data-page="run" aria-current="page"><i data-symbol="arm"></i>시뮬레이션</button>
-    <button data-page="jog"><i data-symbol="move"></i>조그</button>
-    <button data-page="pendant"><i data-symbol="tablet"></i>펜던트</button>
-    <button data-page="tools"><i data-symbol="menu"></i>도구</button>
-  </nav>
-  <button id="rg-alert" data-action="controller" hidden></button>
-  <div id="rg-notice" role="status" hidden></div>
-  <div id="rg-start" role="status"><span class="rg-mark">FANUC</span>3D 작업 셀 준비 중</div>
-  <noscript>JavaScript가 실행되는 Safari 또는 Chrome에서 열어 주세요.</noscript>
-</main>
-<dialog id="rg-sheet" aria-labelledby="rg-title">
-  <header><strong id="rg-title"></strong><button class="flat" data-action="close" aria-label="닫기"><i data-symbol="close"></i></button></header>
-  <div id="rg-sheet-body"></div>
-</dialog>
-
+<noscript><div class="preview-note">브라우저에서 실행해 주세요. iPhone의 파일·메일 미리 보기에서는 3D 시뮬레이터가 실행되지 않습니다. Safari에서 배포된 웹 주소를 여세요.</div></noscript>
 <div id="app">
   <div id="titlebar">
     <div class="brand-title">
@@ -2690,6 +2433,7 @@ html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -
     </div>
   </div>
 
+  <div id="rotate-tip">가로로 돌리면 로봇과 펜던트를 나란히 볼 수 있어요.</div>
   <div id="workspace">
     <div id="left-panel">
       <div class="panel-header"><span>셀 트리</span><span class="panel-meta">Workcell1</span></div>
@@ -2709,7 +2453,10 @@ html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -
     <div id="viewport-wrap">
       <div id="canvas-container"></div>
       <div id="v10-pick-hud" class="v10-pick-hud"></div>
-      <div id="big-lcd-host"></div>
+      <div id="lcd-splitter" class="pane-splitter" role="separator" tabindex="0"
+           aria-label="로봇과 확대 LCD 영역 조절" aria-controls="canvas-container big-lcd-host"
+           title="드래그로 확대 화면 조절 · 탭으로 비율 선택"><span></span></div>
+      <div id="big-lcd-host"><div id="big-lcd-size"></div></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
         <div class="hud-chip"><span class="tcp-label">TCP · WORLD</span><span id="hud-tcp-txt">-</span><span class="tcp-unit">mm</span></div>
@@ -2798,22 +2545,32 @@ html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -
     </div>
 
     <!-- RIGHT: AUTHENTIC FANUC R-30iB iPENDANT (A05B-2255-C101#EMH) -->
+    <div id="tp-splitter" class="pane-splitter" role="separator" tabindex="0"
+         aria-label="로봇과 펜던트 영역 조절" aria-controls="viewport-wrap tp-dock"
+         title="드래그로 영역 조절 · 탭으로 비율 선택"><span></span></div>
     <div id="tp-dock">
       <div class="tp-dock-bar">
         <span>iPendant <span class="panel-meta">R-30iB Plus</span></span>
         <div class="tp-dock-controls">
+          <button class="tp-dock-btn" id="tp-jump" aria-controls="tp-scroll" hidden>키패드</button>
+          <button class="tp-dock-btn" id="tp-zoom-shortcut" onclick="App.toggleZoom()" title="LCD 확대 / 복귀" aria-label="LCD 확대 / 복귀" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8 M10 6v8"/></svg>
+          </button>
           <label class="tp-mini-chk" title="Automatically hold Deadman switch when TP is ON for single-mouse operation">
             <input type="checkbox" id="chk-auto-deadman" checked> <span class="dm-full">Auto-Deadman</span><span class="dm-short">DM</span>
           </label>
           <button class="tp-dock-btn" id="tp-dock-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면)">⛶ 전체화면</button>
-          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP 전용</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(-0.08)" title="Zoom Out Pendant">−</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(0.08)" title="Zoom In Pendant">+</button>
+          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP<span> 전용</span></button>
+          <button class="tp-dock-btn" id="tp-smaller" onclick="App.scalePendant(-0.12)" title="펜던트 축소" aria-label="펜던트 축소">−</button>
+          <button class="tp-dock-btn" id="tp-fit" onclick="App.scalePendant(0)" title="기본 배율로 복귀" aria-label="펜던트 기본 배율로 복귀">100%</button>
+          <button class="tp-dock-btn" id="tp-larger" onclick="App.scalePendant(0.12)" title="펜던트 확대" aria-label="펜던트 확대">+</button>
           <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window" aria-label="펜던트 분리 또는 도킹"><span class="v10-ico" data-ico="popout"></span></button>
         </div>
       </div>
 
-      <div id="ipendant-stage">
+      <div id="tp-scroll" aria-label="펜던트 스크롤 영역" role="region">
+        <div id="tp-size">
+          <div id="ipendant-stage">
         <div class="tp-unit-wrap">
           <!-- Side Deadman 3-Position Switch -->
           <div class="deadman-bar mid" id="hw-deadman" title="3-Position Deadman Switch (Click to cycle: OFF / MID-ENABLED / FULL-FAULT)">
@@ -3009,6 +2766,8 @@ html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -
 
               <div class="mhe2-stamp">MHE2</div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -5145,7 +4904,7 @@ const Scene3D = (() => {
 
     camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.05, 60);
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(MobileEdition.pixelRatio());
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight))));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -5393,7 +5152,7 @@ const Scene3D = (() => {
           const rect = dom.getBoundingClientRect();
           if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
             if (surfacePickCallback) {
-              const snapOn = !!(MobileEdition.snap || e.ctrlKey || pickHover.ctrlHeld);
+              const snapOn = !!(e.ctrlKey || pickHover.ctrlHeld);
               const res = resolveSmartSurfacePick(e.clientX, e.clientY, rect, false, snapOn);
               if (res) {
                 surfacePickCallback({
@@ -5463,7 +5222,7 @@ const Scene3D = (() => {
       if (!container.clientWidth || !container.clientHeight) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       // Preserve horizontal framing in narrow side-by-side tablet viewports.
-      camera.zoom = MobileEdition.zoom(camera.aspect); MobileEdition.invalidate();
+      camera.zoom = Math.min(1, camera.aspect / 0.76);
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
@@ -5479,7 +5238,7 @@ const Scene3D = (() => {
       for (let i = 0; i < tickHooks.length; i++) {
         try { tickHooks[i](dt, now); } catch (_) {}
       }
-      if (MobileEdition.shouldRender(now)) renderer.render(scene, camera);
+      renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
   }
@@ -5863,13 +5622,13 @@ const Scene3D = (() => {
     hud.classList.toggle('snap-corner', !!(res && res.snapType === 'corner'));
     hud.classList.toggle('snap-free', !!(res && res.snapType === 'free'));
     if (!res) {
-      hud.textContent = `표면 선택${targetTxt}${zOffTag}`;
+      hud.textContent = `🎯 표면 피킹 대기중 — 마우스 자유 피킹 (Ctrl: 면 중심·코너 / 원기둥 중심 스냅)${targetTxt}${zOffTag}`;
       return;
     }
-    const badge = res.snapType === 'cylinder' ? `Ctrl ⊙ ${res.snapLabel}` : (res.snapType === 'corner' ? `Ctrl ◈ ${res.snapLabel}` : (res.snapType === 'face' ? `Ctrl ⊙ ${res.snapLabel}` : '• 자유 선택'));
+    const badge = res.snapType === 'cylinder' ? `Ctrl ⊙ ${res.snapLabel}` : (res.snapType === 'corner' ? `Ctrl ◈ ${res.snapLabel}` : (res.snapType === 'face' ? `Ctrl ⊙ ${res.snapLabel}` : '• 마우스 자유'));
     const effZ = res.z + zOff;
     const zStr = zOff !== 0 ? `${effZ.toFixed(1)}(${res.z.toFixed(1)}${zOff > 0 ? '+' : ''}${zOff})` : res.z.toFixed(1);
-    const tip = res.snapType === 'free' ? '' : '';
+    const tip = res.snapType === 'free' ? ' [Ctrl: 중심·코너 스냅]' : '';
     hud.textContent = `🎯 [${badge}] X:${res.x.toFixed(1)} Y:${res.y.toFixed(1)} Z:${zStr} mm${targetTxt}${tip}`;
   }
 
@@ -5903,7 +5662,7 @@ const Scene3D = (() => {
     let finalLocal = rawLocal.clone();
     let feat = null;
 
-    let snapLabel = '자유 선택';
+    let snapLabel = '마우스 자유';
 
     if (snapEnabled) {
       // ONLY when Ctrl is held: snap to planar face center / face corner, or cylinder axis center!
@@ -8362,7 +8121,7 @@ const TP = (() => {
         prHtml = `<div class="pn-p">${esc(pr)}</div>`;
       }
       html += `<div class="pn ${foc ? 'foc' : ''}" data-pane="${i}" style="left:${n === 2 ? i * 50 : 0}%;width:${n === 2 ? 50 : 100}%">
-        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '⊕ ☰ ⊞' : '⊞'}</span></div>
+        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '<span data-act="magnify" title="LCD 확대 / 복귀">⊕</span> ☰ ⊞' : '⊞'}</span></div>
         <div class="pn-s scr-${p.scr.toLowerCase()}" id="pn-s-${i}">${body}</div>
         ${prHtml}
       </div>`;
@@ -8384,8 +8143,8 @@ const TP = (() => {
         if (reveal) {
           const c = sc.querySelector('.cur, .ent, .rcur');
           if (c) {
-            const top = c.offsetTop, h = c.offsetHeight || 17;
-            if (top < sc.scrollTop + h) sc.scrollTop = Math.max(0, top - h);
+            const top = c.offsetTop, h = 17;
+            if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);
             else if (top + h > sc.scrollTop + sc.clientHeight - 2) sc.scrollTop = top + h - sc.clientHeight + 4;
           }
         }
@@ -8595,7 +8354,7 @@ const TP = (() => {
       { l: 'Single', f: () => { ui.layout = 'single'; setFocus(0); } },
       { l: 'Double', f: () => { if (ui.layout !== 'double') { ui.layout = 'double'; if (ui.panes[1].scr === ui.panes[0].scr) ui.panes[1].scr = ui.panes[0].scr === 'DATA' ? 'EDIT' : 'DATA'; } } },
       { l: 'Triple', dis: true }, { l: 'Status/Single', dis: true }, { l: 'Related Views', dis: true },
-      { l: 'Maximize', f: () => MobileEdition.expandPendant() }
+      { l: 'Maximize', f: () => App.setView('only', true) }
     ], x: 300, y: 120, w: 220 });
   }
   function openJogMenu() {
@@ -8668,6 +8427,7 @@ const TP = (() => {
     if (act === 'next') { handleKey('NEXT'); return; }
     if (act === 'menu') { handleKey('MENU'); return; }
     if (act === 'kb') { kbPress(t.dataset.c); return; }
+    if (act === 'magnify') { App.toggleZoom(); return; }
     if (act === 'focus') { setFocus(+t.dataset.pane); return; }
     if (t.dataset.f) {
       const pEl = t.closest('.pn'); const pi = pEl ? +pEl.dataset.pane : ui.focus;
@@ -11171,8 +10931,6 @@ const Lab = (() => {
 const App = (() => {
   let inspTab = 'pos';
   const logs = [];
-  let tpScale = 1.0;
-  let zoom = false;
   let hintTimer = null;
   const RC = RobotCtrl;
 
@@ -11858,9 +11616,9 @@ const App = (() => {
 
   // ------------------------------------------------------------ layout / view modes / scaling
   let view = 'normal';      // normal | zoom (3D + big TP) | only (pendant only)
-  let userScale = null;     // manual +/- scale in normal mode
-  let bigMul = 1;           // manual +/- factor in big modes
-  function fitLcd() { /* mobile CSS */ }
+  function fitLcd() {
+    PendantLayout.fitLcd();
+  }
   function setView(v, force) {
     if (v === view && !force) v = 'normal';
     view = v;
@@ -11869,26 +11627,22 @@ const App = (() => {
     app.classList.toggle('tp-only', v === 'only');
     const big = v !== 'normal';
     const inner = document.getElementById('lcd-inner');
-    (big ? document.getElementById('big-lcd-host') : document.getElementById('tp-lcd')).appendChild(inner);
+    (big ? document.getElementById('big-lcd-size') : document.getElementById('tp-lcd')).appendChild(inner);
     const tbZ = document.getElementById('tb-zoom'); if (tbZ) tbZ.classList.toggle('active', v === 'zoom');
     const tbO = document.getElementById('tb-only'); if (tbO) tbO.classList.toggle('active', v === 'only');
     const dkO = document.getElementById('tp-dock-only-btn');
     if (dkO) {
       dkO.classList.toggle('active', v === 'only');
-      dkO.textContent = v === 'only' ? '✕ TP 전용 해제' : 'TP 전용';
+      dkO.innerHTML = v === 'only' ? '✕ <span>TP 전용 </span>해제' : 'TP<span> 전용</span>';
     }
     const mtO = document.getElementById('mt-only-btn'); if (mtO) mtO.classList.toggle('primary', v === 'only');
     const dock = document.getElementById('tp-dock');
     if (big) {
       dock.classList.remove('hidden', 'floating');
       const tbTp = document.getElementById('tb-tp-toggle'); if (tbTp) tbTp.classList.add('active');
-      if (isTabbedUI() && v === 'only' && mobileTab !== 'tp') {
-        mobileTab = 'tp';
-        document.body.setAttribute('data-mtab', 'tp');
-        document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === 'tp'));
-      }
+      if (isTabbedUI()) activateTab(v === 'only' ? 'tp' : 'split');
     }
-    bigMul = 1;
+    PendantLayout.resetZoom();
     layoutPendant();
     requestAnimationFrame(() => { layoutPendant(); setTimeout(layoutPendant, 60); });
     hint(v === 'zoom' ? 'TP 확대: 왼쪽 3D · 가운데 큰 화면(클릭 가능) · 오른쪽 키패드. 같은 버튼을 다시 누르면 원래대로.'
@@ -11950,7 +11704,7 @@ const App = (() => {
     }
   }
   // ------------------------------------------------------------ responsive device / tablet / mobile layout
-  let deviceMode = 'tablet';   // auto | pc | tablet | mobile
+  let deviceMode = 'auto';   // auto | pc | tablet | mobile
   let activeDevice = 'pc';   // resolved: pc | tablet | mobile
   let mobileTab = 'split';   // 3d | tp | split | cell | tools
   let mobileJogOpen = false;
@@ -11971,19 +11725,22 @@ const App = (() => {
     try { localStorage.setItem('fanuc_rg_mobile_device_mode', deviceMode); } catch (_) {}
     const sel = document.getElementById('ui-device-mode');
     if (sel && sel.value !== deviceMode) sel.value = deviceMode;
-    userScale = null;
+    PendantLayout.resetZoom();
     applyDeviceLayout();
     if (!silent) {
       const names = { auto: '자동 감지', pc: 'PC', tablet: '태블릿', mobile: '모바일' };
       hint(`화면 모드: ${names[deviceMode]} (현재 ${names[activeDevice]} 레이아웃)`);
     }
   }
-  function setMobileTab(tab) {
-    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
-    if (view !== 'normal' && tab !== 'tp') setView('normal', true);
+  function activateTab(tab) {
     mobileTab = tab;
     document.body.setAttribute('data-mtab', tab);
     document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+  }
+  function setMobileTab(tab) {
+    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
+    if (view === 'zoom' || (view === 'only' && tab !== 'tp')) setView('normal', true);
+    activateTab(tab);
     if (tab === 'tp' || tab === 'split') {
       const dock = document.getElementById('tp-dock');
       if (dock) { dock.classList.remove('hidden', 'floating'); }
@@ -12017,10 +11774,7 @@ const App = (() => {
     document.body.classList.toggle('ui-mobile', activeDevice === 'mobile');
     document.body.classList.toggle('ui-portrait', isPort);
     document.body.classList.toggle('ui-landscape', !isPort);
-    document.body.setAttribute('data-mtab', mobileTab);
-    document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === mobileTab));
-
-    if (activeDevice === 'mobile' && isPort && view === 'zoom') setView('normal', true);
+    activateTab(view === 'zoom' ? 'split' : mobileTab);
 
     const lp = document.getElementById('left-panel');
     const bd = document.getElementById('drawer-backdrop');
@@ -12038,19 +11792,11 @@ const App = (() => {
     requestAnimationFrame(() => { layoutPendant(); fitLcd(); });
   }
 
-  function pendantNat() {
-    const u = document.querySelector('.tp-unit-wrap');
-    const uw = (u && u.offsetWidth > 100) ? u.offsetWidth : 416;
-    const uh = (u && u.offsetHeight > 200) ? u.offsetHeight : 760;
-    return { w: uw + 24, h: uh + 20 };
+  function layoutPendant() {
+    PendantLayout.update();
   }
-  function layoutPendant() { /* mobile CSS */ }
   function autoScalePendant() { layoutPendant(); }
-  function scalePendant(d) {
-    if (view === 'normal') userScale = Math.max(0.25, Math.min(2.4, tpScale + d));
-    else bigMul = Math.max(0.5, Math.min(1, bigMul + d));
-    layoutPendant();
-  }
+  function scalePendant(d) { PendantLayout.scale(d); }
   function toggleCellBrowser(force) {
     const lp = document.getElementById('left-panel');
     const willOpen = typeof force === 'boolean' ? force : lp.classList.contains('collapsed');
@@ -12060,8 +11806,18 @@ const App = (() => {
     if (bd) bd.classList.toggle('open', activeDevice === 'tablet' && willOpen);
     setTimeout(autoScalePendant, 30);
   }
-  function toggleTeachPendant() { const d = document.getElementById('tp-dock'); d.classList.toggle('hidden'); document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden')); setTimeout(autoScalePendant, 30); }
-  function toggleTPFloat() { document.getElementById('tp-dock').classList.toggle('floating'); setTimeout(autoScalePendant, 30); }
+  function toggleTeachPendant() {
+    if (view !== 'normal') setView('normal', true);
+    const d = document.getElementById('tp-dock');
+    d.classList.toggle('hidden');
+    document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden'));
+    layoutPendant();
+  }
+  function toggleTPFloat() {
+    if (view !== 'normal') setView('normal', true);
+    document.getElementById('tp-dock').classList.toggle('floating');
+    layoutPendant();
+  }
   function toggleLabPanel() { const p = document.getElementById('lab-panel'); p.classList.toggle('visible'); document.getElementById('tb-lab').classList.toggle('active', p.classList.contains('visible')); }
 
   function runAutoProgram(pair, label, allowResume) {
@@ -13109,11 +12865,16 @@ const App = (() => {
       };
       b.addEventListener('contextmenu', e => e.preventDefault());
       b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+      b.addEventListener('lostpointercapture', stop);
     });
     const lcd = document.getElementById('lcd-inner');
     lcd.addEventListener('click', e => TP.onLcdClick(e, false));
     lcd.addEventListener('dblclick', e => TP.onLcdClick(e, true));
-    lcd.addEventListener('wheel', e => TP.onLcdWheel(e), { passive: false });
+    lcd.addEventListener('wheel', e => {
+      // The panel owns wheel/pan when magnified. Keep the normal iPendant
+      // cursor wheel in long lists, and don't consume browser zoom.
+      if (!e.ctrlKey && !e.metaKey && !PendantLayout.scrollsFirst(e)) TP.onLcdWheel(e);
+    }, { passive: false });
     const lsMain = document.getElementById('ls-main');
     if (lsMain) {
       lsMain.addEventListener('scroll', e => {
@@ -13179,6 +12940,9 @@ const App = (() => {
       }
     }, true);
     window.addEventListener('keydown', e => {
+      if (e.target.closest?.('.pane-splitter, #split-choices, .tp-dock-controls')) {
+        if (['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter','Escape',' '].includes(e.key)) return;
+      }
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'Escape' && wcState.drawActive) { e.preventDefault(); wcStopDraw(); renderWorkcellEditor(); return; }
       if (e.key === 'Delete' && wcState.open && wcState.tab === 'objects' && wcState.selObjId && !TP.alphaActive) { e.preventDefault(); wcDelSel(); return; }
@@ -13221,7 +12985,7 @@ const App = (() => {
     const onFsChange = () => { updateFullscreenUI(); setTimeout(() => { updateFullscreenUI(); applyDeviceLayout(); }, 80); };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
-    new ResizeObserver(() => fitLcd()).observe(document.getElementById('big-lcd-host'));
+    if (!document.getElementById('rg')) PendantLayout.bind();
   }
 
   function reloadApp() {
@@ -13232,10 +12996,10 @@ const App = (() => {
 
   function init() {
     window.RobotCtrl = RobotCtrl; window.Scene3D = Scene3D; window.TP = TP; window.App = App; window.Lab = Lab; window.PlcSim = PlcSim; window.FanucTpCodec = FanucTpCodec;
-    const restored = RC.load(); MobileEdition.loaded(restored);
+    const restored = RC.load();
     try {
       const savedDm = localStorage.getItem('fanuc_rg_mobile_device_mode');
-      deviceMode = 'tablet'; // The mobile shell handles the visual breakpoints.
+      if (savedDm && ['auto', 'pc', 'tablet', 'mobile'].includes(savedDm)) deviceMode = savedDm;
     } catch (_) {}
     const dmSel = document.getElementById('ui-device-mode');
     if (dmSel) dmSel.value = deviceMode;
@@ -16624,7 +16388,7 @@ const V10Shell = (() => {
     if (el && name) el.textContent = name;
   }
 
-  function closeAllDrawers() { if (activeDrawer === "path") PathTools.toggleCadPickMode(false);
+  function closeAllDrawers() {
     activeDrawer = null;
     drawerRenderer = null;
     const drw = document.getElementById('v10-drawer');
@@ -16799,11 +16563,11 @@ const V10Shell = (() => {
   }
 
   function openQuickDrop() {
-    openDrawer('quickdrop', '빠른 셀 배치', '', 'plus', (body) => {
+    openDrawer('quickdrop', '빠른 셀 배치 라이브러리', 'DRAG & DROP', 'plus', (body) => {
       body.innerHTML = `
         <div class="v10-card">
           <div class="v10-card-hdr"><span>설비 · 장애물 · 워크 즉시 배치</span></div>
-          <div class="v10-muted">배치를 누르면 작업 셀에 추가됩니다. 3D 화면에서 설비를 두 번 터치하면 위치와 치수를 조정할 수 있습니다.</div>
+          <div class="v10-muted">항목을 클릭하거나 3D 화면으로 드래그앤드롭하면 즉시 워크셀에 배치됩니다. 배치된 설비를 3D 화면에서 더블클릭하면 mm 단위 정밀 편집이 열립니다.</div>
           <div style="display:flex;flex-direction:column;gap:6px;">
             ${QUICK_ASSETS.map(a => `
               <div class="v10-check-item" draggable="true" data-qasset="${a.kind}" style="align-items:center;justify-content:space-between;cursor:grab;">
@@ -17415,7 +17179,7 @@ const PathTools = (() => {
         if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
         if (Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
       }, () => ({ targetLabel: getPickTargetLabel(), zOff: Number(cadCfg.standoff) || 0 }));
-      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 대상 위치를 터치하세요.`);
+      App.hint(`3D 표면 클릭 피킹 활성 [${getPickTargetLabel()}]: 마우스 자유 피킹 · Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅`);
     } else {
       Scene3D.setSurfacePickCallback(null);
     }
@@ -17556,26 +17320,26 @@ const PathTools = (() => {
     body.innerHTML = `
       <div class="v10-card">
         <div class="v10-card-hdr">
-          <span>표면 피킹</span>
+          <span>스마트 표면 클릭 피킹</span>
           <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
         </div>
-        <div class="v10-muted">원하는 위치를 터치하세요. 스냅을 켜면 면 중심·코너 또는 원기둥 중심을 선택합니다. Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
-        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '3D 표면 선택 종료' : '3D 표면 선택 시작'}</button><button class="v10-btn" data-action="snap" aria-pressed="${MobileEdition.snap}">면 중심·코너 스냅</button>
+        <div class="v10-muted">기본: <b>마우스 위치 자유 피킹</b> · <b>Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅</b> · Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
+        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '3D 표면 선택 종료' : '3D 표면 선택 시작'}</button>
         <div class="v10-grid2">
           <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
-            <div class="v10-pick-box-top"><span>P (프로그램 포인트)</span><span>${pIds.length}개${pIds.length ? '' : ''}</span></div>
+            <div class="v10-pick-box-top"><span>P (프로그램 포인트)</span><span>${pIds.length}개${pIds.length ? ' · 휠↕' : ''}</span></div>
             <div class="v10-pick-box-val">${pickTarget.pId ? `P[${pickTarget.pId}]${curP && curP.c ? ' ' + esc(curP.c) : ''}` : '없음'}</div>
             <div style="font-size:10px;color:var(--v10-text-muted);font-family:var(--v10-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curPDisp}</div>
           </div>
           <div class="v10-pick-box ${pickTarget.kind === 'PR' ? 'active-pr' : ''}" onclick="PathTools.selectPickKind('PR')" onwheel="PathTools.wheelPickTarget(event,'PR')" title="클릭해서 PR 목록 열기 · 마우스 휠로 PR 번호 전환">
-            <div class="v10-pick-box-top"><span>PR (프로그램 사용)</span><span>${prIds.length}개${prIds.length ? '' : ''}</span></div>
+            <div class="v10-pick-box-top"><span>PR (프로그램 사용)</span><span>${prIds.length}개${prIds.length ? ' · 휠↕' : ''}</span></div>
             <div class="v10-pick-box-val">${pickTarget.prId ? `PR[${pickTarget.prId}]${curPR && curPR.c ? ' ' + esc(curPR.c) : ''}` : '없음'}</div>
             <div style="font-size:10px;color:var(--v10-text-muted);font-family:var(--v10-mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${curPRDisp}</div>
           </div>
         </div>
         <div>
           <div style="font-size:10.5px;color:var(--v10-text-muted);margin-bottom:3px;">
-            ${activeListKind === 'P' ? `P 목록 (${esc(prog ? prog.name : '-')})` : `PR 목록 (${esc(prog ? prog.name : '-')})`} — 목록에서 선택한 뒤 3D 표면을 터치하세요.
+            ${activeListKind === 'P' ? `P 목록 (${esc(prog ? prog.name : '-')})` : `PR 목록 (${esc(prog ? prog.name : '-')})`} — 마우스 휠로 선택 후 3D 표면 클릭
           </div>
           <div id="v10-pick-list" class="v10-pick-list" onwheel="PathTools.wheelPickTarget(event,'${activeListKind}')">${listHtml}</div>
         </div>
@@ -17616,55 +17380,9 @@ const PathTools = (() => {
   };
 })();
 
-/* Dedicated touch client. The live Three.js viewport, iPendant LCD, controller,
-   kinematics, interpreter and specialist editors are the existing V10 instances. */
-const MobileEdition = (() => {
-  'use strict';
-  const get = id => document.getElementById(id);
-  const el = name => get('rg-' + name);
-  const root = get('rg'), sheet = el('sheet'), RC = RobotCtrl, s = RC.state;
-  const esc = V10Shell.escHtml;
-  const status = () => s.progStatus;
-  const running = () => status() === 'RUNNING';
-  const idle = () => status() === 'ABORTED' && !RC.manual && !RC.activeJog;
-  const selected = () => RC.programs[s.selProg];
-  const pane = () => root.dataset.tab;
-  const all = selector => Array.from(document.querySelectorAll(selector));
-  const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
-  const pressed = (node, on) => node.setAttribute('aria-pressed', String(!!on));
-  let snap = false, waypoints = false, saved = false, axis = 0, bank = 'basic', lastPaint = 0, dirtyUntil = 0;
-  let lastRunState, lastProgram, lastLine, lastPlay, lastTick = 0, jog = null;
-  let noticeTimer, sheetActions = [], lastCamera = 'iso', lastJointView = '';
-  const icons = {
-    down: 'm6 9 6 6 6-6', minus: 'M4 12h16', close: 'M5 5l14 14M5 19 19 5',
-    exit: 'M9 3v6H3M21 9h-6V3M3 15h6v6M15 21v-6h6',
-    sliders: 'M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10M8 4v4m9 2v4M6 16v4',
-    check: 'm4 12 5 5L20 6',
-    back: 'M10 5 3 12l7 7M3 12h18', next: 'M14 5 21 12l-7 7M21 12H3',
-    up: 'M5 10 12 3l7 7M12 3v18', lower: 'M5 14 12 21l7-7M12 21V3'
-  };
-  const icon = name => `<i data-symbol="${name}">${icons[name] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>` : V10Icons.svg(name, 22)}</i>`;
-  const speed = () => typeof RC.ovrdVal() === 'number' ? RC.ovrdVal() + '%' : RC.ovrdVal();
-  const coords = ['X','Y','Z','W','P','R'];
-  const axisLabel = i => s.coord === 'JOINT' ? 'J' + (i + 1) : coords[i];
-  function say(message) {
-    clearTimeout(noticeTimer);
-    text(el('notice'), message);
-    el('notice').hidden = !message;
-    noticeTimer = setTimeout(() => { el('notice').hidden = true; }, 2700);
-  }
-  function invalidate() { dirtyUntil = performance.now() + 300; }
-  function shouldRender(now) {
-    if (!el('stage').clientHeight || !el('stage').clientWidth || document.hidden) return false;
-    if (running() || RC.manual || RC.activeJog || PlcSim.state.run) invalidate();
-    if (now > dirtyUntil && now - lastPaint < 600) return false;
-    lastPaint = now;
-    return true;
-  }
-  function pixelRatio() {
-    return Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight)));
-  }
-  function zoom(aspect) { return Math.min(.92, aspect / .96); }
+// Shared by both mobile entry points. Never replace an existing program.
+const MobileDemo = (() => {
+  const RC = RobotCtrl, s = RC.state;
   function program(name, description = '') {
     const ts = RC.stamp();
     return { name, c: description, lines: [], points: {},
@@ -17693,541 +17411,305 @@ const MobileEdition = (() => {
     RC.save();
   }
 
-  function openSheet(title, rows, intro = '') {
-    stopJog();
-    text(el('title'), title);
-    sheetActions = [];
-    el('sheet-body').innerHTML = intro + rows.map(([label, action, detail, checked, cls]) => {
-      const key = sheetActions.push(action) - 1;
-      const state = checked == null ? '' : ` aria-pressed="${!!checked}"`;
-      return `<button data-choice="${key}" class="${cls || ''}"${state}><span>${esc(label)}${detail ? `<small>${esc(detail)}</small>` : ''}</span>${checked ? icon('check') : ''}</button>`;
-    }).join('');
-    el('sheet-body').scrollTop = 0;
-    if (!sheet.open) sheet.showModal();
-    invalidate();
-  }
-  function controller() {
-    const warn = s.activeAlarms.map(a => `<p>${esc(a.code)} · ${esc(a.text)}</p>`).join('');
-    const flip = fn => () => { fn(); TP.render(); controller(); };
-    openSheet('가상 컨트롤러', [
-      ['조작반 E-STOP' + (s.opEStop ? ' 해제' : ''), flip(() => RC.toggleEStop('OP')), '시뮬레이션 전용', s.opEStop, 'alarm'],
-      ['알람 리셋', flip(() => RC.reset()), '비상 정지를 해제한 뒤 리셋하세요.'],
-      ['수동 조작 준비', () => { if (!idle()) return say('먼저 실행을 중단하세요.'); RC.setMode('T1'); RC.setTP(true); TP.render(); say('T1 · TP ON'); }, 'T1 · TP ON으로 전환'],
-      ...['T1','T2','AUTO'].map(mode => [mode, flip(() => {
-        if (s.mode !== mode && !idle() && !confirm('현재 실행을 중단하고 모드를 바꿀까요?')) return;
-        RC.setMode(mode);
-      }), null, s.mode === mode]),
-      ['펜던트 스위치', flip(() => RC.setTP()), s.tpEnabled ? 'TP ON' : 'TP OFF', s.tpEnabled],
-      ['펜던트 E-STOP' + (s.eStop ? ' 해제' : ''), flip(() => RC.toggleEStop('TP')), '시뮬레이션 전용', s.eStop, 'alarm'],
-      ['가상 데드맨 자동 유지', flip(() => get('chk-auto-deadman').click()), null, s.autoDeadman],
-      ...(!s.autoDeadman ? [['데드맨 · ' + s.deadman, flip(() => RC.cycleDeadman()), 'OFF · MID · FULL']] : []),
-      ['알람 기록', () => { navigate('pendant'); TP.openScreen('ALARM', {view:'HIST'}); }]
-    ], warn);
-  }
-  function camera() {
-    const choices = { iso:'입체', front:'정면', top:'위', side:'측면', table:'작업대' };
-    const turn = direction => {
-      const {camState, updateCamera} = Scene3D.getInternals();
-      camState.yaw += direction * Math.PI / 6; updateCamera(); touchCamera();
-    };
-    openSheet('카메라 시점', [
-      ...Object.entries(choices).map(([id,label])=>[label,()=>setCamera(id),null,lastCamera===id]),
-      ['왼쪽으로 30° 회전',()=>turn(-1)], ['오른쪽으로 30° 회전',()=>turn(1)],
-      ['확대',()=>Scene3D.zoomBy(-.18)], ['축소',()=>Scene3D.zoomBy(.22)]
-    ], '<p>한 손가락으로 회전하고, 두 손가락으로 확대하거나 화면을 옮길 수 있어요.</p>');
-  }
-  function setCamera(id) {
-    Scene3D.setCameraPreset(id);
-    lastCamera = id;
-    text(el('camera-label'), ({iso:'ISO',front:'정면',top:'위',side:'측면',table:'작업대'})[id]);
-    invalidate();
-  }
-  function touchCamera() { lastCamera = ''; text(el('camera-label'), '시점'); invalidate(); }
-  function models() {
-    if (!idle()) return say('먼저 실행을 중단하세요.');
-    openSheet('로봇 기종', Object.values(Kinematics.MODELS).map(m => [
-      m.name, () => {
-        if (!idle() || m.id === s.robotModel) return;
-        App.setRobotModel(m.id); setCamera('iso'); sync(true);
-      }, `가반하중 ${m.payload} kg · 도달 거리 ${m.reach} mm`, m.id === s.robotModel
-    ]), '<p>기종을 바꾸면 원점 자세가 적용돼요. 프로그램과 작업 셀은 그대로 유지됩니다.</p>');
-  }
-  function programs() {
-    if (!idle()) return say('프로그램을 바꾸려면 먼저 중단하세요.');
-    const names = Object.keys(RC.programs).sort();
-    openSheet('프로그램 선택', [
-      ['새 프로그램', () => create(false)],
-      ['데모 추가', () => { loadExample(); navigate('run'); }, '현재 기종에 맞춘 5개 관절 동작'],
-      ...names.map(name => [name, () => { App.selectProgram(name); RC.save(); navigate('run'); },
-        `${RC.programs[name].lines.length}줄 · ${Object.keys(RC.programs[name].points).length}개 위치`, name === s.selProg])
-    ]);
-  }
-  function create(record) {
-    if (!idle()) return say('먼저 실행을 중단하세요.');
-    if (!s.tpEnabled) return controller();
-    openSheet('새 프로그램', [], `<label>프로그램 이름<input id="rg-new-name" maxlength="8" autocorrect="off" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="예: TEST_01"></label>
-      <p>영문자로 시작하는 영문, 숫자, 밑줄 1~8자</p><p class="validation" role="alert"></p>
-      <button class="accent" data-action="create">${record ? '만들고 현재 자세 기록' : '만들기'}</button>`);
-    const input = el('new-name');
-    const submit = () => {
-      const name = input.value.trim().toUpperCase();
-      const err = !/^[A-Z][A-Z0-9_]{0,7}$/.test(name) ? '이름 형식을 확인하세요.' : RC.programs[name] ? '이미 있는 이름입니다.' : '';
-      if (err) return text(sheet.querySelector('.validation'), err);
-      if (!idle() || !s.tpEnabled) { sheet.close(); return say('수동 모드에서 다시 시도하세요.'); }
-      sheet.close();
-      RC.programs[name] = program(name);
-      App.selectProgram(name);
-      if (record) appendPoint(selected());
-      else { navigate('pendant'); say(name + ' 생성 완료'); }
-      RC.save();
-    };
-    sheet.querySelector('[data-action=create]').onclick = submit;
-    input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
-    input.focus();
-  }
-  function appendPoint(p) {
-    if (!idle() || p !== selected() || p.attr.protect || !s.tpEnabled) return say('현재 프로그램을 수정할 수 없습니다.');
-    const i = addJoint(p, s.joints.map(n => +n.toFixed(3)), 20);
-    RC.refreshWaypoints(); RC.save(); TP.openScreen('EDIT', {prog:p.name});
-    say(`${p.name} · P[${i}] 기록 완료`);
-    sync(true);
-  }
-  function teach() {
-    if (!idle()) return say('먼저 실행을 중단하세요.');
-    if (!s.tpEnabled) return controller();
-    const p = selected();
-    openSheet('현재 관절 자세 기록', [
-      ...(p && !p.attr.protect ? [[p.name + '에 추가', () => appendPoint(p), '마지막 줄에 J 20% FINE 추가']] : []),
-      ['새 프로그램에 기록', () => create(true)]
-    ], `<p><code>${s.joints.map((v,i)=>`J${i+1} ${v.toFixed(2)}°`).join(' · ')}</code></p>`);
-  }
-  function play() {
-    if (running()) App.simPause();
-    else if (RC.fault() || s.eStop || s.opEStop) return controller();
-    else if (status() === 'PAUSED') {
-      // A resume must continue a partially interpolated motion. The desktop
-      // "run selected" button would abort it and start from line one.
-      RC.startRun(s.runKind); TP.render();
-    } else if (!selected()) return programs();
-    else if (!selected().lines.length) return say('비어 있는 프로그램입니다. 조그에서 자세를 기록하세요.');
-    else if (RC.activeJog || RC.manual) return say('수동 조작을 먼저 멈추세요.');
-    else V10Shell.runSelectedProgram();
-    sync(true);
-  }
-  function rate() {
-    const speed = get('sim-speed-mult');
-    openSheet('시뮬레이션 배속', [.5,1,2].map(n => [n + '×',()=>{speed.value=String(n);sync(true);},null,+speed.value===n]));
-  }
-  function runOptions() {
-    const loop = get('chk-loop');
-    openSheet('실행 옵션', [
-      ['한 줄씩 실행', ()=>TP.handleKey('STEP'), 'STEP', s.stepMode],
-      ['반복 실행', ()=>{loop.checked=!loop.checked;}, 'AUTO', loop.checked],
-      ['조작 속도 · ' + speed(), selectSpeed],
-      ['프로그램 편집', edit], ['현재 자세를 원점으로', home],
-      ['가상 컨트롤러',controller,`${s.mode} · TP ${s.tpEnabled?'ON':'OFF'}`],
-      ['자동 시작',()=>App.simPlay(),'RSR0001 / PNS0001'],
-      ['원점 프로그램 실행',()=>App.simHome(),'RSR0002 / PNS0002']
-    ]);
-  }
-  function home() {
-    if (!idle()) return say('먼저 실행을 중단하세요.');
-    if (confirm('로봇 자세와 부품 위치, 그리퍼 출력을 초기화할까요?')) { App.resetWorkcell(); RC.save(); }
-  }
-  function edit(){ navigate('pendant'); TP.openScreen('EDIT',{prog:s.selProg}); }
-  function selectSpeed() {
-    openSheet('조작 속도', [...RC.OVRD_STEPS].reverse().map(v=>[
-      typeof v === 'number' ? v+'%' : v, ()=>{s.ovrdIdx=RC.OVRD_STEPS.indexOf(v); TP.renderStatus(); RC.save();},null,RC.ovrdVal()===v
-    ]));
-    const active = sheet.querySelector('[aria-pressed=true]');
-    if (active) active.scrollIntoView({block:'center'});
-  }
-  function selectCoordinate() {
-    openSheet('조그 좌표계', [
-      ['JOINT','관절별 조작'], ['WORLD','로봇 기준'], ['TOOL','툴 기준'], ['USER','사용자 좌표'], ['JGFRM','조그 좌표']
-    ].map(([v,detail])=>[v,()=>{s.coord=v; TP.renderStatus(); RC.save(); sync(true);}, detail, s.coord===v]));
-  }
-  function viewOptions(){
-    const toggle = (id, label, fn) => [label, () => {fn();viewOptions();}, null, get(id).classList.contains('active')];
-    openSheet('표시 설정', [
-      toggle('v10-preview-btn','예상 경로',()=>PathTools.toggleMotionPreview()),
-      toggle('tb-trace','이동 궤적',()=>Scene3D.toggleOption('trace')),
-      ['교시점',()=>{Scene3D.toggleOption('waypoints');waypoints=!waypoints;viewOptions();},null,waypoints],
-      toggle('tb-frames','좌표계',()=>Scene3D.toggleOption('frames')),
-      toggle('tb-env','도달 범위',()=>Scene3D.toggleOption('envelope')),
-      toggle('tb-teachball','조그 볼',()=>Scene3D.toggleTeachBall()),
-      ['궤적 색상',()=>openSheet('궤적 색상',[['동작 유형','type'],['속도','speed'],['가속도','accel']].map(([label,mode])=>[label,()=>PathTools.setTraceMode(mode),null, Scene3D.getTraceColorMode()===mode]))],
-      ['궤적 지우기',()=>Scene3D.clearTrace()]
-    ]);
-  }
-  function help(){
-    openSheet('RoboGuide Mobile', [
-      ['프로그램 선택', programs], ['가상 컨트롤러', controller]
-    ], `<h3>시뮬레이션</h3><p>프로그램 이름을 누르면 선택 목록이 열립니다. 처음에는 DEMO_01을 실행해 보세요. 같은 버튼으로 일시정지하거나 이어서 실행할 수 있어요.</p>
-      <h3>3D 보기</h3><p>한 손가락으로 회전, 두 손가락으로 이동·확대합니다. 왼쪽 위에서 시점을 선택하고 오른쪽 위 버튼으로 발표 모드를 켜세요.</p>
-      <h3>조그·교시</h3><p>T1과 TP ON에서 SHIFT를 켜고 축을 선택합니다. − 또는 +를 누르는 동안 움직이고, 놓으면 멈춥니다. 기록은 현재 자세를 관절 위치로 추가합니다.</p>
-      <h3>펜던트</h3><p>화면 아래 기능을 직접 누르세요. 긴 행은 좌우로 스크롤하고 기본·숫자·기능 탭으로 키 그룹을 전환합니다.</p>
-      <h3>파일</h3><p>브라우저별로 데이터가 저장됩니다. 중요한 작업은 도구에서 JSON으로 백업하세요. 신뢰하는 파일만 여세요.</p>
-      <p>교육·시뮬레이션 전용입니다. 실제 로봇을 제어하지 않으며, 장비 호환성이나 안전을 보증하지 않습니다.</p>`);
-  }
-
-  // Softkeys remain wired to the existing TP. Only the hardware clusters are
-  // regrouped, without a scale transform or the 10-row desktop keypad.
-  const keyBanks = {
-    basic: ['SELECT','EDIT','DATA','MENU','FCTN','PREV','LEFT','UP','RIGHT','NEXT','ITEM','BACKSPACE','DOWN','ENTER','RESET'],
-    number:['7','8','9','UP','BACKSPACE','4','5','6','DOWN','ITEM','1','2','3','LEFT','RIGHT','0','.','MINUS_COMMA','PREV','ENTER'],
-    function:['SETUP','IO','STATUS','POSN','DISP','STEP','FWD','BWD','HOLD','RESET','SPD_DN','SPD_UP','COORD','MOVEMENU','DIAG_HELP','TOOL1','TOOL2','GROUP','INFO','PREV']
-  };
-  function keypad(next) {
-    bank = next;
-    all('[data-bank]').forEach(btn=>pressed(btn,btn.dataset.bank===bank));
-    const labels = {MINUS_COMMA:'− / ,', BACKSPACE:'지우기', MOVEMENU:'MOVE', DIAG_HELP:'DIAG', IO:'I/O', SPD_DN:'−%', SPD_UP:'+%',
-      LEFT:icon('back'), RIGHT:icon('next'), UP:icon('up'), DOWN:icon('lower')};
-    el('keys').innerHTML = keyBanks[bank].map(k=>`<button data-keypad="${k}" aria-label="${k}" class="${/^[\d.]$/.test(k)?'number':''}">${labels[k]||k}</button>`).join('');
-  }
-  function pendKey(k) {
-    if (/^[\d.]$/.test(k)) TP.handleNum(k);
-    else TP.handleKey(k);
-    if (TP.getAlphaEntry()) get('ma-input').focus();
-  }
-  function expandPendant(){ navigate('pendant'); root.classList.toggle('expanded'); }
-  function prepareJog(){
-    if (!idle()) return say('시뮬레이션을 먼저 중단하세요.');
-    if (RC.fault() || !RC.deadmanOk()) return controller();
-    if (!s.tpEnabled || s.mode==='AUTO') { RC.setMode('T1'); RC.setTP(true); TP.render(); say('수동 모드 · SHIFT를 켜세요.'); }
-    else TP.handleKey('SHIFT');
-  }
-  function stopJog(){
-    if (!jog) return;
-    const {key, pointerId} = jog;
-    jog = null;
-    key.classList.remove('held');
-    RC.stopJog();
-    if (pointerId != null && key.hasPointerCapture(pointerId)) key.releasePointerCapture(pointerId);
-    RC.save();
-    invalidate();
-  }
-  function bindJog(){
-    const start = (key, pointerId) => {
-      if (jog || pane()!=='jog' || !idle()) return;
-      if (!RC.canManualMove()) return say('수동 모드에서 SHIFT를 켜세요.');
-      jog = {key,pointerId};
-      if (pointerId!=null) { try { key.setPointerCapture(pointerId); } catch (_) {} }
-      key.classList.add('held');
-      RC.startJog(axis, Number(key.dataset.dir)); invalidate();
-    };
-    all('[data-dir]').forEach(key=>{
-      key.onpointerdown = e => {
-        if (e.button!==0 || !e.isPrimary) return;
-        e.preventDefault(); start(key,e.pointerId);
-      };
-      key.oncontextmenu = e => e.preventDefault();
-      key.onlostpointercapture = e => { if (jog?.pointerId===e.pointerId) stopJog(); };
-      key.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.stopPropagation(); e.preventDefault(); if (!e.repeat) start(key,null); } };
-      key.onkeyup = () => { if(jog?.key===key) stopJog(); };
-      key.onblur = stopJog;
-    });
-    addEventListener('pointermove',e=>{
-      if (!jog || jog.pointerId!==e.pointerId) return;
-      const r = jog.key.getBoundingClientRect();
-      if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) stopJog();
-    },true);
-    ['pointerup','pointercancel'].forEach(type=>addEventListener(type,e=>{
-      if (jog?.pointerId===e.pointerId) stopJog();
-    },true));
-    addEventListener('pointerdown',e=>{ if (jog && jog.pointerId!==e.pointerId) stopJog(); },true);
-    ['blur','orientationchange','pagehide','resize'].forEach(type=>addEventListener(type,stopJog));
-    function suspend(){
-      stopJog();
-      if (RC.activeJog || RC.manual || running()) RC.holdKey();
-      s.shiftKeyHeld=false; s.shiftLatched=false; RC.saveNow();
-    }
-    document.addEventListener('visibilitychange',()=>{if (document.hidden) suspend();else invalidate();});
-    addEventListener('pagehide',suspend);
-  }
-
-  function closePanels(){
-    V10Shell.closeAllDrawers();
-    if (get('lab-panel').classList.contains('visible')) App.toggleLabPanel();
-    el('panel').classList.remove('inspector');
-  }
-  function navigate(page){
-    stopJog(); say('');
-    if (page !== 'panel') closePanels();
-    if (page !== 'pendant') root.classList.remove('expanded');
-    if (pane()!==page && pane()==='jog') {s.shiftLatched=false;TP.renderStatus();}
-    root.dataset.tab=page;
-    all('[data-page]').forEach(key=>{
-      if (key.dataset.page===(page==='panel'?'tools':page)) key.setAttribute('aria-current','page');
-      else key.removeAttribute('aria-current');
-    });
-    if (page==='pendant') TP.render();
-    lastProgram=null; invalidate(); sync(true);
-  }
-  function showPanel(fn) {
-    closePanels(); fn(); navigate('panel');
-  }
-  function monitor(tab) {
-    showPanel(()=>{el('panel').classList.add('inspector'); App.switchInspTab(tab);});
-  }
-  function setupTools(){
-    const stopped = fn => () => idle() ? fn() : say('먼저 실행을 중단하세요.');
-    const groups = [
-      ['프로그램', [
-        ['목록·새 프로그램','folder',programs], ['펜던트 편집','pen',edit],
-        ['실행 옵션','sliders',runOptions], ['컨트롤러','cpu',controller]
-      ]],
-      ['작업 셀', [
-        ['기종 선택','arm',models], ['표시 설정','layers',viewOptions],
-        ['설비 편집','factory',()=>showPanel(()=>App.openWorkcellTab('objects'))],
-        ['그리퍼','claw',()=>showPanel(()=>App.openWorkcellTab('gripper'))],
-        ['3D CAD','cad',()=>showPanel(()=>App.openWorkcellTab('cad'))],
-        ['워크·제품','box',()=>showPanel(()=>App.openWorkcellTab('parts'))],
-        ['빠른 배치','plus',()=>showPanel(()=>V10Shell.openQuickDrop())],
-        ['표면 피킹','route',()=>showPanel(()=>PathTools.open())],
-        ['I/O·레지스터','activity',()=>monitor('io')], ['가상 PLC','cpu',()=>showPanel(()=>PlcSim.toggle(true))],
-        ['위치·이벤트','clock',()=>monitor('pos')], ['원점 복귀','home',home]
-      ]],
-      ['파일 · 시뮬레이션용',[
-        ['LS 가져오기','upload',stopped(()=>App.openImportLS())], ['LS 내보내기','download',()=>App.openExportLS()],
-        ['TP 가져오기','upload',stopped(()=>App.importTP())], ['TP 내보내기','download',()=>App.exportTP()],
-        ['TP 일괄 저장','folder',()=>App.exportAllTP()], ['워크셀 백업','download',()=>App.backupAll()],
-        ['백업 복원','upload',stopped(()=>App.restoreBackup())], ['화면 텍스트','file',()=>App.printScreen()]
-      ]],
-      ['교육·초기화',[
-        ['사용 안내','help',help], ['티칭 실습','grad',()=>showPanel(()=>App.toggleLabPanel()),'tb-lab'],
-        ['교육 샘플','file',stopped(()=>App.loadSamplePrograms())], ['공장 초기화','refresh',stopped(()=>App.resetDefaultPrograms())]
-      ]]
-    ];
-    for (const [title,rows] of groups) {
-      const h=document.createElement('h3'); text(h,title);
-      const list=document.createElement('div');list.className='rg-list';
-      for(const [label,ico,fn,id] of rows){
-        const b=document.createElement('button');b.innerHTML=icon(ico)+esc(label);
-        if(id) b.id=id;
-        b.onclick=fn;
-        list.append(b);
-      }
-      el('tool-list').append(h,list);
-    }
-  }
-  function updateLines(p) {
-    const key = p && [p.name,p.lines.length,p.attr?.modified].join('/');
-    const changed = lastProgram !== key;
-    if (changed) {
-      lastProgram=key;
-      el('lines').innerHTML = p ? p.lines.map(ln=>`<div>${esc(TP.lineText(ln,p))}</div>`).join('') : '';
-      lastLine = null;
-    }
-    const line = status()==='ABORTED' ? -1 : RC.ex.idx;
-    if (line === lastLine) return;
-    const list = el('lines');
-    list.querySelector('.current')?.classList.remove('current');
-    const node = list.children[line];
-    if(node) {
-      node.classList.add('current');
-      const offset = node.getBoundingClientRect().top - list.getBoundingClientRect().top;
-      if(offset<0 || offset+node.offsetHeight>list.clientHeight) list.scrollTop += offset - list.clientHeight/3;
-    } else list.scrollTop=0;
-    lastLine=line;
-  }
-  function sync(force = false) {
-    const now = performance.now();
-    if (!force && now - lastTick < 85) return;
-    lastTick=now;
-    const paused = status()==='PAUSED', fault=RC.fault();
-    const p = RC.getActiveProgram();
-    const runLabel = running() ? '일시정지' : s.stepMode ? '한 줄 실행' : paused ? '계속' : '실행';
-    if (lastPlay!==runLabel){
-      for(const b of all('#rg-stage [data-action=play], #rg-transport [data-action=play]')) b.innerHTML=icon(running()?'pause':'play')+runLabel;
-      lastPlay=runLabel;
-    }
-    if (lastRunState !== status()) { lastRunState=status(); invalidate(); }
-    text(el('model-name'), Kinematics.getModel().name);
-    text(el('program-name'), p?.name || '프로그램 선택');
-    const lineCount = p?.lines.length || 0;
-    const cursor = status()==='ABORTED' ? 0 : Math.min(RC.ex.idx+1,lineCount);
-    text(el('line-count'),cursor ? '프로그램 · '+cursor+' / '+lineCount : '프로그램');
-    text(el('cue'),!lineCount ? '기록된 동작 없음' :
-      (cursor ? cursor+' / '+lineCount+'행' : lineCount+'행')+' · '+speed()+' OVERRIDE');
-    text(el('state'), fault?'FAULT':running()?'RUN':paused?'HOLD':s.mode);
-    const mode = el('mode');
-    mode.dataset.state=fault?'alarm':running()?'running':paused?'hold':'ok';
-    mode.setAttribute('aria-label',running()?'실행 일시정지':'가상 컨트롤러 설정');
-    mode.dataset.action = running() ? 'play' : 'controller';
-    el('alert').hidden = !fault;
-    if(fault) text(el('alert'),s.activeAlarms[0].code+' · 알람 확인');
-    text(el('rate'),get('sim-speed-mult').value+'×');
-    const pad=n=>String(Math.floor(n)).padStart(2,'0');
-    const ct=s.cycleTime;
-    text(el('time'),pad(ct/60)+':'+pad(ct%60)+'.'+Math.floor(ct*10)%10);
-    const progress = status()==='ABORTED' ? 0 : ((RC.ex.idx+(RC.ex.motion ? Math.min(1,RC.ex.motion.t/RC.ex.motion.dur) : 0)) / (p?.lines.length || 1));
-    el('track').style.transform=`scaleX(${Math.min(1,progress)})`;
-    const position = RC.curTcp().p;
-    ['x','y','z'].forEach((key,i)=>text(el(key),position[i].toFixed(1)));
-    if (pane()==='run') {
-      updateLines(p);
-      const jointView = s.robotModel + s.joints.join('/');
-      if (lastJointView!==jointView){
-        s.joints.forEach((value,i)=>{
-          const row=el('joints').children[i];
-          const [min,max]=Kinematics.LIMITS[i];
-          text(row.lastChild,value.toFixed(1)+'°');
-          row.querySelector('i').style.left=100*(value-min)/(max-min)+'%';
-        });
-        lastJointView=jointView;
-      }
-    }
-    if(pane()==='jog'){
-      const joint = s.coord==='JOINT';
-      const pos=RC.curPoseIn();
-      const values = joint ? s.joints : (s.coord==='WORLD' ? RC.curPoseIn(0) : pos);
-      const manual = s.mode!=='AUTO' && s.tpEnabled;
-      text(el('arm'),manual?'SHIFT':'수동 전환');
-      pressed(el('arm'),manual && RC.isShift());
-      text(el('coord'),s.coord); text(el('speed'),speed());
-      const hint = !idle() && !jog ? '먼저 실행을 중단하세요.' : !manual ? '수동 전환을 눌러 T1 · TP ON으로 바꾸세요.' :
-        !RC.isShift() ? 'SHIFT를 켜고 조작할 축을 선택하세요.' :
-        `${axisLabel(axis)} · 누르면 이동하고 놓으면 멈춥니다.`;
-      const ref = s.coord==='TOOL'||s.coord==='JGFRM' ? '표시 UF'+s.uframe+' · ' : '';
-      text(el('jog-hint'),ref+hint);
-      for(const b of all('[data-axis]')){
-        const i=Number(b.dataset.axis);
-        pressed(b,axis===i); text(b.firstChild,axisLabel(i));
-        const value=joint ? values[i] : values[coords[i].toLowerCase()];
-        text(b.lastChild,value.toFixed(2)+(joint||i>=3?'°':' mm'));
-      }
-      for(const b of all('[data-dir]')) text(b,axisLabel(axis)+(b.dataset.dir==='1'?'  +':'  −'));
-    }
-    if(pane()==='pendant') {
-      pressed(root.querySelector('[data-keypad=SHIFT]'),RC.isShift());
-      const step = root.querySelector('[data-keypad=STEP]');
-      if(step) pressed(step,s.stepMode);
-    }
-  }
-
-  function bind() {
-    const actions = {
-      camera, models, controller, help, programs, rate, play, edit, teach,
-      snap:()=>{ snap=!snap; V10Shell.renderDrawer(); },
-      'run-options':runOptions, arm:prepareJog, coord:selectCoordinate, speed:selectSpeed,
-      focus:()=>{
-        stopJog();say('');
-        if (pane()==='panel') navigate('run');
-        root.classList.toggle('focus');
-      },
-      in:()=>Scene3D.zoomBy(-.18), out:()=>Scene3D.zoomBy(.22), fit:()=>setCamera('iso'),
-      abort:()=>{App.simStop(); say('실행 중단');}, close:()=>sheet.close()
-    };
-    document.addEventListener('click',e=>{
-      const b=e.target.closest('button');
-      if(!b || !(sheet.contains(b)||root.contains(b))) return;
-      const d=b.dataset;
-      if (d.choice!=null) { const fn=sheetActions[+d.choice]; sheet.close(); fn(); }
-      else if(d.action && actions[d.action]) actions[d.action]();
-      else if(d.page) navigate(d.page);
-      else if(d.axis!=null) { stopJog(); axis=Number(d.axis); }
-      else if(d.bank) keypad(d.bank);
-      else if(d.keypad) pendKey(d.keypad);
-      sync(true); invalidate();
-    });
-    sheet.addEventListener('click',e=>{
-      if(e.target!==sheet)return;
-      const r=sheet.getBoundingClientRect();
-      if(e.clientY<r.top || e.clientY>r.bottom || e.clientX<r.left || e.clientX>r.right) sheet.close();
-    });
-    // Keep keyboard navigation and text entry local; the original desktop
-    // listener also maps Tab, numbers, arrows and Space to controller keys.
-    sheet.addEventListener('keydown',e=>e.stopPropagation());
-    root.addEventListener('keydown',e=>{
-      if (e.target.closest('button') || e.key==='Tab') e.stopPropagation();
-    });
-    addEventListener('keydown',e=>{
-      if(sheet.open) return;
-      if(e.key==='Escape' && root.classList.contains('focus')) {root.classList.remove('focus'); e.stopImmediatePropagation();}
-    }, true);
-    bindJog();
-    ['pointerdown','pointerup','keydown','wheel','input','resize'].forEach(kind=>addEventListener(kind,invalidate,true));
-    get('canvas-container').addEventListener('pointermove',e=>{ if(e.buttons) touchCamera(); });
-    get('canvas-container').addEventListener('wheel',touchCamera);
-    get('lcd-inner').addEventListener('click',()=>{
-      if (TP.getAlphaEntry()) get('ma-input').focus();
-      sync(true);
-    });
-    new MutationObserver(()=>{
-      if(!get('vp-hint').classList.contains('flash')) return;
-      const value=get('vp-hint').textContent;
-      if(!/^(▶|RESET 완료|모드 전환|AUTO 모드:|T1 모드:|로봇 기종이)/.test(value)) say(value);
-    }).observe(get('vp-hint'),{childList:true});
-    const editorChanged = new MutationObserver(()=>{
-      const showing=el('panel').querySelector('.open,#lab-panel.visible');
-      if (showing && pane()!=='panel' && !root.classList.contains('focus')) navigate('panel');
-      else if(!showing && pane()==='panel' && !el('panel').classList.contains('inspector')) navigate('tools');
-    });
-    for (const id of ['wc-panel','plc-panel','v10-drawer','lab-panel']) editorChanged.observe(get(id),{attributes:true,attributeFilter:['class']});
-    const stage = el('stage');
-    new ResizeObserver(([entry])=>{
-      const {height,width} = entry.contentRect;
-      stage.classList.toggle('compact',height<280 || width<230);
-      stage.classList.toggle('minimal',height<165 || width<180);
-      stage.classList.toggle('tiny',height<95 || width<130);
-      invalidate();
-    }).observe(stage);
-    const viewport = window.visualViewport;
-    if(viewport) {
-      const reposition = () => {
-        const editing = document.activeElement?.matches('input,textarea');
-        if (editing && viewport.scale===1 && viewport.height<innerHeight-80) {
-          document.documentElement.style.setProperty('--h',viewport.height+'px');
-          document.documentElement.style.setProperty('--kbd',Math.max(0,innerHeight-viewport.offsetTop-viewport.height)+'px');
-          document.documentElement.style.setProperty('--vtop',viewport.offsetTop+'px');
-          root.style.top=viewport.offsetTop+'px';
-        } else {
-          document.documentElement.style.removeProperty('--h');
-          document.documentElement.style.removeProperty('--kbd');
-          document.documentElement.style.removeProperty('--vtop');
-          root.style.top='';
-        }
-      };
-      viewport.addEventListener('resize',reposition);
-      viewport.addEventListener('scroll',reposition);
-      document.addEventListener('focusout',()=>setTimeout(reposition,100));
-    }
-  }
-  function init(){
-    el('scene').append(get('viewport-wrap'));
-    el('lcd').append(get('lcd-inner'),get('m-alpha-bar'));
-    for (const id of ['wc-panel','plc-panel','v10-drawer','lab-panel','left-panel']) el('panel').append(get(id));
-    for (const node of all('#rg [data-symbol], #rg-sheet [data-symbol]')) node.outerHTML=icon(node.dataset.symbol);
-    el('axes').innerHTML=s.joints.map((_,i)=>`<button data-axis="${i}"><span></span><b></b></button>`).join('');
-    el('joints').innerHTML=s.joints.map((_,i)=>`<div>J${i+1}<span><i></i></span><b></b></div>`).join('');
-    setupTools(); keypad('basic');
-    try {
-      App.init();
-      if (!saved) loadExample();
-      PathTools.toggleMotionPreview(false);
-      Scene3D.toggleOption('waypoints');
-      setCamera('iso');
-      bind();
-      Scene3D.registerTickHook(()=>sync());
-      sync(true);
-      el('start').hidden=true;
-      const canvas=get('canvas-container').querySelector('canvas');
-      canvas.addEventListener('webglcontextlost',()=>{
-        RC.holdKey(); stopJog(); RC.saveNow();
-        text(el('start'),'3D 화면 연결이 끊겼습니다. 복구되지 않으면 브라우저에서 다시 여세요.');
-        el('start').hidden=false;
-      });
-      canvas.addEventListener('webglcontextrestored',()=>{el('start').hidden=true;invalidate();});
-    } catch(error) {
-      console.error(error);
-      text(el('start'),'3D 화면을 시작하지 못했습니다. WebGL을 지원하는 최신 Safari 또는 Chrome에서 다시 열어 주세요.');
-    }
-  }
-  return { init, get snap(){return snap;}, loaded:v=>{saved=v;}, pixelRatio, zoom, invalidate, shouldRender, expandPendant };
+  return { program, addJoint, loadExample };
 })();
-window.addEventListener('DOMContentLoaded', MobileEdition.init);
 
+
+window.addEventListener('DOMContentLoaded', () => {
+  let firstRun = false;
+  try { firstRun = localStorage.getItem('fanuc_rg_mobile_sim_v2') == null; } catch (_) {}
+  App.init();
+  if (firstRun && !Object.keys(RobotCtrl.programs).length) MobileDemo.loadExample();
+});
+
+
+
+/* ==================== v10-layout.js ==================== */
+/* Shared PC / touch workspace. The original controller, LCD and keyboard
+   stay mounted across drags, orientation changes and panel zoom. */
+const PendantLayout = (() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const app = id('app'), ws = id('workspace'), dock = id('tp-dock');
+  const viewport = id('viewport-wrap'), slider = id('tp-splitter'), lcdSlider = id('lcd-splitter');
+  const scroll = id('tp-scroll'), size = id('tp-size'), stage = id('ipendant-stage');
+  const big = id('big-lcd-host'), lcd = id('lcd-inner'), jump = id('tp-jump');
+  const pref = 'fanuc_rg_mobile_split_v1';
+  const ratios = Object.create(null);
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const px = n => Math.round(n) + 'px';
+  const separate = () => lcd.parentElement === id('big-lcd-size');
+  const only = () => app.classList.contains('tp-only');
+  let zoom = 1, bound = false, frame = 0, drag = null, keyTop = 0;
+  let primary, secondary;
+  function readSizes() {
+    try {
+      const values = JSON.parse(localStorage.getItem(pref));
+      for (const [key, value] of Object.entries(values || {})) {
+        if (Number.isFinite(value) && value > 0 && value < 1) ratios[key] = value;
+      }
+    } catch (_) { /* storage is optional */ }
+  }
+  function remember() {
+    try { localStorage.setItem(pref, JSON.stringify(ratios)); } catch (_) {}
+  }
+
+  // Reserve real CSS pixels for the scaled content. Transforms alone do
+  // not change layout size and can orphan the last keys on Safari.
+  function paintScaler(host, child, width, height, scale) {
+    host.style.width = Math.ceil(width * scale) + 'px';
+    host.style.height = Math.ceil(height * scale) + 'px';
+    child.style.transform = 'scale(' + scale + ')';
+  }
+  function fitLcd() {
+    if (!bound) return;
+    const expanded = separate();
+    const host = expanded ? big : id('tp-lcd');
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || (expanded && !h)) return;
+    let width = 640, height = 480;
+    let scale = w / width;
+    if (expanded) {
+      scale = Math.min(w / width, h / height);
+      if (only()) {
+        width = Math.max(width, Math.floor(w / scale));
+        height = Math.max(height, Math.floor(h / scale));
+      }
+      paintScaler(id('big-lcd-size'), lcd, width, height, scale * zoom);
+    } else {
+      host.style.height = Math.ceil(height * scale + 2) + 'px'; // LCD border
+      lcd.style.transform = 'scale(' + scale + ')';
+    }
+    lcd.style.width = width + 'px';
+    lcd.style.height = height + 'px';
+  }
+  function scrollsFirst(e) {
+    if (!bound) return false;
+    const port = separate() ? big : scroll;
+    if (port.scrollHeight <= port.clientHeight + 1) return false;
+    const rows = e.target.closest('.pn-s');
+    if (zoom <= 1 && rows && rows.scrollHeight > rows.clientHeight + 1) return false;
+    return true;
+  }
+  function updateJump() {
+    // A phone can show less than half the keyboard, even in landscape.
+    // Offer immediate access to its last row without requiring a precision pan.
+    const max = scroll.scrollHeight - scroll.clientHeight;
+    jump.hidden = max <= 2;
+    const back = scroll.scrollTop >= max - 2;
+    const keypad = !back && keyTop > 0 && scroll.scrollTop < keyTop - 2;
+    const label = back ? (separate() ? '위로' : 'LCD') : keypad ? '키패드' : '하단';
+    if (jump.textContent !== label) jump.textContent = label;
+    jump.dataset.to = back ? '0' : String(keypad ? keyTop : max);
+  }
+  // In native fullscreen Chromium can deliver a wheel event to the right
+  // panel without actually scrolling it. Route vertical wheel deltas to
+  // the physical keypad in this mode only; leave LCD lists and pinch alone.
+  function fullscreenWheel(e) {
+    if (!only() || !(document.fullscreenElement || document.webkitFullscreenElement)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) || scroll.scrollHeight <= scroll.clientHeight) return;
+    const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? scroll.clientHeight : 1;
+    e.preventDefault();
+    scroll.scrollTop += e.deltaY * unit;
+  }
+  function position(port) {
+    const maxY = port.scrollHeight - port.clientHeight;
+    return {x: port.scrollLeft + port.clientWidth / 2, w: port.scrollWidth,
+      y: port.scrollTop, h: port.scrollHeight, end: maxY > 1 && port.scrollTop >= maxY - 2};
+  }
+  function restore(port, old) {
+    if (old.w && old.w !== port.scrollWidth)
+      port.scrollLeft = old.x * port.scrollWidth / old.w - port.clientWidth / 2;
+    if (old.end) port.scrollTop = port.scrollHeight;
+    else if (old.h && old.h !== port.scrollHeight) port.scrollTop = old.y * port.scrollHeight / old.h;
+  }
+  function setGrip(grip, cfg) {
+    grip.hidden = !cfg;
+    if (!cfg) return;
+    grip.setAttribute('aria-orientation', cfg.vertical ? 'horizontal' : 'vertical');
+    for (const [name, value] of [['min',cfg.min],['max',cfg.max],['now',cfg.ratio]]) {
+      grip.setAttribute('aria-value' + name, String(Math.round(100 * value)));
+    }
+    grip.setAttribute('aria-valuetext', '앞 영역 ' + Math.round(cfg.ratio * 100) + '%');
+  }
+  function limits(name, space, minStart, minEnd, initial, vertical = false) {
+    const min = Math.min(.4, minStart / space);
+    const max = 1 - Math.min(.47, minEnd / space);
+    return {name, space, vertical, min, max, ratio:clamp(ratios[name] ?? initial, min, max)};
+  }
+  function arrange() {
+    const mobile = document.body.classList.contains('ui-mobile');
+    const stacked = document.body.classList.contains('ui-portrait') &&
+      (mobile || document.body.classList.contains('ui-tablet') && ws.clientWidth < 950);
+    const floating = dock.classList.contains('floating');
+    const visible = !floating && getComputedStyle(dock).display !== 'none' && getComputedStyle(viewport).display !== 'none' &&
+      (!mobile || only() || document.body.dataset.mtab === 'split');
+    ws.classList.toggle('stacked', !!visible && stacked);
+    primary = secondary = null;
+    if (visible) {
+      slider.hidden = false;
+      const tree = id('left-panel');
+      const offset = getComputedStyle(tree).position === 'absolute' ? 0 : tree.offsetWidth;
+      const space = Math.max(1, stacked ? ws.clientHeight - slider.offsetHeight :
+        ws.clientWidth - offset - slider.offsetWidth);
+      const key = only() ? 'only' : separate() ? 'zoom' : 'split';
+      if (stacked) {
+        primary = limits('tall-' + key, space, 110, 160, only() ? .46 : .39, true);
+        ws.style.setProperty('--upper-size', px(primary.ratio * space));
+        dock.style.width = '';
+      } else {
+        const compact = ws.clientHeight < 490 || space < 760;
+        const available = Math.max(0, scroll.clientHeight - 4);
+        const autoWidth = Math.min(available / stage.offsetHeight, separate() ? 1.85 : 1.12) * stage.offsetWidth + 2;
+        const initial = compact ? (separate() ? .61 : .53) : 1 - Math.max(320,autoWidth) / space;
+        primary = limits((compact ? 'small-' : 'wide-') + key, space,
+          separate() && !only() ? 260 : 148, compact ? 233 : 270, initial);
+        dock.style.width = px(space * (1 - primary.ratio));
+      }
+    } else if (floating) {
+      dock.style.width = px(Math.min(430, ws.clientWidth - 18));
+    } else {
+      dock.style.width = '';
+    }
+    setGrip(slider, primary);
+    if (app.classList.contains('tp-zoom')) {
+      lcdSlider.hidden = false;
+      const space = Math.max(1, viewport.clientWidth - lcdSlider.offsetWidth);
+      secondary = limits('lcd-' + (stacked ? 'tall' : 'wide'), space, 94, 155, space < 510 ? .24 : .31);
+      viewport.style.setProperty('--camera-size', px(space * secondary.ratio));
+    }
+    setGrip(lcdSlider, secondary);
+  }
+  function update() {
+    if (!bound || !ws.clientWidth || !ws.clientHeight) return;
+    const old = position(scroll), oldLcd = position(big);
+    fitLcd();
+    arrange();
+    fitLcd();
+    if (scroll.clientWidth && stage.offsetWidth) {
+      const scale = Math.min(2.4, (scroll.clientWidth - 2) / stage.offsetWidth) * zoom;
+      paintScaler(size, stage, stage.offsetWidth, stage.offsetHeight, scale);
+      keyTop = (stage.querySelector('.tp-lower-body').getBoundingClientRect().top -
+        stage.getBoundingClientRect().top) - 4;
+      restore(scroll,old);
+      updateJump();
+    }
+    if (separate()) restore(big,oldLcd);
+    const zoomBtn = id('tp-zoom-shortcut');
+    zoomBtn.classList.toggle('active', separate());
+    zoomBtn.setAttribute('aria-pressed', String(separate()));
+    id('tp-fit').textContent = Math.round(100 * zoom) + '%';
+    id('tp-smaller').disabled = zoom <= .52;
+    id('tp-larger').disabled = zoom >= 2.44;
+  }
+  function queue() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
+  }
+  function resetZoom() {
+    zoom = 1;
+    for (const port of [scroll,big]) port.scrollTop = port.scrollLeft = 0;
+  }
+  function scale(delta) {
+    if (!delta) resetZoom();
+    else zoom = clamp(Math.round(100 * (zoom + delta)) / 100, .52, 2.44);
+    update();
+  }
+  function apply(cfg, value) {
+    if (value == null) delete ratios[cfg.name];
+    else ratios[cfg.name] = clamp(value, cfg.min, cfg.max);
+    update();
+    remember();
+  }
+  function picker(grip, cfg) {
+    const popup = id('split-choices');
+    popup.querySelector('strong').textContent = only() ? 'LCD · 키패드' :
+      grip === slider ? '로봇 · 펜던트' : '로봇 · LCD';
+    popup.querySelectorAll('[data-ratio]').forEach(btn => {
+      const v = Number(btn.dataset.ratio);
+      const n = Math.round(100 * clamp(v, cfg.min, cfg.max));
+      if (v) btn.textContent = n + ' : ' + (100 - n);
+      btn.onclick = () => { popup.close(); apply(cfg, v || null); };
+    });
+    if (!popup.open) popup.showModal();
+  }
+  function stopDrag(cancel) {
+    if (!drag) return;
+    const {el, pointer, cfg, before, moved} = drag;
+    drag = null;
+    el.classList.remove('dragging');
+    if (el.hasPointerCapture(pointer)) el.releasePointerCapture(pointer);
+    if (cancel && moved) apply(cfg,before);
+    else if (moved) { update(); remember(); }
+  }
+  function bindGrip(el) {
+    let didDrag = false;
+    const config = () => el === slider ? primary : secondary;
+    const point = (e,cfg) => cfg.vertical ? e.clientY : e.clientX;
+    el.addEventListener('pointerdown', e => {
+      const cfg = config();
+      if (e.button !== 0 || !cfg || drag) return;
+      didDrag = false;
+      el.setPointerCapture(e.pointerId);
+      drag = {el, pointer:e.pointerId, cfg, start:point(e,cfg), before:ratios[cfg.name], moved:false};
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const {cfg, start} = drag;
+      const delta = point(e,cfg) - start;
+      if (!drag.moved && Math.abs(delta) < 4) return;
+      didDrag = drag.moved = true;
+      ratios[cfg.name] = clamp(cfg.ratio + delta / cfg.space, cfg.min, cfg.max);
+      queue();
+    });
+    for (const ev of ['pointerup','pointercancel','lostpointercapture']) {
+      el.addEventListener(ev, e => { if (drag && drag.pointer === e.pointerId) stopDrag(ev !== 'pointerup'); });
+    }
+    // Wait for click rather than pointerup. Otherwise the same touch can
+    // also tap a button in the dialog that just appeared underneath it.
+    el.addEventListener('click', () => {
+      if (!didDrag && !drag && config()) picker(el,config());
+    });
+    el.addEventListener('keydown', e => {
+      const cfg = config();
+      if (!cfg) return;
+      const step = e.shiftKey ? .1 : .025;
+      const choices = {ArrowUp:cfg.ratio-step, ArrowLeft:cfg.ratio-step, ArrowRight:cfg.ratio+step,
+        ArrowDown:cfg.ratio+step, Home:cfg.min, End:cfg.max, Enter:null};
+      if (e.key === ' ') picker(el,cfg);
+      else if (Object.hasOwn(choices,e.key)) apply(cfg,choices[e.key]);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+  function bind() {
+    if (bound) return;
+    bound = true;
+    readSizes();
+    bindGrip(slider); bindGrip(lcdSlider);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'split-choices';
+    dialog.setAttribute('aria-labelledby','split-heading');
+    dialog.innerHTML = '<form method="dialog"><strong id="split-heading"></strong><button aria-label="닫기">×</button></form>' +
+      '<div><button data-ratio=".32"></button><button data-ratio=".5"></button><button data-ratio=".68"></button></div>' +
+      '<button data-ratio="">기본 비율로 복귀</button>';
+    document.body.append(dialog);
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    jump.addEventListener('click', () => {
+      scroll.scrollTop = Number(jump.dataset.to);
+      updateJump();
+    });
+    scroll.addEventListener('scroll', updateJump, {passive:true});
+    scroll.addEventListener('wheel', fullscreenWheel, {passive:false});
+    window.addEventListener('blur', () => stopDrag(true));
+    window.addEventListener('resize', () => { stopDrag(true); if (dialog.open) dialog.close(); queue(); });
+    const ro = new ResizeObserver(queue);
+    for (const node of [ws,scroll,big,stage,id('left-panel')]) ro.observe(node);
+  }
+  return {bind, update, fitLcd, scale, resetZoom, scrollsFirst};
+})();
 
 </script>
 </body>

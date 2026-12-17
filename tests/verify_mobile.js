@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const { pathToFileURL }=require('node:url');
 const { chromium, webkit }=require('playwright');
-const file=path.join(__dirname,'../mobile/index.html');
+const file=path.join(__dirname,'../mobile/touch.html');
 const html=fs.readFileSync(file,'utf8');
 assert(!/<script\b[^>]+\bsrc\s*=/i.test(html));
 assert(html.includes("'fanuc_rg_mobile_sim_v2'"));

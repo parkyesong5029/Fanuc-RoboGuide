@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1492,7 +1492,7 @@
   body.ui-mobile[data-mtab="tp"] #left-panel,
   body.ui-mobile[data-mtab="tp"] #viewport-wrap,
   body.ui-mobile[data-mtab="tp"] #mobile-tools-sheet { display: none !important; }
-  body.ui-mobile[data-mtab="tp"] #tp-dock {
+  body.ui-mobile[data-mtab="tp"] #app:not(.tp-only) #tp-dock {
     display: flex !important; width: 100% !important; min-width: 0; flex: 1; border-left: none;
   }
 
@@ -1543,6 +1543,7 @@
 </style>
 </head>
 <body>
+<noscript><div class="preview-note">브라우저에서 실행해 주세요. iPhone의 파일·메일 미리 보기에서는 3D 시뮬레이터가 실행되지 않습니다. Safari에서 배포된 웹 주소를 여세요.</div></noscript>
 <div id="app">
   <div id="titlebar">
     <div class="brand-title">
@@ -1678,6 +1679,7 @@
     </div>
   </div>
 
+  <div id="rotate-tip">가로로 돌리면 로봇과 펜던트를 나란히 볼 수 있어요.</div>
   <div id="workspace">
     <div id="left-panel">
       <div class="panel-header"><span>셀 트리</span><span class="panel-meta">Workcell1</span></div>
@@ -1697,7 +1699,10 @@
     <div id="viewport-wrap">
       <div id="canvas-container"></div>
       <div id="v10-pick-hud" class="v10-pick-hud"></div>
-      <div id="big-lcd-host"></div>
+      <div id="lcd-splitter" class="pane-splitter" role="separator" tabindex="0"
+           aria-label="로봇과 확대 LCD 영역 조절" aria-controls="canvas-container big-lcd-host"
+           title="드래그로 확대 화면 조절 · 탭으로 비율 선택"><span></span></div>
+      <div id="big-lcd-host"><div id="big-lcd-size"></div></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
         <div class="hud-chip"><span class="tcp-label">TCP · WORLD</span><span id="hud-tcp-txt">-</span><span class="tcp-unit">mm</span></div>
@@ -1772,22 +1777,32 @@
     </div>
 
     <!-- RIGHT: AUTHENTIC FANUC R-30iB iPENDANT (A05B-2255-C101#EMH) -->
+    <div id="tp-splitter" class="pane-splitter" role="separator" tabindex="0"
+         aria-label="로봇과 펜던트 영역 조절" aria-controls="viewport-wrap tp-dock"
+         title="드래그로 영역 조절 · 탭으로 비율 선택"><span></span></div>
     <div id="tp-dock">
       <div class="tp-dock-bar">
         <span>iPendant <span class="panel-meta">R-30iB Plus</span></span>
         <div class="tp-dock-controls">
+          <button class="tp-dock-btn" id="tp-jump" aria-controls="tp-scroll" hidden>키패드</button>
+          <button class="tp-dock-btn" id="tp-zoom-shortcut" onclick="App.toggleZoom()" title="LCD 확대 / 복귀" aria-label="LCD 확대 / 복귀" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8 M10 6v8"/></svg>
+          </button>
           <label class="tp-mini-chk" title="Automatically hold Deadman switch when TP is ON for single-mouse operation">
             <input type="checkbox" id="chk-auto-deadman" checked> <span class="dm-full">Auto-Deadman</span><span class="dm-short">DM</span>
           </label>
           <button class="tp-dock-btn" id="tp-dock-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면)">⛶ 전체화면</button>
-          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP 전용</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(-0.08)" title="Zoom Out Pendant">−</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(0.08)" title="Zoom In Pendant">+</button>
+          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP<span> 전용</span></button>
+          <button class="tp-dock-btn" id="tp-smaller" onclick="App.scalePendant(-0.12)" title="펜던트 축소" aria-label="펜던트 축소">−</button>
+          <button class="tp-dock-btn" id="tp-fit" onclick="App.scalePendant(0)" title="기본 배율로 복귀" aria-label="펜던트 기본 배율로 복귀">100%</button>
+          <button class="tp-dock-btn" id="tp-larger" onclick="App.scalePendant(0.12)" title="펜던트 확대" aria-label="펜던트 확대">+</button>
           <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window" aria-label="펜던트 분리 또는 도킹"><span class="v10-ico" data-ico="popout"></span></button>
         </div>
       </div>
 
-      <div id="ipendant-stage">
+      <div id="tp-scroll" aria-label="펜던트 스크롤 영역" role="region">
+        <div id="tp-size">
+          <div id="ipendant-stage">
         <div class="tp-unit-wrap">
           <!-- Side Deadman 3-Position Switch -->
           <div class="deadman-bar mid" id="hw-deadman" title="3-Position Deadman Switch (Click to cycle: OFF / MID-ENABLED / FULL-FAULT)">
@@ -1983,6 +1998,8 @@
 
               <div class="mhe2-stamp">MHE2</div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -7337,7 +7354,7 @@ const TP = (() => {
         prHtml = `<div class="pn-p">${esc(pr)}</div>`;
       }
       html += `<div class="pn ${foc ? 'foc' : ''}" data-pane="${i}" style="left:${n === 2 ? i * 50 : 0}%;width:${n === 2 ? 50 : 100}%">
-        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '⊕ ☰ ⊞' : '⊞'}</span></div>
+        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '<span data-act="magnify" title="LCD 확대 / 복귀">⊕</span> ☰ ⊞' : '⊞'}</span></div>
         <div class="pn-s scr-${p.scr.toLowerCase()}" id="pn-s-${i}">${body}</div>
         ${prHtml}
       </div>`;
@@ -7643,6 +7660,7 @@ const TP = (() => {
     if (act === 'next') { handleKey('NEXT'); return; }
     if (act === 'menu') { handleKey('MENU'); return; }
     if (act === 'kb') { kbPress(t.dataset.c); return; }
+    if (act === 'magnify') { App.toggleZoom(); return; }
     if (act === 'focus') { setFocus(+t.dataset.pane); return; }
     if (t.dataset.f) {
       const pEl = t.closest('.pn'); const pi = pEl ? +pEl.dataset.pane : ui.focus;
@@ -10146,8 +10164,6 @@ const Lab = (() => {
 const App = (() => {
   let inspTab = 'pos';
   const logs = [];
-  let tpScale = 1.0;
-  let zoom = false;
   let hintTimer = null;
   const RC = RobotCtrl;
 
@@ -10833,37 +10849,8 @@ const App = (() => {
 
   // ------------------------------------------------------------ layout / view modes / scaling
   let view = 'normal';      // normal | zoom (3D + big TP) | only (pendant only)
-  let userScale = null;     // manual +/- scale in normal mode
-  let bigMul = 1;           // manual +/- factor in big modes
   function fitLcd() {
-    const inner = document.getElementById('lcd-inner'); if (!inner) return;
-    const host = inner.parentElement;
-    const w = host.clientWidth, h = host.clientHeight;
-    if (host.id === 'big-lcd-host') {
-      if (view === 'only' && w > 80 && h > 80) {
-        const sc = Math.max(0.22, Math.min(w / 640, h / 480));
-        const vw = Math.max(640, Math.round(w / sc));
-        const vh = Math.max(480, Math.round(h / sc));
-        inner.style.width = vw + 'px';
-        inner.style.height = vh + 'px';
-        inner.style.transform = `scale(${sc})`;
-        inner.style.left = '0px';
-        inner.style.top = '0px';
-      } else {
-        inner.style.width = '640px';
-        inner.style.height = '480px';
-        const sc = Math.max(0.22, Math.min((w - 12) / 640, (h - 12) / 480));
-        inner.style.transform = `scale(${sc})`;
-        inner.style.left = Math.max(0, (w - 640 * sc) / 2) + 'px';
-        inner.style.top = Math.max(0, (h - 480 * sc) / 2) + 'px';
-      }
-    } else {
-      inner.style.width = '640px';
-      inner.style.height = '480px';
-      const sc = w / 640;
-      host.style.height = (480 * sc) + 'px';
-      inner.style.transform = `scale(${sc})`; inner.style.left = '0px'; inner.style.top = '0px';
-    }
+    PendantLayout.fitLcd();
   }
   function setView(v, force) {
     if (v === view && !force) v = 'normal';
@@ -10873,26 +10860,22 @@ const App = (() => {
     app.classList.toggle('tp-only', v === 'only');
     const big = v !== 'normal';
     const inner = document.getElementById('lcd-inner');
-    (big ? document.getElementById('big-lcd-host') : document.getElementById('tp-lcd')).appendChild(inner);
+    (big ? document.getElementById('big-lcd-size') : document.getElementById('tp-lcd')).appendChild(inner);
     const tbZ = document.getElementById('tb-zoom'); if (tbZ) tbZ.classList.toggle('active', v === 'zoom');
     const tbO = document.getElementById('tb-only'); if (tbO) tbO.classList.toggle('active', v === 'only');
     const dkO = document.getElementById('tp-dock-only-btn');
     if (dkO) {
       dkO.classList.toggle('active', v === 'only');
-      dkO.textContent = v === 'only' ? '✕ TP 전용 해제' : 'TP 전용';
+      dkO.innerHTML = v === 'only' ? '✕ <span>TP 전용 </span>해제' : 'TP<span> 전용</span>';
     }
     const mtO = document.getElementById('mt-only-btn'); if (mtO) mtO.classList.toggle('primary', v === 'only');
     const dock = document.getElementById('tp-dock');
     if (big) {
       dock.classList.remove('hidden', 'floating');
       const tbTp = document.getElementById('tb-tp-toggle'); if (tbTp) tbTp.classList.add('active');
-      if (isTabbedUI() && v === 'only' && mobileTab !== 'tp') {
-        mobileTab = 'tp';
-        document.body.setAttribute('data-mtab', 'tp');
-        document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === 'tp'));
-      }
+      if (isTabbedUI()) activateTab(v === 'only' ? 'tp' : 'split');
     }
-    bigMul = 1;
+    PendantLayout.resetZoom();
     layoutPendant();
     requestAnimationFrame(() => { layoutPendant(); setTimeout(layoutPendant, 60); });
     hint(v === 'zoom' ? 'TP 확대: 왼쪽 3D · 가운데 큰 화면(클릭 가능) · 오른쪽 키패드. 같은 버튼을 다시 누르면 원래대로.'
@@ -10975,19 +10958,22 @@ const App = (() => {
     try { localStorage.setItem('fanuc_rg_device_mode', deviceMode); } catch (_) {}
     const sel = document.getElementById('ui-device-mode');
     if (sel && sel.value !== deviceMode) sel.value = deviceMode;
-    userScale = null;
+    PendantLayout.resetZoom();
     applyDeviceLayout();
     if (!silent) {
       const names = { auto: '자동 감지', pc: 'PC', tablet: '태블릿', mobile: '모바일' };
       hint(`화면 모드: ${names[deviceMode]} (현재 ${names[activeDevice]} 레이아웃)`);
     }
   }
-  function setMobileTab(tab) {
-    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
-    if (view !== 'normal' && tab !== 'tp') setView('normal', true);
+  function activateTab(tab) {
     mobileTab = tab;
     document.body.setAttribute('data-mtab', tab);
     document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+  }
+  function setMobileTab(tab) {
+    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
+    if (view === 'zoom' || (view === 'only' && tab !== 'tp')) setView('normal', true);
+    activateTab(tab);
     if (tab === 'tp' || tab === 'split') {
       const dock = document.getElementById('tp-dock');
       if (dock) { dock.classList.remove('hidden', 'floating'); }
@@ -11021,10 +11007,7 @@ const App = (() => {
     document.body.classList.toggle('ui-mobile', activeDevice === 'mobile');
     document.body.classList.toggle('ui-portrait', isPort);
     document.body.classList.toggle('ui-landscape', !isPort);
-    document.body.setAttribute('data-mtab', mobileTab);
-    document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === mobileTab));
-
-    if (activeDevice === 'mobile' && isPort && view === 'zoom') setView('normal', true);
+    activateTab(view === 'zoom' ? 'split' : mobileTab);
 
     const lp = document.getElementById('left-panel');
     const bd = document.getElementById('drawer-backdrop');
@@ -11042,91 +11025,11 @@ const App = (() => {
     requestAnimationFrame(() => { layoutPendant(); fitLcd(); });
   }
 
-  function pendantNat() {
-    const u = document.querySelector('.tp-unit-wrap');
-    const uw = (u && u.offsetWidth > 100) ? u.offsetWidth : 416;
-    const uh = (u && u.offsetHeight > 200) ? u.offsetHeight : 760;
-    return { w: uw + 24, h: uh + 20 };
-  }
   function layoutPendant() {
-    const dock = document.getElementById('tp-dock');
-    if (!dock || dock.classList.contains('hidden')) { fitLcd(); return; }
-    const ws = document.getElementById('workspace');
-    const stage = document.getElementById('ipendant-stage');
-    const W = ws.clientWidth;
-    const H = (dock.classList.contains('floating') ? dock.clientHeight : ws.clientHeight) - 34;
-    const n = pendantNat();
-    const isPort = window.innerHeight >= window.innerWidth;
-    let sc;
-
-    if (isTabbedUI()) {
-      if (view === 'only') {
-        if (isPort) {
-          const aw = Math.max(260, (dock.clientWidth || W) - 12);
-          const ah = Math.max(220, (dock.clientHeight || ws.clientHeight * 0.54) - 38);
-          sc = Math.min(1.45, aw / n.w, ah / n.h) * bigMul;
-          sc = Math.max(0.45, Math.min(1.8, sc));
-          dock.style.width = '';
-        } else {
-          sc = Math.min(H / n.h, (W * 0.44) / n.w, 1.8) * bigMul;
-          sc = Math.max(0.42, sc);
-          dock.style.width = Math.ceil(n.w * sc + 12) + 'px';
-        }
-      } else if (mobileTab === 'tp') {
-        const aw = Math.max(260, (dock.clientWidth || W) - 10);
-        const ah = Math.max(260, (dock.clientHeight || ws.clientHeight) - 38);
-        sc = userScale != null ? userScale : Math.min(1.35, aw / n.w, ah / n.h);
-        sc = Math.max(0.55, Math.min(2.0, sc));
-        dock.style.width = '';
-      } else if (mobileTab === 'split') {
-        if (isPort) {
-          const aw = Math.max(260, (dock.clientWidth || W) - 12);
-          sc = userScale != null ? userScale : Math.min(1.15, aw / n.w);
-          sc = Math.max(0.58, Math.min(1.8, sc));
-          dock.style.width = '';
-        } else {
-          sc = userScale != null ? userScale : Math.min(0.9, (W * 0.50) / n.w);
-          sc = Math.max(0.45, Math.min(1.5, sc));
-          dock.style.width = Math.ceil(n.w * sc + 12) + 'px';
-        }
-      } else {
-        fitLcd();
-        return;
-      }
-    } else if (activeDevice === 'tablet') {
-      const narrow = W < 520;
-      if (view === 'normal') {
-        const maxFrac = narrow ? 0.46 : 0.46;
-        sc = userScale != null ? userScale : Math.min(1.05, H / n.h, (W * maxFrac) / n.w);
-      } else {
-        const maxFrac = view === 'only' ? (narrow ? 0.43 : 0.42) : 0.35;
-        sc = Math.min(H / n.h, (W * maxFrac) / n.w, 2.2) * bigMul;
-      }
-      sc = Math.max(0.25, sc);
-      dock.style.width = Math.ceil(n.w * sc + (narrow ? 6 : 14)) + 'px';
-    } else {
-      if (view === 'normal') {
-        sc = userScale != null ? userScale : Math.min(1.1, H / n.h);
-        sc = Math.min(sc, (W * 0.62) / n.w);
-      } else {
-        sc = Math.min(H / n.h, (W * (view === 'only' ? 0.42 : 0.34)) / n.w, 2.4) * bigMul;
-      }
-      sc = Math.max(0.4, sc);
-      dock.style.width = Math.ceil(n.w * sc + 16) + 'px';
-    }
-
-    tpScale = sc;
-    dock.style.minWidth = '0';
-    stage.style.transform = `scale(${sc.toFixed(4)})`;
-    stage.style.height = Math.ceil(n.h * sc) + 'px';
-    fitLcd();
+    PendantLayout.update();
   }
   function autoScalePendant() { layoutPendant(); }
-  function scalePendant(d) {
-    if (view === 'normal') userScale = Math.max(0.25, Math.min(2.4, tpScale + d));
-    else bigMul = Math.max(0.5, Math.min(1, bigMul + d));
-    layoutPendant();
-  }
+  function scalePendant(d) { PendantLayout.scale(d); }
   function toggleCellBrowser(force) {
     const lp = document.getElementById('left-panel');
     const willOpen = typeof force === 'boolean' ? force : lp.classList.contains('collapsed');
@@ -11136,8 +11039,18 @@ const App = (() => {
     if (bd) bd.classList.toggle('open', activeDevice === 'tablet' && willOpen);
     setTimeout(autoScalePendant, 30);
   }
-  function toggleTeachPendant() { const d = document.getElementById('tp-dock'); d.classList.toggle('hidden'); document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden')); setTimeout(autoScalePendant, 30); }
-  function toggleTPFloat() { document.getElementById('tp-dock').classList.toggle('floating'); setTimeout(autoScalePendant, 30); }
+  function toggleTeachPendant() {
+    if (view !== 'normal') setView('normal', true);
+    const d = document.getElementById('tp-dock');
+    d.classList.toggle('hidden');
+    document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden'));
+    layoutPendant();
+  }
+  function toggleTPFloat() {
+    if (view !== 'normal') setView('normal', true);
+    document.getElementById('tp-dock').classList.toggle('floating');
+    layoutPendant();
+  }
   function toggleLabPanel() { const p = document.getElementById('lab-panel'); p.classList.toggle('visible'); document.getElementById('tb-lab').classList.toggle('active', p.classList.contains('visible')); }
 
   function runAutoProgram(pair, label, allowResume) {
@@ -12185,11 +12098,16 @@ const App = (() => {
       };
       b.addEventListener('contextmenu', e => e.preventDefault());
       b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+      b.addEventListener('lostpointercapture', stop);
     });
     const lcd = document.getElementById('lcd-inner');
     lcd.addEventListener('click', e => TP.onLcdClick(e, false));
     lcd.addEventListener('dblclick', e => TP.onLcdClick(e, true));
-    lcd.addEventListener('wheel', e => TP.onLcdWheel(e), { passive: false });
+    lcd.addEventListener('wheel', e => {
+      // The panel owns wheel/pan when magnified. Keep the normal iPendant
+      // cursor wheel in long lists, and don't consume browser zoom.
+      if (!e.ctrlKey && !e.metaKey && !PendantLayout.scrollsFirst(e)) TP.onLcdWheel(e);
+    }, { passive: false });
     const lsMain = document.getElementById('ls-main');
     if (lsMain) {
       lsMain.addEventListener('scroll', e => {
@@ -12255,6 +12173,9 @@ const App = (() => {
       }
     }, true);
     window.addEventListener('keydown', e => {
+      if (e.target.closest?.('.pane-splitter, #split-choices, .tp-dock-controls')) {
+        if (['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter','Escape',' '].includes(e.key)) return;
+      }
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'Escape' && wcState.drawActive) { e.preventDefault(); wcStopDraw(); renderWorkcellEditor(); return; }
       if (e.key === 'Delete' && wcState.open && wcState.tab === 'objects' && wcState.selObjId && !TP.alphaActive) { e.preventDefault(); wcDelSel(); return; }
@@ -12297,7 +12218,7 @@ const App = (() => {
     const onFsChange = () => { updateFullscreenUI(); setTimeout(() => { updateFullscreenUI(); applyDeviceLayout(); }, 80); };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
-    new ResizeObserver(() => fitLcd()).observe(document.getElementById('big-lcd-host'));
+    if (!document.getElementById('rg')) PendantLayout.bind();
   }
 
   function reloadApp() {

@@ -13,7 +13,8 @@ const JS_ORDER = [
   'v10-robot.js',
   'v10-shell.js',
   'v10-path-tools.js',
-  'v10-register-export.js'
+  'v10-register-export.js',
+  'v10-layout.js'
 ];
 
 function safeInlineScript(code) {
@@ -28,7 +29,7 @@ function build() {
   const threeCode = safeInlineScript(fs.readFileSync(THREE_PATH, 'utf8'));
 
   const cssPath = path.join(V10_DIR, 'v10-styles.css');
-  const v10Css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : '';
+  const v10Css = fs.readFileSync(cssPath, 'utf8') + '\n' + fs.readFileSync(path.join(V10_DIR, 'v10-layout.css'), 'utf8');
 
   const drawersPath = path.join(V10_DIR, 'v10-drawers.html');
   const v10Drawers = fs.existsSync(drawersPath) ? fs.readFileSync(drawersPath, 'utf8') : '';

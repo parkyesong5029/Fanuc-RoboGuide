@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1500,7 +1500,7 @@
   body.ui-mobile[data-mtab="tp"] #left-panel,
   body.ui-mobile[data-mtab="tp"] #viewport-wrap,
   body.ui-mobile[data-mtab="tp"] #mobile-tools-sheet { display: none !important; }
-  body.ui-mobile[data-mtab="tp"] #tp-dock {
+  body.ui-mobile[data-mtab="tp"] #app:not(.tp-only) #tp-dock {
     display: flex !important; width: 100% !important; min-width: 0; flex: 1; border-left: none;
   }
 
@@ -2119,9 +2119,214 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 #reg-export-save:not(:disabled) { background: var(--v10-accent); color: var(--v10-accent-fg); }
 #reg-export-save:disabled { opacity: .5; cursor: not-allowed; }
 
+/* Shared classic layout. Keep the operator ribbon and the original physical
+   pendant. Only the work surfaces should scroll, never the browser shell. */
+:root {
+  --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
+  --grip:14px;
+}
+#app { padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); overflow:hidden; }
+#app > #titlebar, #app > #statusbar { flex-shrink:0; }
+#app select { color-scheme:dark; }
+body.theme-light #app select { color-scheme:light; }
+#app #ui-device-mode, #app .tb-select, #app .op-mode {
+  -webkit-appearance:none; appearance:none;
+  color:var(--v10-text); background-color:var(--v10-bg);
+  background-image:linear-gradient(45deg,transparent 50%,var(--v10-text-muted) 50%),
+    linear-gradient(135deg,var(--v10-text-muted) 50%,transparent 50%);
+  background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;
+  background-size:4px 4px; background-repeat:no-repeat; padding-right:21px;
+}
+#app .menu-dropdown { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 44px); overflow:auto; }
+#app .menu-item:last-child .menu-dropdown { left:auto; right:0; }
+#rotate-tip { display:none; }
+@media (max-width:949px) {
+  body.ui-tablet.ui-portrait #app:not(.tp-only) #rotate-tip {
+    display:block; padding:5px 4px; text-align:center; color:var(--v10-text-muted);
+    border-bottom:1px solid var(--v10-border); font-size:12px;
+  }
+}
+#workspace, #viewport-wrap, #tp-dock { min-width:0; min-height:0; }
+#workspace.stacked { flex-direction:column; }
+#app #workspace.stacked #viewport-wrap {
+  flex:0 0 var(--upper-size,39%) !important; width:100%; min-height:0 !important;
+}
+#app #workspace.stacked #tp-dock {
+  flex:1 1 0 !important; width:100%; min-height:0; border:0;
+}
+.pane-splitter {
+  box-sizing:border-box; position:relative; z-index:24; flex:0 0 var(--grip);
+  width:var(--grip); display:flex; align-items:center; justify-content:center;
+  background:var(--v10-surface); border-inline:1px solid var(--v10-border);
+  color:var(--v10-text-muted); cursor:col-resize; touch-action:none;
+  -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none;
+}
+.pane-splitter[hidden], #app:not(.tp-zoom) #lcd-splitter { display:none; }
+.pane-splitter span {
+  position:relative; display:block; background:currentColor; border-radius:3px;
+  width:4px; height:42px; flex:none; pointer-events:none;
+}
+.pane-splitter::before { content:""; position:absolute; inset:0 -4px; }
+.pane-splitter:hover, .pane-splitter:focus-visible, .pane-splitter.dragging {
+  background:var(--v10-selection); color:var(--v10-mark); outline:none;
+}
+.pane-splitter:focus-visible { outline:2px solid var(--v10-mark); outline-offset:-2px; }
+#workspace.stacked #tp-splitter {
+  width:100%; height:var(--grip); cursor:row-resize; border:0; border-block:1px solid var(--v10-border);
+}
+#workspace.stacked #tp-splitter span { transform:rotate(90deg); }
+#workspace.stacked #tp-splitter::before { inset:-4px 0; }
+#split-choices {
+  color:var(--v10-text); background:var(--v10-surface); border:1px solid var(--v10-border-strong);
+  box-shadow:var(--v10-shadow); border-radius:7px; padding:12px 16px 16px;
+  width:min(314px,90%); font:500 15px var(--v10-font);
+}
+#split-choices::backdrop { background:#090b0d80; }
+#split-choices form, #split-choices div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#split-choices form { margin-bottom:10px; }
+#split-choices button {
+  flex:1; height:44px; border:1px solid var(--v10-border-strong); background:var(--v10-surface-2);
+  border-radius:4px; color:inherit; cursor:pointer; font:600 14px var(--v10-font);
+}
+#split-choices form button { flex:0 0 44px; font-size:22px; background:none; border:0; }
+#split-choices button[data-ratio=""] { margin-top:8px; width:100%; color:var(--v10-mark); }
+#split-choices button:hover { background:var(--v10-surface-3); }
+#app.tp-zoom #canvas-container { width:var(--camera-size,30%); border-right:0; }
+#app.tp-zoom #lcd-splitter { position:absolute; z-index:32; inset:0 auto 0 var(--camera-size,30%); }
+#app.tp-zoom #big-lcd-host { left:calc(var(--camera-size,30%) + var(--grip)); }
+#app.tp-zoom .vp-hint-bottom { width:calc(var(--camera-size,30%) - 16px); }
+#app #big-lcd-host { padding:0; }
+#app:is(.tp-zoom,.tp-only) #big-lcd-host { display:flex; }
+#big-lcd-host, #tp-scroll {
+  overflow:auto; touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  scrollbar-color:var(--v10-border-strong) transparent; overflow-anchor:none;
+}
+#big-lcd-size, #tp-size {
+  flex:none; position:relative; overflow:hidden; overflow:clip; margin-inline:auto;
+}
+#big-lcd-size { margin-block:auto; }
+#app #lcd-inner, #app #tp-lcd, #app #ipendant-stage, #app .pn-s {
+  touch-action:pan-x pan-y pinch-zoom; overscroll-behavior:auto;
+}
+#app #tp-dock { overflow:hidden; min-width:0; border-left:0; container-type:inline-size; }
+#app #tp-dock.floating { top:calc(var(--safe-t) + 44px); right:calc(var(--safe-r) + 8px); bottom:calc(var(--safe-b) + 8px); }
+#tp-scroll { flex:1; min-height:0; width:100%; }
+#tp-size #ipendant-stage { width:440px; padding:8px 12px 14px; transform-origin:0 0; }
+#app #tp-dock .tp-dock-bar {
+  justify-content:flex-start; overflow:auto hidden; gap:3px; padding:0 5px;
+  overscroll-behavior-x:contain; scrollbar-width:none;
+}
+#app #tp-dock .tp-dock-bar::-webkit-scrollbar { display:none; }
+#app .tp-dock-controls { margin-inline:auto 0; }
+#app #tp-dock .tp-dock-btn { min-height:25px; }
+#app #tp-dock .tp-dock-btn:disabled { opacity:.45; }
+#app #tp-zoom-shortcut { line-height:0; }
+#app #tp-smaller, #app #tp-larger { font:600 16px/1 var(--v10-font); min-width:27px; }
+#app #tp-fit { font:600 11px/1 var(--v10-mono); min-width:43px; }
+#app #tp-jump { color:var(--v10-mark); min-width:47px; }
+#app.tp-only #tp-dock .tp-dock-controls :is(#tp-smaller,#tp-fit,#tp-larger,#tp-jump:not([hidden])) { display:block !important; }
+#app.tp-only #tp-dock #tp-dock-only-btn { order:-1; }
+#app.tp-only #tp-dock #tp-dock-fs-btn { order:1; }
+#app #tp-dock #tp-jump[hidden] { display:none !important; }
+@container (max-width:515px) {
+  #app #tp-dock .tp-dock-bar > span { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-full { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:inline; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; gap:3px; }
+}
+@container (max-width:353px) {
+  #app #tp-dock .tp-dock-controls { gap:2px; }
+  #app #tp-dock .tp-dock-btn, #app #tp-dock .tp-mini-chk { padding:1px 4px; }
+  #app #tp-dock .tp-mini-chk input { margin:0; }
+}
+@container (max-width:300px) {
+  #app #tp-dock .tp-dock-btn[onclick*="toggleTPFloat"] { display:none; }
+  #app #tp-dock .tp-mini-chk .dm-short { display:none; }
+  #app #tp-dock .tp-dock-bar { padding-inline:2px; }
+  #app #tp-dock .tp-dock-controls { gap:1px; }
+}
+.preview-note {
+  position:fixed; inset:0; z-index:9999; padding:30vh 8vw 0;
+  font:500 17px/1.6 var(--v10-font); color:var(--v10-text); background:var(--v10-bg);
+}
+@media (pointer:coarse) {
+  :root { --grip:24px; }
+  #app #tp-dock .tp-dock-bar { height:43px; }
+  #app #tp-dock .tp-dock-btn { min-height:36px; min-width:34px; font-size:12px; }
+  #app #tp-dock #tp-jump { min-width:48px; }
+  #app #tp-dock #tp-fit { min-width:41px; font-size:11px; }
+  #app #tp-dock :is(#tp-smaller,#tp-larger) { font-size:18px; }
+  #app #ma-input { font-size:16px; }
+  #app .vp-mini-btn { min-width:37px; min-height:32px; flex:none; }
+  #app .vp-view-btns {
+    left:6px; bottom:6px; width:max-content; max-width:calc(100% - 12px);
+    flex-wrap:nowrap; justify-content:flex-start; overflow:auto hidden; scrollbar-width:none;
+  }
+  .pane-splitter { background:var(--v10-surface-2); }
+  .pane-splitter span { width:5px; height:54px; }
+  #app .tp-lower-body { width:394px; }
+  #app .tp-key { height:42px; font-size:10.5px; }
+  #app .tp-key.k-jog { height:42px; }
+  #app .k-fwd-wrap, #app .k-bwd-wrap { height:42px; }
+  #app .k-fwd-inner, #app .k-bwd-inner { height:38px; }
+  #app .mid-cluster-area { height:auto; }
+  #app .dpad-grid { grid-template-rows:repeat(2,36px); row-gap:4px; }
+  #app .k-arrow { height:36px; width:42px; }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  #app #statusbar { display:none; }
+  #app #titlebar { height:30px; padding-inline:7px; }
+  #app #toolbar .v10-operator-row, #app #toolbar .v10-ribbon-body {
+    height:37px; min-height:37px; padding:0 6px; gap:6px;
+  }
+  #app #toolbar .v10-rtab { height:36px; }
+  #app #toolbar :is(.tb-btn,.op-mode,.tb-select) { height:32px; }
+  #app #toolbar #tb-robot-model { width:145px; }
+  #app #tp-dock .tp-dock-bar { height:38px; }
+  #app .vp-hud-top { left:6px; right:6px; gap:3px 8px; }
+  #app .hud-chip { white-space:nowrap; font-size:10px; }
+  #app #inspector { height:55%; }
+}
+@media (max-width:640px) {
+  #app #titlebar { gap:2px; padding-inline:4px; }
+  #app #menubar { padding-right:3px; margin-right:0; }
+  #app .v10-top-actions { gap:2px; }
+  #app #ui-device-mode { width:64px; margin-left:2px; }
+  #app .menu-dropdown { left:auto; right:-90px; }
+  #app .menu-item:last-child .menu-dropdown { right:-70px; }
+  #app .modal-box { min-width:0; max-width:calc(100vw - 16px); }
+  #app #tb-robot-model { width:140px; }
+  #app #ma-input { min-width:0; }
+  #app .ma-lbl { display:none; }
+}
+@media (max-width:375px) {
+  #app .fanuc-badge { font-size:10px; padding-inline:4px; }
+  #app #ui-device-mode { width:52px; padding-left:2px; padding-right:15px; }
+  #app #titlebar .v10-hdr-btn { padding:0 4px !important; }
+  #app #titlebar .menu-item { padding:3px 5px; }
+  #app .v10-top-actions .menu-dropdown { right:-133px; min-width:227px; }
+  #app .v10-top-actions .menu-item:last-child .menu-dropdown { right:-102px; }
+}
+@container (max-width:360px) {
+  #viewport-wrap .vp-hud-top .hud-chip:nth-child(2) { display:none; }
+  #viewport-wrap .vp-view-btns { overflow:auto hidden; flex-wrap:nowrap; justify-content:flex-start; }
+}
+@container (max-width:282px) {
+  #app #tp-dock .tp-dock-btn { min-width:28px; padding-inline:3px; }
+  #app #tp-dock .tp-mini-chk { padding:0 2px; gap:0; }
+  #app #tp-dock .tp-dock-controls { margin-inline:auto; }
+  #app #tp-dock #tp-dock-only-btn span { display:none; }
+  #app #tp-dock #tp-jump { min-width:40px; }
+  #app #tp-dock #tp-fit { min-width:37px; }
+  #app #tp-dock .tp-dock-bar { padding-inline:0; }
+}
+
 </style>
 </head>
 <body>
+<noscript><div class="preview-note">브라우저에서 실행해 주세요. iPhone의 파일·메일 미리 보기에서는 3D 시뮬레이터가 실행되지 않습니다. Safari에서 배포된 웹 주소를 여세요.</div></noscript>
 <div id="app">
   <div id="titlebar">
     <div class="brand-title">
@@ -2257,6 +2462,7 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
     </div>
   </div>
 
+  <div id="rotate-tip">가로로 돌리면 로봇과 펜던트를 나란히 볼 수 있어요.</div>
   <div id="workspace">
     <div id="left-panel">
       <div class="panel-header"><span>셀 트리</span><span class="panel-meta">Workcell1</span></div>
@@ -2276,7 +2482,10 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
     <div id="viewport-wrap">
       <div id="canvas-container"></div>
       <div id="v10-pick-hud" class="v10-pick-hud"></div>
-      <div id="big-lcd-host"></div>
+      <div id="lcd-splitter" class="pane-splitter" role="separator" tabindex="0"
+           aria-label="로봇과 확대 LCD 영역 조절" aria-controls="canvas-container big-lcd-host"
+           title="드래그로 확대 화면 조절 · 탭으로 비율 선택"><span></span></div>
+      <div id="big-lcd-host"><div id="big-lcd-size"></div></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
         <div class="hud-chip"><span class="tcp-label">TCP · WORLD</span><span id="hud-tcp-txt">-</span><span class="tcp-unit">mm</span></div>
@@ -2365,22 +2574,32 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
     </div>
 
     <!-- RIGHT: AUTHENTIC FANUC R-30iB iPENDANT (A05B-2255-C101#EMH) -->
+    <div id="tp-splitter" class="pane-splitter" role="separator" tabindex="0"
+         aria-label="로봇과 펜던트 영역 조절" aria-controls="viewport-wrap tp-dock"
+         title="드래그로 영역 조절 · 탭으로 비율 선택"><span></span></div>
     <div id="tp-dock">
       <div class="tp-dock-bar">
         <span>iPendant <span class="panel-meta">R-30iB Plus</span></span>
         <div class="tp-dock-controls">
+          <button class="tp-dock-btn" id="tp-jump" aria-controls="tp-scroll" hidden>키패드</button>
+          <button class="tp-dock-btn" id="tp-zoom-shortcut" onclick="App.toggleZoom()" title="LCD 확대 / 복귀" aria-label="LCD 확대 / 복귀" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6 M6 10h8 M10 6v8"/></svg>
+          </button>
           <label class="tp-mini-chk" title="Automatically hold Deadman switch when TP is ON for single-mouse operation">
             <input type="checkbox" id="chk-auto-deadman" checked> <span class="dm-full">Auto-Deadman</span><span class="dm-short">DM</span>
           </label>
           <button class="tp-dock-btn" id="tp-dock-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면)">⛶ 전체화면</button>
-          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP 전용</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(-0.08)" title="Zoom Out Pendant">−</button>
-          <button class="tp-dock-btn" onclick="App.scalePendant(0.08)" title="Zoom In Pendant">+</button>
+          <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP<span> 전용</span></button>
+          <button class="tp-dock-btn" id="tp-smaller" onclick="App.scalePendant(-0.12)" title="펜던트 축소" aria-label="펜던트 축소">−</button>
+          <button class="tp-dock-btn" id="tp-fit" onclick="App.scalePendant(0)" title="기본 배율로 복귀" aria-label="펜던트 기본 배율로 복귀">100%</button>
+          <button class="tp-dock-btn" id="tp-larger" onclick="App.scalePendant(0.12)" title="펜던트 확대" aria-label="펜던트 확대">+</button>
           <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window" aria-label="펜던트 분리 또는 도킹"><span class="v10-ico" data-ico="popout"></span></button>
         </div>
       </div>
 
-      <div id="ipendant-stage">
+      <div id="tp-scroll" aria-label="펜던트 스크롤 영역" role="region">
+        <div id="tp-size">
+          <div id="ipendant-stage">
         <div class="tp-unit-wrap">
           <!-- Side Deadman 3-Position Switch -->
           <div class="deadman-bar mid" id="hw-deadman" title="3-Position Deadman Switch (Click to cycle: OFF / MID-ENABLED / FULL-FAULT)">
@@ -2576,6 +2795,8 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 
               <div class="mhe2-stamp">MHE2</div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -7930,7 +8151,7 @@ const TP = (() => {
         prHtml = `<div class="pn-p">${esc(pr)}</div>`;
       }
       html += `<div class="pn ${foc ? 'foc' : ''}" data-pane="${i}" style="left:${n === 2 ? i * 50 : 0}%;width:${n === 2 ? 50 : 100}%">
-        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '⊕ ☰ ⊞' : '⊞'}</span></div>
+        <div class="pn-t" data-act="focus" data-pane="${i}"><span>${esc(S.title(s))}</span><span class="pn-ic">${foc ? '<span data-act="magnify" title="LCD 확대 / 복귀">⊕</span> ☰ ⊞' : '⊞'}</span></div>
         <div class="pn-s scr-${p.scr.toLowerCase()}" id="pn-s-${i}">${body}</div>
         ${prHtml}
       </div>`;
@@ -8236,6 +8457,7 @@ const TP = (() => {
     if (act === 'next') { handleKey('NEXT'); return; }
     if (act === 'menu') { handleKey('MENU'); return; }
     if (act === 'kb') { kbPress(t.dataset.c); return; }
+    if (act === 'magnify') { App.toggleZoom(); return; }
     if (act === 'focus') { setFocus(+t.dataset.pane); return; }
     if (t.dataset.f) {
       const pEl = t.closest('.pn'); const pi = pEl ? +pEl.dataset.pane : ui.focus;
@@ -10739,8 +10961,6 @@ const Lab = (() => {
 const App = (() => {
   let inspTab = 'pos';
   const logs = [];
-  let tpScale = 1.0;
-  let zoom = false;
   let hintTimer = null;
   const RC = RobotCtrl;
 
@@ -11426,37 +11646,8 @@ const App = (() => {
 
   // ------------------------------------------------------------ layout / view modes / scaling
   let view = 'normal';      // normal | zoom (3D + big TP) | only (pendant only)
-  let userScale = null;     // manual +/- scale in normal mode
-  let bigMul = 1;           // manual +/- factor in big modes
   function fitLcd() {
-    const inner = document.getElementById('lcd-inner'); if (!inner) return;
-    const host = inner.parentElement;
-    const w = host.clientWidth, h = host.clientHeight;
-    if (host.id === 'big-lcd-host') {
-      if (view === 'only' && w > 80 && h > 80) {
-        const sc = Math.max(0.22, Math.min(w / 640, h / 480));
-        const vw = Math.max(640, Math.round(w / sc));
-        const vh = Math.max(480, Math.round(h / sc));
-        inner.style.width = vw + 'px';
-        inner.style.height = vh + 'px';
-        inner.style.transform = `scale(${sc})`;
-        inner.style.left = '0px';
-        inner.style.top = '0px';
-      } else {
-        inner.style.width = '640px';
-        inner.style.height = '480px';
-        const sc = Math.max(0.22, Math.min((w - 12) / 640, (h - 12) / 480));
-        inner.style.transform = `scale(${sc})`;
-        inner.style.left = Math.max(0, (w - 640 * sc) / 2) + 'px';
-        inner.style.top = Math.max(0, (h - 480 * sc) / 2) + 'px';
-      }
-    } else {
-      inner.style.width = '640px';
-      inner.style.height = '480px';
-      const sc = w / 640;
-      host.style.height = (480 * sc) + 'px';
-      inner.style.transform = `scale(${sc})`; inner.style.left = '0px'; inner.style.top = '0px';
-    }
+    PendantLayout.fitLcd();
   }
   function setView(v, force) {
     if (v === view && !force) v = 'normal';
@@ -11466,26 +11657,22 @@ const App = (() => {
     app.classList.toggle('tp-only', v === 'only');
     const big = v !== 'normal';
     const inner = document.getElementById('lcd-inner');
-    (big ? document.getElementById('big-lcd-host') : document.getElementById('tp-lcd')).appendChild(inner);
+    (big ? document.getElementById('big-lcd-size') : document.getElementById('tp-lcd')).appendChild(inner);
     const tbZ = document.getElementById('tb-zoom'); if (tbZ) tbZ.classList.toggle('active', v === 'zoom');
     const tbO = document.getElementById('tb-only'); if (tbO) tbO.classList.toggle('active', v === 'only');
     const dkO = document.getElementById('tp-dock-only-btn');
     if (dkO) {
       dkO.classList.toggle('active', v === 'only');
-      dkO.textContent = v === 'only' ? '✕ TP 전용 해제' : 'TP 전용';
+      dkO.innerHTML = v === 'only' ? '✕ <span>TP 전용 </span>해제' : 'TP<span> 전용</span>';
     }
     const mtO = document.getElementById('mt-only-btn'); if (mtO) mtO.classList.toggle('primary', v === 'only');
     const dock = document.getElementById('tp-dock');
     if (big) {
       dock.classList.remove('hidden', 'floating');
       const tbTp = document.getElementById('tb-tp-toggle'); if (tbTp) tbTp.classList.add('active');
-      if (isTabbedUI() && v === 'only' && mobileTab !== 'tp') {
-        mobileTab = 'tp';
-        document.body.setAttribute('data-mtab', 'tp');
-        document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === 'tp'));
-      }
+      if (isTabbedUI()) activateTab(v === 'only' ? 'tp' : 'split');
     }
-    bigMul = 1;
+    PendantLayout.resetZoom();
     layoutPendant();
     requestAnimationFrame(() => { layoutPendant(); setTimeout(layoutPendant, 60); });
     hint(v === 'zoom' ? 'TP 확대: 왼쪽 3D · 가운데 큰 화면(클릭 가능) · 오른쪽 키패드. 같은 버튼을 다시 누르면 원래대로.'
@@ -11568,19 +11755,22 @@ const App = (() => {
     try { localStorage.setItem('fanuc_rg_device_mode', deviceMode); } catch (_) {}
     const sel = document.getElementById('ui-device-mode');
     if (sel && sel.value !== deviceMode) sel.value = deviceMode;
-    userScale = null;
+    PendantLayout.resetZoom();
     applyDeviceLayout();
     if (!silent) {
       const names = { auto: '자동 감지', pc: 'PC', tablet: '태블릿', mobile: '모바일' };
       hint(`화면 모드: ${names[deviceMode]} (현재 ${names[activeDevice]} 레이아웃)`);
     }
   }
-  function setMobileTab(tab) {
-    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
-    if (view !== 'normal' && tab !== 'tp') setView('normal', true);
+  function activateTab(tab) {
     mobileTab = tab;
     document.body.setAttribute('data-mtab', tab);
     document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+  }
+  function setMobileTab(tab) {
+    if (!['3d', 'tp', 'split', 'cell', 'tools'].includes(tab)) return;
+    if (view === 'zoom' || (view === 'only' && tab !== 'tp')) setView('normal', true);
+    activateTab(tab);
     if (tab === 'tp' || tab === 'split') {
       const dock = document.getElementById('tp-dock');
       if (dock) { dock.classList.remove('hidden', 'floating'); }
@@ -11614,10 +11804,7 @@ const App = (() => {
     document.body.classList.toggle('ui-mobile', activeDevice === 'mobile');
     document.body.classList.toggle('ui-portrait', isPort);
     document.body.classList.toggle('ui-landscape', !isPort);
-    document.body.setAttribute('data-mtab', mobileTab);
-    document.querySelectorAll('#mobile-nav .m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === mobileTab));
-
-    if (activeDevice === 'mobile' && isPort && view === 'zoom') setView('normal', true);
+    activateTab(view === 'zoom' ? 'split' : mobileTab);
 
     const lp = document.getElementById('left-panel');
     const bd = document.getElementById('drawer-backdrop');
@@ -11635,91 +11822,11 @@ const App = (() => {
     requestAnimationFrame(() => { layoutPendant(); fitLcd(); });
   }
 
-  function pendantNat() {
-    const u = document.querySelector('.tp-unit-wrap');
-    const uw = (u && u.offsetWidth > 100) ? u.offsetWidth : 416;
-    const uh = (u && u.offsetHeight > 200) ? u.offsetHeight : 760;
-    return { w: uw + 24, h: uh + 20 };
-  }
   function layoutPendant() {
-    const dock = document.getElementById('tp-dock');
-    if (!dock || dock.classList.contains('hidden')) { fitLcd(); return; }
-    const ws = document.getElementById('workspace');
-    const stage = document.getElementById('ipendant-stage');
-    const W = ws.clientWidth;
-    const H = (dock.classList.contains('floating') ? dock.clientHeight : ws.clientHeight) - 34;
-    const n = pendantNat();
-    const isPort = window.innerHeight >= window.innerWidth;
-    let sc;
-
-    if (isTabbedUI()) {
-      if (view === 'only') {
-        if (isPort) {
-          const aw = Math.max(260, (dock.clientWidth || W) - 12);
-          const ah = Math.max(220, (dock.clientHeight || ws.clientHeight * 0.54) - 38);
-          sc = Math.min(1.45, aw / n.w, ah / n.h) * bigMul;
-          sc = Math.max(0.45, Math.min(1.8, sc));
-          dock.style.width = '';
-        } else {
-          sc = Math.min(H / n.h, (W * 0.44) / n.w, 1.8) * bigMul;
-          sc = Math.max(0.42, sc);
-          dock.style.width = Math.ceil(n.w * sc + 12) + 'px';
-        }
-      } else if (mobileTab === 'tp') {
-        const aw = Math.max(260, (dock.clientWidth || W) - 10);
-        const ah = Math.max(260, (dock.clientHeight || ws.clientHeight) - 38);
-        sc = userScale != null ? userScale : Math.min(1.35, aw / n.w, ah / n.h);
-        sc = Math.max(0.55, Math.min(2.0, sc));
-        dock.style.width = '';
-      } else if (mobileTab === 'split') {
-        if (isPort) {
-          const aw = Math.max(260, (dock.clientWidth || W) - 12);
-          sc = userScale != null ? userScale : Math.min(1.15, aw / n.w);
-          sc = Math.max(0.58, Math.min(1.8, sc));
-          dock.style.width = '';
-        } else {
-          sc = userScale != null ? userScale : Math.min(0.9, (W * 0.50) / n.w);
-          sc = Math.max(0.45, Math.min(1.5, sc));
-          dock.style.width = Math.ceil(n.w * sc + 12) + 'px';
-        }
-      } else {
-        fitLcd();
-        return;
-      }
-    } else if (activeDevice === 'tablet') {
-      const narrow = W < 520;
-      if (view === 'normal') {
-        const maxFrac = narrow ? 0.46 : 0.46;
-        sc = userScale != null ? userScale : Math.min(1.05, H / n.h, (W * maxFrac) / n.w);
-      } else {
-        const maxFrac = view === 'only' ? (narrow ? 0.43 : 0.42) : 0.35;
-        sc = Math.min(H / n.h, (W * maxFrac) / n.w, 2.2) * bigMul;
-      }
-      sc = Math.max(0.25, sc);
-      dock.style.width = Math.ceil(n.w * sc + (narrow ? 6 : 14)) + 'px';
-    } else {
-      if (view === 'normal') {
-        sc = userScale != null ? userScale : Math.min(1.1, H / n.h);
-        sc = Math.min(sc, (W * 0.62) / n.w);
-      } else {
-        sc = Math.min(H / n.h, (W * (view === 'only' ? 0.42 : 0.34)) / n.w, 2.4) * bigMul;
-      }
-      sc = Math.max(0.4, sc);
-      dock.style.width = Math.ceil(n.w * sc + 16) + 'px';
-    }
-
-    tpScale = sc;
-    dock.style.minWidth = '0';
-    stage.style.transform = `scale(${sc.toFixed(4)})`;
-    stage.style.height = Math.ceil(n.h * sc) + 'px';
-    fitLcd();
+    PendantLayout.update();
   }
   function autoScalePendant() { layoutPendant(); }
-  function scalePendant(d) {
-    if (view === 'normal') userScale = Math.max(0.25, Math.min(2.4, tpScale + d));
-    else bigMul = Math.max(0.5, Math.min(1, bigMul + d));
-    layoutPendant();
-  }
+  function scalePendant(d) { PendantLayout.scale(d); }
   function toggleCellBrowser(force) {
     const lp = document.getElementById('left-panel');
     const willOpen = typeof force === 'boolean' ? force : lp.classList.contains('collapsed');
@@ -11729,8 +11836,18 @@ const App = (() => {
     if (bd) bd.classList.toggle('open', activeDevice === 'tablet' && willOpen);
     setTimeout(autoScalePendant, 30);
   }
-  function toggleTeachPendant() { const d = document.getElementById('tp-dock'); d.classList.toggle('hidden'); document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden')); setTimeout(autoScalePendant, 30); }
-  function toggleTPFloat() { document.getElementById('tp-dock').classList.toggle('floating'); setTimeout(autoScalePendant, 30); }
+  function toggleTeachPendant() {
+    if (view !== 'normal') setView('normal', true);
+    const d = document.getElementById('tp-dock');
+    d.classList.toggle('hidden');
+    document.getElementById('tb-tp-toggle').classList.toggle('active', !d.classList.contains('hidden'));
+    layoutPendant();
+  }
+  function toggleTPFloat() {
+    if (view !== 'normal') setView('normal', true);
+    document.getElementById('tp-dock').classList.toggle('floating');
+    layoutPendant();
+  }
   function toggleLabPanel() { const p = document.getElementById('lab-panel'); p.classList.toggle('visible'); document.getElementById('tb-lab').classList.toggle('active', p.classList.contains('visible')); }
 
   function runAutoProgram(pair, label, allowResume) {
@@ -12778,11 +12895,16 @@ const App = (() => {
       };
       b.addEventListener('contextmenu', e => e.preventDefault());
       b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+      b.addEventListener('lostpointercapture', stop);
     });
     const lcd = document.getElementById('lcd-inner');
     lcd.addEventListener('click', e => TP.onLcdClick(e, false));
     lcd.addEventListener('dblclick', e => TP.onLcdClick(e, true));
-    lcd.addEventListener('wheel', e => TP.onLcdWheel(e), { passive: false });
+    lcd.addEventListener('wheel', e => {
+      // The panel owns wheel/pan when magnified. Keep the normal iPendant
+      // cursor wheel in long lists, and don't consume browser zoom.
+      if (!e.ctrlKey && !e.metaKey && !PendantLayout.scrollsFirst(e)) TP.onLcdWheel(e);
+    }, { passive: false });
     const lsMain = document.getElementById('ls-main');
     if (lsMain) {
       lsMain.addEventListener('scroll', e => {
@@ -12848,6 +12970,9 @@ const App = (() => {
       }
     }, true);
     window.addEventListener('keydown', e => {
+      if (e.target.closest?.('.pane-splitter, #split-choices, .tp-dock-controls')) {
+        if (['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter','Escape',' '].includes(e.key)) return;
+      }
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'Escape' && wcState.drawActive) { e.preventDefault(); wcStopDraw(); renderWorkcellEditor(); return; }
       if (e.key === 'Delete' && wcState.open && wcState.tab === 'objects' && wcState.selObjId && !TP.alphaActive) { e.preventDefault(); wcDelSel(); return; }
@@ -12890,7 +13015,7 @@ const App = (() => {
     const onFsChange = () => { updateFullscreenUI(); setTimeout(() => { updateFullscreenUI(); applyDeviceLayout(); }, 80); };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
-    new ResizeObserver(() => fitLcd()).observe(document.getElementById('big-lcd-host'));
+    if (!document.getElementById('rg')) PendantLayout.bind();
   }
 
   function reloadApp() {
@@ -17575,6 +17700,294 @@ const RegisterExport = (() => {
   }
 
   return { open, capture, selection, indices, json, ls };
+})();
+
+
+/* ==================== v10-layout.js ==================== */
+/* Shared PC / touch workspace. The original controller, LCD and keyboard
+   stay mounted across drags, orientation changes and panel zoom. */
+const PendantLayout = (() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const app = id('app'), ws = id('workspace'), dock = id('tp-dock');
+  const viewport = id('viewport-wrap'), slider = id('tp-splitter'), lcdSlider = id('lcd-splitter');
+  const scroll = id('tp-scroll'), size = id('tp-size'), stage = id('ipendant-stage');
+  const big = id('big-lcd-host'), lcd = id('lcd-inner'), jump = id('tp-jump');
+  const pref = 'fanuc_rg_split_v1';
+  const ratios = Object.create(null);
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const px = n => Math.round(n) + 'px';
+  const separate = () => lcd.parentElement === id('big-lcd-size');
+  const only = () => app.classList.contains('tp-only');
+  let zoom = 1, bound = false, frame = 0, drag = null, keyTop = 0;
+  let primary, secondary;
+  function readSizes() {
+    try {
+      const values = JSON.parse(localStorage.getItem(pref));
+      for (const [key, value] of Object.entries(values || {})) {
+        if (Number.isFinite(value) && value > 0 && value < 1) ratios[key] = value;
+      }
+    } catch (_) { /* storage is optional */ }
+  }
+  function remember() {
+    try { localStorage.setItem(pref, JSON.stringify(ratios)); } catch (_) {}
+  }
+
+  // Reserve real CSS pixels for the scaled content. Transforms alone do
+  // not change layout size and can orphan the last keys on Safari.
+  function paintScaler(host, child, width, height, scale) {
+    host.style.width = Math.ceil(width * scale) + 'px';
+    host.style.height = Math.ceil(height * scale) + 'px';
+    child.style.transform = 'scale(' + scale + ')';
+  }
+  function fitLcd() {
+    if (!bound) return;
+    const expanded = separate();
+    const host = expanded ? big : id('tp-lcd');
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || (expanded && !h)) return;
+    let width = 640, height = 480;
+    let scale = w / width;
+    if (expanded) {
+      scale = Math.min(w / width, h / height);
+      if (only()) {
+        width = Math.max(width, Math.floor(w / scale));
+        height = Math.max(height, Math.floor(h / scale));
+      }
+      paintScaler(id('big-lcd-size'), lcd, width, height, scale * zoom);
+    } else {
+      host.style.height = Math.ceil(height * scale + 2) + 'px'; // LCD border
+      lcd.style.transform = 'scale(' + scale + ')';
+    }
+    lcd.style.width = width + 'px';
+    lcd.style.height = height + 'px';
+  }
+  function scrollsFirst(e) {
+    if (!bound) return false;
+    const port = separate() ? big : scroll;
+    if (port.scrollHeight <= port.clientHeight + 1) return false;
+    const rows = e.target.closest('.pn-s');
+    if (zoom <= 1 && rows && rows.scrollHeight > rows.clientHeight + 1) return false;
+    return true;
+  }
+  function updateJump() {
+    // A phone can show less than half the keyboard, even in landscape.
+    // Offer immediate access to its last row without requiring a precision pan.
+    const max = scroll.scrollHeight - scroll.clientHeight;
+    jump.hidden = max <= 2;
+    const back = scroll.scrollTop >= max - 2;
+    const keypad = !back && keyTop > 0 && scroll.scrollTop < keyTop - 2;
+    const label = back ? (separate() ? '위로' : 'LCD') : keypad ? '키패드' : '하단';
+    if (jump.textContent !== label) jump.textContent = label;
+    jump.dataset.to = back ? '0' : String(keypad ? keyTop : max);
+  }
+  // In native fullscreen Chromium can deliver a wheel event to the right
+  // panel without actually scrolling it. Route vertical wheel deltas to
+  // the physical keypad in this mode only; leave LCD lists and pinch alone.
+  function fullscreenWheel(e) {
+    if (!only() || !(document.fullscreenElement || document.webkitFullscreenElement)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) || scroll.scrollHeight <= scroll.clientHeight) return;
+    const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? scroll.clientHeight : 1;
+    e.preventDefault();
+    scroll.scrollTop += e.deltaY * unit;
+  }
+  function position(port) {
+    const maxY = port.scrollHeight - port.clientHeight;
+    return {x: port.scrollLeft + port.clientWidth / 2, w: port.scrollWidth,
+      y: port.scrollTop, h: port.scrollHeight, end: maxY > 1 && port.scrollTop >= maxY - 2};
+  }
+  function restore(port, old) {
+    if (old.w && old.w !== port.scrollWidth)
+      port.scrollLeft = old.x * port.scrollWidth / old.w - port.clientWidth / 2;
+    if (old.end) port.scrollTop = port.scrollHeight;
+    else if (old.h && old.h !== port.scrollHeight) port.scrollTop = old.y * port.scrollHeight / old.h;
+  }
+  function setGrip(grip, cfg) {
+    grip.hidden = !cfg;
+    if (!cfg) return;
+    grip.setAttribute('aria-orientation', cfg.vertical ? 'horizontal' : 'vertical');
+    for (const [name, value] of [['min',cfg.min],['max',cfg.max],['now',cfg.ratio]]) {
+      grip.setAttribute('aria-value' + name, String(Math.round(100 * value)));
+    }
+    grip.setAttribute('aria-valuetext', '앞 영역 ' + Math.round(cfg.ratio * 100) + '%');
+  }
+  function limits(name, space, minStart, minEnd, initial, vertical = false) {
+    const min = Math.min(.4, minStart / space);
+    const max = 1 - Math.min(.47, minEnd / space);
+    return {name, space, vertical, min, max, ratio:clamp(ratios[name] ?? initial, min, max)};
+  }
+  function arrange() {
+    const mobile = document.body.classList.contains('ui-mobile');
+    const stacked = document.body.classList.contains('ui-portrait') &&
+      (mobile || document.body.classList.contains('ui-tablet') && ws.clientWidth < 950);
+    const floating = dock.classList.contains('floating');
+    const visible = !floating && getComputedStyle(dock).display !== 'none' && getComputedStyle(viewport).display !== 'none' &&
+      (!mobile || only() || document.body.dataset.mtab === 'split');
+    ws.classList.toggle('stacked', !!visible && stacked);
+    primary = secondary = null;
+    if (visible) {
+      slider.hidden = false;
+      const tree = id('left-panel');
+      const offset = getComputedStyle(tree).position === 'absolute' ? 0 : tree.offsetWidth;
+      const space = Math.max(1, stacked ? ws.clientHeight - slider.offsetHeight :
+        ws.clientWidth - offset - slider.offsetWidth);
+      const key = only() ? 'only' : separate() ? 'zoom' : 'split';
+      if (stacked) {
+        primary = limits('tall-' + key, space, 110, 160, only() ? .46 : .39, true);
+        ws.style.setProperty('--upper-size', px(primary.ratio * space));
+        dock.style.width = '';
+      } else {
+        const compact = ws.clientHeight < 490 || space < 760;
+        const available = Math.max(0, scroll.clientHeight - 4);
+        const autoWidth = Math.min(available / stage.offsetHeight, separate() ? 1.85 : 1.12) * stage.offsetWidth + 2;
+        const initial = compact ? (separate() ? .61 : .53) : 1 - Math.max(320,autoWidth) / space;
+        primary = limits((compact ? 'small-' : 'wide-') + key, space,
+          separate() && !only() ? 260 : 148, compact ? 233 : 270, initial);
+        dock.style.width = px(space * (1 - primary.ratio));
+      }
+    } else if (floating) {
+      dock.style.width = px(Math.min(430, ws.clientWidth - 18));
+    } else {
+      dock.style.width = '';
+    }
+    setGrip(slider, primary);
+    if (app.classList.contains('tp-zoom')) {
+      lcdSlider.hidden = false;
+      const space = Math.max(1, viewport.clientWidth - lcdSlider.offsetWidth);
+      secondary = limits('lcd-' + (stacked ? 'tall' : 'wide'), space, 94, 155, space < 510 ? .24 : .31);
+      viewport.style.setProperty('--camera-size', px(space * secondary.ratio));
+    }
+    setGrip(lcdSlider, secondary);
+  }
+  function update() {
+    if (!bound || !ws.clientWidth || !ws.clientHeight) return;
+    const old = position(scroll), oldLcd = position(big);
+    fitLcd();
+    arrange();
+    fitLcd();
+    if (scroll.clientWidth && stage.offsetWidth) {
+      const scale = Math.min(2.4, (scroll.clientWidth - 2) / stage.offsetWidth) * zoom;
+      paintScaler(size, stage, stage.offsetWidth, stage.offsetHeight, scale);
+      keyTop = (stage.querySelector('.tp-lower-body').getBoundingClientRect().top -
+        stage.getBoundingClientRect().top) - 4;
+      restore(scroll,old);
+      updateJump();
+    }
+    if (separate()) restore(big,oldLcd);
+    const zoomBtn = id('tp-zoom-shortcut');
+    zoomBtn.classList.toggle('active', separate());
+    zoomBtn.setAttribute('aria-pressed', String(separate()));
+    id('tp-fit').textContent = Math.round(100 * zoom) + '%';
+    id('tp-smaller').disabled = zoom <= .52;
+    id('tp-larger').disabled = zoom >= 2.44;
+  }
+  function queue() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
+  }
+  function resetZoom() {
+    zoom = 1;
+    for (const port of [scroll,big]) port.scrollTop = port.scrollLeft = 0;
+  }
+  function scale(delta) {
+    if (!delta) resetZoom();
+    else zoom = clamp(Math.round(100 * (zoom + delta)) / 100, .52, 2.44);
+    update();
+  }
+  function apply(cfg, value) {
+    if (value == null) delete ratios[cfg.name];
+    else ratios[cfg.name] = clamp(value, cfg.min, cfg.max);
+    update();
+    remember();
+  }
+  function picker(grip, cfg) {
+    const popup = id('split-choices');
+    popup.querySelector('strong').textContent = only() ? 'LCD · 키패드' :
+      grip === slider ? '로봇 · 펜던트' : '로봇 · LCD';
+    popup.querySelectorAll('[data-ratio]').forEach(btn => {
+      const v = Number(btn.dataset.ratio);
+      const n = Math.round(100 * clamp(v, cfg.min, cfg.max));
+      if (v) btn.textContent = n + ' : ' + (100 - n);
+      btn.onclick = () => { popup.close(); apply(cfg, v || null); };
+    });
+    if (!popup.open) popup.showModal();
+  }
+  function stopDrag(cancel) {
+    if (!drag) return;
+    const {el, pointer, cfg, before, moved} = drag;
+    drag = null;
+    el.classList.remove('dragging');
+    if (el.hasPointerCapture(pointer)) el.releasePointerCapture(pointer);
+    if (cancel && moved) apply(cfg,before);
+    else if (moved) { update(); remember(); }
+  }
+  function bindGrip(el) {
+    let didDrag = false;
+    const config = () => el === slider ? primary : secondary;
+    const point = (e,cfg) => cfg.vertical ? e.clientY : e.clientX;
+    el.addEventListener('pointerdown', e => {
+      const cfg = config();
+      if (e.button !== 0 || !cfg || drag) return;
+      didDrag = false;
+      el.setPointerCapture(e.pointerId);
+      drag = {el, pointer:e.pointerId, cfg, start:point(e,cfg), before:ratios[cfg.name], moved:false};
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const {cfg, start} = drag;
+      const delta = point(e,cfg) - start;
+      if (!drag.moved && Math.abs(delta) < 4) return;
+      didDrag = drag.moved = true;
+      ratios[cfg.name] = clamp(cfg.ratio + delta / cfg.space, cfg.min, cfg.max);
+      queue();
+    });
+    for (const ev of ['pointerup','pointercancel','lostpointercapture']) {
+      el.addEventListener(ev, e => { if (drag && drag.pointer === e.pointerId) stopDrag(ev !== 'pointerup'); });
+    }
+    // Wait for click rather than pointerup. Otherwise the same touch can
+    // also tap a button in the dialog that just appeared underneath it.
+    el.addEventListener('click', () => {
+      if (!didDrag && !drag && config()) picker(el,config());
+    });
+    el.addEventListener('keydown', e => {
+      const cfg = config();
+      if (!cfg) return;
+      const step = e.shiftKey ? .1 : .025;
+      const choices = {ArrowUp:cfg.ratio-step, ArrowLeft:cfg.ratio-step, ArrowRight:cfg.ratio+step,
+        ArrowDown:cfg.ratio+step, Home:cfg.min, End:cfg.max, Enter:null};
+      if (e.key === ' ') picker(el,cfg);
+      else if (Object.hasOwn(choices,e.key)) apply(cfg,choices[e.key]);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+  function bind() {
+    if (bound) return;
+    bound = true;
+    readSizes();
+    bindGrip(slider); bindGrip(lcdSlider);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'split-choices';
+    dialog.setAttribute('aria-labelledby','split-heading');
+    dialog.innerHTML = '<form method="dialog"><strong id="split-heading"></strong><button aria-label="닫기">×</button></form>' +
+      '<div><button data-ratio=".32"></button><button data-ratio=".5"></button><button data-ratio=".68"></button></div>' +
+      '<button data-ratio="">기본 비율로 복귀</button>';
+    document.body.append(dialog);
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    jump.addEventListener('click', () => {
+      scroll.scrollTop = Number(jump.dataset.to);
+      updateJump();
+    });
+    scroll.addEventListener('scroll', updateJump, {passive:true});
+    scroll.addEventListener('wheel', fullscreenWheel, {passive:false});
+    window.addEventListener('blur', () => stopDrag(true));
+    window.addEventListener('resize', () => { stopDrag(true); if (dialog.open) dialog.close(); queue(); });
+    const ro = new ResizeObserver(queue);
+    for (const node of [ws,scroll,big,stage,id('left-panel')]) ro.observe(node);
+  }
+  return {bind, update, fitLcd, scale, resetZoom, scrollsFirst};
 })();
 
 </script>
