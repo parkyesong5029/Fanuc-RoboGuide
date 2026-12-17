@@ -54,7 +54,7 @@ const RegisterExport = (() => {
     return rows;
   }
 
-  function json(snapshot, fields) {
+  function records(snapshot, fields) {
     const registers = { R: [], PR: [], SR: [] };
     for (const { kind, index, row } of selection(snapshot, fields)) {
       const record = { index, comment: row.c ?? '' };
@@ -64,7 +64,7 @@ const RegisterExport = (() => {
         if (record.initialized) {
           record.representation = row.rep;
           if (row.rep === 'J') {
-            if (!Array.isArray(row.j) || row.j.length !== 6 || !row.j.every(Number.isFinite)) throw Error('PR[' + index + '] 관절 값이 잘못되었습니다.');
+            if (!Array.isArray(row.j) || row.j.length !== 6 || !Array.from(row.j).every(Number.isFinite)) throw Error('PR[' + index + '] 관절 값이 잘못되었습니다.');
             record.joints = row.j.slice();
           } else if (row.rep === 'C') {
             if (!axes.every(a => Number.isFinite(row[a]))) throw Error('PR[' + index + '] 위치 값이 잘못되었습니다.');
@@ -78,6 +78,11 @@ const RegisterExport = (() => {
       }
       registers[kind].push(record);
     }
+    return registers;
+  }
+
+  function json(snapshot, fields) {
+    const registers = records(snapshot, fields);
     return {
       name: 'registers-' + snapshot.source.capturedAt.slice(0, 10) + '.json',
       mime: 'application/json',
@@ -85,6 +90,49 @@ const RegisterExport = (() => {
         format: 'fanuc-roboguide.registers', version: 1, source: snapshot.source,
         positionRegisterFrames: 'active-at-use', registers
       }, null, 2) + '\n'
+    };
+  }
+
+  // CSV is for human comparison, not a controller restore format. Never emit
+  // spreadsheet formulas from comments/SR. Numeric fields stay numbers.
+  function cell(value) {
+    if (typeof value === 'number') return String(value);
+    const raw = String(value ?? '');
+    const safe = /^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(raw) || /^[\t\r\n]/.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  }
+
+  function csv(snapshot, fields) {
+    const data = records(snapshot, fields), src = snapshot.source;
+    const joints = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6'];
+    const columns = ['X (mm)', 'Y (mm)', 'Z (mm)', 'W (deg)', 'P (deg)', 'R (deg)'];
+    const lines = [[
+      '레지스터', '설명', '형식', '값', ...columns, ...joints.map(j => j + ' (deg)'),
+      'CONFIG', '기종', '캡처 시 UF', '캡처 시 UT', '캡처 시각 (UTC)'
+    ]];
+    const preview = [];
+    for (const kind of kinds) for (const item of data[kind]) {
+      const label = kind + '[' + item.index + ']';
+      const type = kind === 'PR' ? (!item.initialized ? '미기록' : item.representation === 'J' ? '관절' : '직교')
+        : kind === 'R' ? '수치' : '문자열';
+      const blank = Array(6).fill('');
+      lines.push([
+        label, item.comment, type, item.value, ...(item.xyzWpr || blank), ...(item.joints || blank),
+        item.config, src.robotName, src.activeUF, src.activeUT, src.capturedAt
+      ]);
+      let value = JSON.stringify(item.value);
+      if (kind === 'PR') {
+        if (item.joints) value = item.joints.map((n, i) => joints[i] + ':' + n + '°').join('  ');
+        else if (item.xyzWpr) value = item.xyzWpr.map((n, i) => axes[i].toUpperCase() + ':' + n + (i < 3 ? 'mm' : '°')).join('  ') +
+          '\n  CONFIG: ' + (item.config || '없음');
+        else value = '미기록';
+      }
+      preview.push(label + (item.comment ? ' ' + JSON.stringify(item.comment) : '') + '\n  ' + value);
+    }
+    return {
+      name: 'registers-' + src.capturedAt.slice(0, 10) + '.csv', mime: 'text/csv;charset=utf-8',
+      count: lines.length - 1, preview: preview.join('\n\n'),
+      content: '\uFEFF' + lines.map(line => line.map(cell).join(',')).join('\r\n') + '\r\n'
     };
   }
 
@@ -100,7 +148,7 @@ const RegisterExport = (() => {
     const lead = ['P[' + index + ']{', '   GP1:'];
     const tail = '    UF : ' + uf + ', UT : ' + ut + ',';
     if (row.rep === 'J') {
-      if (!Array.isArray(row.j) || row.j.length !== 6 || !row.j.every(Number.isFinite)) throw Error(label + ': GP1 6축 관절 값이 필요합니다.');
+      if (!Array.isArray(row.j) || row.j.length !== 6 || !Array.from(row.j).every(Number.isFinite)) throw Error(label + ': GP1 6축 관절 값이 필요합니다.');
       const joint = n => 'J' + (n + 1) + ' = ' + dec(row.j[n]) + ' deg';
       return [...lead, tail, '    ' + [0, 1, 2].map(joint).join(', ') + ',', '    ' + [3, 4, 5].map(joint).join(', '), '};'];
     }
@@ -127,9 +175,9 @@ const RegisterExport = (() => {
     name = name.trim().toUpperCase();
     if (!/^RG_[A-Z0-9_]{1,5}$/.test(name)) throw Error('프로그램 이름은 RG_로 시작하는 영문·숫자·밑줄 4~8자로 지정하세요.');
     if (snapshot.programNames.some(n => n.toUpperCase() === name)) throw Error(name + ' 프로그램이 이미 있습니다. 다른 이름을 사용하세요.');
-    if (selected.some(s => s.kind === 'SR')) throw Error('SR이 선택되어 있습니다. SR 문자열은 JSON에 저장하세요. .LS로 저장하려면 SR 선택을 지우세요.');
+    if (selected.some(s => s.kind === 'SR')) throw Error('SR이 선택되어 있습니다. SR 문자열은 CSV 또는 JSON에 저장하세요. .LS로 저장하려면 SR 선택을 지우세요.');
     const unset = selected.find(s => s.kind === 'PR' && s.row.init !== true);
-    if (unset) throw Error('PR[' + unset.index + ']: 미기록 위치입니다. JSON만 저장할 수 있습니다.');
+    if (unset) throw Error('PR[' + unset.index + ']: 미기록 위치입니다. CSV 또는 JSON으로 저장하세요.');
     const hasPR = selected.some(s => s.kind === 'PR');
     const hasC = selected.some(s => s.kind === 'PR' && s.row.rep === 'C' && s.row.init);
     // These numbers describe temporary P points, not the PR's frame ownership.
@@ -167,6 +215,64 @@ const RegisterExport = (() => {
     };
   }
 
+  // Experimental only. Never route arbitrary LS, saved programs or comments
+  // through this path. The source consists exclusively of direct assignments.
+  function experimentalTp(snapshot, fields, name, frame = {}) {
+    const source = ls(snapshot, fields, name, frame);
+    const selected = selection(snapshot, fields);
+    const targets = selected.map(({kind,index}) => kind + '[' + index + ']');
+    const instructions = [], positions = [];
+    let n = 0;
+    const checkFloat = (v, label) => {
+      // The TP decoder prints only three decimals. An apparently identical
+      // display value can still conceal a loss in the stored binary float.
+      if (Math.fround(v) !== v) throw Error(label + ': .TP 변환 시 정밀도가 손실됩니다. CSV·JSON 또는 .LS를 사용하세요.');
+    };
+    selected.forEach(({kind,row}, i) => {
+      const label = targets[i];
+      let right;
+      if (kind === 'R') {
+        if (!Number.isInteger(row.v)) checkFloat(row.v, label);
+        right = row.v < 0 ? '(' + row.v + ')' : String(row.v);
+      } else {
+        if (row.rep === 'J') {
+          // Joint data is stored in float32 radians, not decimal degrees.
+          row.j.forEach((v, j) => checkFloat(v * (Math.PI / 180), label + ' J' + (j + 1)));
+        } else {
+          axes.forEach(a => checkFloat(row[a], label + ' ' + a.toUpperCase()));
+        }
+        right = 'P[' + (++n) + ']';
+        positions.push(...point(row, n, label, Number(frame.uf), Number(frame.ut)));
+      }
+      instructions.push((i + 1) + ':' + label + '=' + right + ';');
+    });
+    const refuse = () => { throw Error('실험용 .TP 재검사에서 원본과 다른 값이나 구성이 발견되어 저장을 중단했습니다.'); };
+    const clean = result => {
+      if (!Array.isArray(result.warnings) || result.warnings.length) throw Error('실험용 .TP 변환 경고가 있어 저장을 중단했습니다.');
+      return result;
+    };
+    const { bytes } = clean(FanucTpCodec.lsToTp(source.content));
+    if (!bytes?.length) refuse();
+    const decoded = clean(FanucTpCodec.tpToLs(bytes)).ls;
+    const group = source.hasPR ? '1,*,*,*,*' : '*,*,*,*,*';
+    // Exact allowlist, not a permissive LS parse (which can default omitted
+    // coordinates to zero). Check all lines and all positions including GP1,
+    // UF/UT, CONFIG and units. Normalize only spacing and leading decimal zero.
+    const compact = text => text.replace(/\s/g, '').replace(/=(-?)0\./g, '=$1.');
+    const parts = /^\/PROG\s+(RG_[A-Z0-9_]{1,5})\r?\n\/ATTR\r?\n([^/]+)\/APPL\r?\n\/MN\r?\n([\s\S]*?)\/POS\r?\n([\s\S]*?)\/END\r?\n$/.exec(decoded);
+    if (!parts || parts[1] + '.LS' !== source.name ||
+        !compact(parts[2]).includes('DEFAULT_GROUP=' + group + ';') ||
+        !compact(parts[2]).includes('LINE_COUNT=' + selected.length + ';') ||
+        compact(parts[3]) !== compact(instructions.join('')) ||
+        compact(parts[4]) !== compact(positions.join(''))) refuse();
+    const roundTrip = clean(FanucTpCodec.lsToTp(decoded)).bytes;
+    if (roundTrip.length !== bytes.length || !roundTrip.every((v, i) => v === bytes[i])) refuse();
+    return {
+      name: parts[1] + '.TP', mime: 'application/octet-stream', content: bytes,
+      preview: decoded, count: selected.length, hasC: source.hasC, targets
+    };
+  }
+
   function open() {
     const snapshot = capture(RobotCtrl, Kinematics.getModel());
     App.openModal('레지스터 내보내기', `
@@ -178,6 +284,12 @@ const RegisterExport = (() => {
           <label>위치 PR (1–100)<input data-bank="PR" autocomplete="off"></label>
           <label>문자열 SR (1–25)<input data-bank="SR" autocomplete="off"></label>
         </div>
+        <div class="reg-export-quick" data-quick>
+          <button type="button" class="tb-btn" data-all="R">R 전체</button>
+          <button type="button" class="tb-btn" data-all="PR">기록된 PR</button>
+          <button type="button" class="tb-btn" data-all="SR">SR 전체</button>
+          <button type="button" class="tb-btn" data-clear>비우기</button>
+        </div>
         <details>
           <summary>현재 레지스터 값 보기</summary>
           <label class="reg-export-inline">종류 <select data-catalog><option>R</option><option>PR</option><option>SR</option></select></label>
@@ -185,10 +297,13 @@ const RegisterExport = (() => {
         </details>
         <label class="reg-export-inline">파일 형식
           <select data-format>
-            <option value="ls">FANUC USB 검증용 .LS (R·PR)</option>
+            <option value="csv">대조표 .csv (R·PR·SR)</option>
             <option value="json">값·설명 보관 .json (R·PR·SR)</option>
+            <option value="ls">검증용 .LS (R·PR)</option>
+            <option value="tp">실험용 .TP · 실기 미검증 (R·PR)</option>
           </select>
         </label>
+        <p data-csv-note>정품 ROBOGUIDE나 R796 없이 표로 확인할 수 있습니다. 펜던트에 로드하는 파일이 아닙니다. UF·UT는 캡처 시점의 설정이며 PR에 고정된 값이 아닙니다. 원문 보관에는 JSON을 사용하세요.</p>
         <div data-ls-options>
           <label class="reg-export-inline">프로그램 이름 <input data-name value="RG_DATA" maxlength="8" autocomplete="off" spellcheck="false"></label>
           <div class="reg-export-grid" data-frames hidden>
@@ -196,13 +311,18 @@ const RegisterExport = (() => {
             <label>임시 P의 UT (1–10)<input data-ut inputmode="numeric" maxlength="2" autocomplete="off"></label>
           </div>
           <p data-frame-note hidden>PR은 고정 UF/UT를 저장하지 않습니다. 선택한 PR 모두에 사용할 임시 P의 프레임을 직접 지정하세요. 원본 프레임을 모르면 .json으로 저장하세요. 프레임이 서로 다르면 나눠서 내보내세요. .LS는 실제 컨트롤러의 프레임 설정을 바꾸지 않습니다.</p>
-          <p><strong>실기 호환성 미검증.</strong> .LS 로드에는 R796 ASCII Program Loader 또는 동일 구성의 FANUC 정식 컴파일러가 필요합니다. PR은 동일 기종·GP1 6축·외부축 없음에서만 검증하세요. .LS는 값만 기록합니다.</p>
+          <p data-ls-note><strong>실기 호환성 미검증.</strong> .LS 직접 로드에는 R796이 필요합니다. 없으면 같은 구성의 FANUC 정식 컴파일러가 필요합니다.</p>
+          <p data-tp-note hidden><strong>실험용 .TP · 생산 설비 사용 금지</strong><br>정품 컴파일러가 아닌 앱 내장 변환기를 사용합니다. 앱에서 다시 읽어 대조해도 실제 펜던트의 로드·실행 호환성은 보장되지 않습니다. 정밀도 손실이나 변환 경고가 있으면 파일 전체를 차단합니다.</p>
+          <p>값만 변경하는 별도 프로그램이며 설명은 바꾸지 않습니다. PR은 같은 기종·GP1 6축·외부축 없음 조건에서만 검토하세요.</p>
         </div>
         <p data-json-note hidden>기록용 파일입니다. 펜던트에서 불러오는 .VR 백업이 아니며 기존 .TP 저장과 별개입니다.</p>
         <p class="reg-export-error" data-error role="alert" hidden></p>
         <div data-preview hidden>
           <p data-filename></p>
           <textarea class="modal-code" data-code readonly aria-label="내보낼 파일 미리보기"></textarea>
+          <label class="reg-export-ack" data-target-row hidden><input type="checkbox" data-target-check>
+            <span>생산 설비에서 사용하지 않고 검증에만 쓰며, 덮어쓸 대상이 정확히 다음 번호임을 확인했습니다: <strong data-targets></strong></span>
+          </label>
           <label class="reg-export-ack" data-ack-row hidden><input type="checkbox" data-ack>
             <span>실행하면 선택한 번호의 기존 값이 덮어써집니다. 해당 슬롯을 쓰는 태스크가 없는 검증용 제어기에서 백업한 뒤 적용하고, 값과 PR 형식·CONFIG·UF/UT를 대조하기 전에는 운전에 사용하지 않겠습니다.</span>
           </label>
@@ -216,20 +336,29 @@ const RegisterExport = (() => {
     get('[data-source-model]').textContent = snapshot.source.robotName;
     const btn = document.getElementById('reg-export-save');
     const format = get('[data-format]'), ack = get('[data-ack]');
+    const targetCheck = get('[data-target-check]');
     let prepared = null;
+
+    function allowed() {
+      return !!prepared && (!prepared.hardware || ack.checked) && (!prepared.targets || targetCheck.checked);
+    }
 
     function fields() { return Object.fromEntries(kinds.map(k => [k, get('[data-bank="' + k + '"]').value])); }
     function setVisibility() {
-      const hardware = format.value === 'ls';
+      const hardware = format.value === 'ls' || format.value === 'tp';
+      get('[data-ls-note]').hidden = format.value !== 'ls';
+      get('[data-tp-note]').hidden = format.value !== 'tp';
       const frames = hardware && fields().PR.trim() !== '';
       get('[data-ls-options]').hidden = !hardware;
-      get('[data-json-note]').hidden = hardware;
+      get('[data-json-note]').hidden = format.value !== 'json';
+      get('[data-csv-note]').hidden = format.value !== 'csv';
+      get('[data-quick]').hidden = hardware;
       get('[data-frames]').hidden = !frames;
       get('[data-frame-note]').hidden = !frames;
     }
     function invalidate() {
       prepared = null;
-      ack.checked = false;
+      ack.checked = targetCheck.checked = false;
       btn.disabled = true;
       get('[data-preview]').hidden = true;
       get('[data-error]').hidden = true;
@@ -245,8 +374,24 @@ const RegisterExport = (() => {
       get('[data-values]').textContent = lines.join('\n') || '데이터 없음';
     }
     root.addEventListener('input', event => {
-      if (event.target === ack) { btn.disabled = !prepared || !ack.checked; return; }
+      if (event.target === ack || event.target === targetCheck) { btn.disabled = !allowed(); return; }
       if (event.target.matches('[data-bank],[data-name],[data-uf],[data-ut],[data-format]')) invalidate();
+    });
+    get('[data-quick]').addEventListener('click', event => {
+      const key = event.target.dataset.all;
+      if (event.target.hasAttribute('data-clear')) {
+        root.querySelectorAll('[data-bank]').forEach(input => { input.value = ''; });
+      } else if (kinds.includes(key)) {
+        const numbers = Object.keys(snapshot.banks[key]).filter(i => key !== 'PR' || snapshot.banks[key][i].init === true);
+        get('[data-bank="' + key + '"]').value = numbers.length === limits[key] ? '1-' + limits[key] : numbers.join(',');
+        if (!numbers.length) {
+          invalidate();
+          get('[data-error]').textContent = key + ': 기록된 값이 없습니다.';
+          get('[data-error]').hidden = false;
+          return;
+        }
+      } else return;
+      invalidate();
     });
     format.addEventListener('change', invalidate);
     get('[data-catalog]').addEventListener('change', browse);
@@ -255,24 +400,30 @@ const RegisterExport = (() => {
       invalidate();
       try {
         const f = fields();
-        const file = format.value === 'ls' ? ls(snapshot, f, get('[data-name]').value, {
+        const file = ({csv, json, ls, tp: experimentalTp})[format.value](snapshot, f, get('[data-name]').value, {
           uf: get('[data-uf]').value, ut: get('[data-ut]').value
-        }) : json(snapshot, f);
-        get('[data-filename]').textContent = file.name + (file.count ? ' · ' + file.count + '개 수정 명령' : '') +
+        });
+        const hardware = format.value === 'ls' || format.value === 'tp';
+        get('[data-filename]').textContent = file.name + (file.count ? ' · ' + file.count + (hardware ? '개 수정 명령' : '개 대조') : '') +
+          (file.targets ? ' · 실험용 TP를 앱에서 다시 읽은 내용 (실기 미검증)' : '') +
           (file.hasC ? ' · 직교 PR: 대상에서 UF:F / UT:F 및 CONFIG 대조 필수' : '');
-        get('[data-code]').value = file.content;
+        get('[data-code]').value = file.preview || file.content;
         get('[data-preview]').hidden = false;
-        get('[data-ack-row]').hidden = format.value !== 'ls';
-        prepared = { ...file, hardware: format.value === 'ls' };
+        get('[data-ack-row]').hidden = !hardware;
+        get('[data-target-row]').hidden = !file.targets;
+        get('[data-targets]').textContent = file.targets?.join(', ') || '';
+        prepared = { ...file, hardware };
         btn.disabled = prepared.hardware;
+        get('[data-preview]').scrollIntoView({ block: 'nearest' });
       } catch (error) {
         const tip = get('[data-error]');
         tip.textContent = error.message;
         tip.hidden = false;
+        tip.scrollIntoView({ block: 'nearest' });
       }
     };
     btn.onclick = () => {
-      if (!prepared || (prepared.hardware && !ack.checked)) return;
+      if (!allowed()) return;
       const url = URL.createObjectURL(new Blob([prepared.content], { type: prepared.mime }));
       const link = document.createElement('a');
       link.href = url; link.download = prepared.name;
@@ -283,5 +434,5 @@ const RegisterExport = (() => {
     setVisibility();
   }
 
-  return { open, capture, selection, indices, json, ls };
+  return { open, capture, selection, indices, json, csv, ls, experimentalTp };
 })();

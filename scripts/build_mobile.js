@@ -15,18 +15,11 @@ function patch(anchor, replacement) {
   html = html.replace(anchor, () => replacement);
 }
 
-// The register-export module remains a desktop-only feature. Remove the
-// exact generated module and menu entries from the two mobile builds.
-function desktopBlock(start, end) {
-  const from = html.indexOf(start), to = html.indexOf(end, from);
-  if (from < 0 || to <= from) throw new Error('Review desktop section: ' + start);
-  patch(html.slice(from, to), '');
+// Keep the same register module, styles and menus as the desktop edition.
+if (!html.includes('const RegisterExport =') ||
+    html.split('onclick="RegisterExport.open()"').length !== 3) {
+  throw new Error('Review shared register export integration');
 }
-desktopBlock('\n/* Register export:', '\n/* Shared classic layout.');
-desktopBlock('\n/* ==================== v10-register-export.js', '\n/* ==================== v10-layout.js');
-const registerMenus = html.match(/^ +<[^\n]+onclick="RegisterExport\.open\(\)"[^\n]+\n/gm);
-if (registerMenus?.length !== 2) throw new Error('Review register export menu');
-for (const entry of registerMenus) patch(entry, '');
 
 patch('<title>FANUC ROBOGUIDE V10 Studio</title>',
   '<title>RoboGuide Mobile · 로봇 시뮬레이터</title><meta name="apple-mobile-web-app-title" content="RoboGuide">');

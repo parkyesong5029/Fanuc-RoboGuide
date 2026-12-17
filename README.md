@@ -10,6 +10,7 @@
 
 - 가운데 막대를 끌어 경계를 옮기거나 눌러 비율을 고르세요. 같은 메뉴에서 **기본 비율로 복귀**할 수 있습니다.
 - 돋보기로 LCD를 분리한 뒤 **＋/−**로 확대·축소합니다. LCD와 키패드는 따로 스크롤됩니다. **키패드 → 하단**으로 마지막 줄에 바로 가고, 배율 숫자를 누르면 **100%**로 돌아갑니다.
+- **파일 → R·PR·SR 레지스터 내보내기**: 번호를 선택해 대조용 CSV·보관용 JSON을 저장합니다. 검증용 LS와 실험용 TP는 R·PR 대입문만 생성하며 생산 설비용이 아닙니다. [형식별 사용법과 제한](./docs/register-export.md)
 - 모바일판의 저장 데이터는 이전과 같이 PC판과 구분됩니다. [모바일 사용법과 빌드·검증 안내](./mobile/README.md)
 
 ---
@@ -61,10 +62,14 @@
 ```powershell
 # 1. 오프라인 단일 HTML 빌드 (dist/fanuc-roboguide.html & fanuc-roboguide.html)
 node scripts/build_v10.js
+node scripts/build_mobile.js
+node scripts/build_mobile.js --check
 
 # 2. 자동 검증 테스트 (구문·오프라인·9개 V10 TP 바이너리 왕복·DCS·MotionPRO)
 node tests/verify_build.js
 node tests/verify_v10.js
+node tests/verify_register_export.js
+node tests/verify_register_downloads.js  # Playwright Chromium 및 WebKit 필요
 
 # 3. Windows NSIS 설치 마법사 (.exe) 빌드
 cd desktop

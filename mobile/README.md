@@ -16,6 +16,8 @@
 4. 펜던트 상단의 **돋보기**를 누르면 LCD가 별도 영역으로 열립니다. **＋/−**로 배율을 바꾸고, 확대된 LCD와 키패드를 각각 쓸어 옮기거나 마우스 휠로 내리세요. 조그 키는 누르는 동안 조작되므로 키패드 가운데에서 쓸어 주세요.
 5. 더 아래가 있으면 상단의 **키패드**, **하단**으로 이동할 수 있습니다. 배율 표시를 누르면 **100%**로 돌아옵니다. 돋보기를 다시 누르면 원래 화면으로 복귀합니다.
 
+**파일 → R·PR·SR 레지스터 내보내기**에서 번호를 고르고 **대조표 .csv → 미리보기 → 파일 저장**을 선택하세요. 원문 보관은 JSON을 사용합니다. [형식별 사용법과 제한](../docs/register-export.md)에서 실험용 TP의 차단 조건을 확인하세요. 생산 설비에 사용하지 마세요.
+
 기존 모바일판과 같은 웹 주소·브라우저의 저장 공간을 사용합니다. 이전 PC판과는 저장 키가 다르며 기기 간 동기화되지 않습니다. 중요한 작업은 **파일 → 전체 워크셀 백업 (.json)** 으로 별도 보관하세요.
 
 ## 이전 터치 전용 화면
@@ -52,6 +54,8 @@ node scripts/build_mobile.js
 node scripts/build_mobile.js --check
 node tests/verify_classic.js
 node tests/verify_mobile.js
+node tests/verify_register_export.js
+node tests/verify_register_downloads.js
 ```
 
 테스트는 Node.js에서 Playwright와 Chromium·WebKit을 사용합니다. 별도 실행 파일이 있으면 `CHROMIUM_PATH`, `WEBKIT_PATH`를 지정하세요. `verify_classic.js`는 공용 화면의 분할·배율·마지막 키 접근을 검사합니다. 연속 터치 드래그는 Chromium에서, WebKit에서는 탭과 마우스 드래그를 검사합니다.

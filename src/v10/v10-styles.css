@@ -543,7 +543,7 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 }
 
 /* Register export: explicit index selection, scope review, then save. */
-.reg-export { display: grid; gap: 10px; }
+.reg-export { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
 .reg-export [hidden] { display: none; }
 .reg-export p { margin: 0; }
 .reg-export-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -569,3 +569,30 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 .reg-export-ack { display: flex; align-items: baseline; gap: 6px; }
 #reg-export-save:not(:disabled) { background: var(--v10-accent); color: var(--v10-accent-fg); }
 #reg-export-save:disabled { opacity: .5; cursor: not-allowed; }
+
+.reg-export-quick { display:flex; flex-wrap:wrap; gap:6px; }
+.reg-export .reg-export-inline select { max-width:100%; }
+.reg-export-quick .tb-btn { padding:5px 9px; }
+.reg-export [data-preview], .reg-export details { min-width:0; }
+.modal-box:has(#reg-export) { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 22px); }
+.modal-box:has(#reg-export) :is(.modal-hdr,.modal-ftr) { flex-shrink:0; }
+.modal-box:has(#reg-export) .modal-body { min-height:0; overscroll-behavior:contain; }
+@media (pointer:coarse), (max-width:780px) {
+  .reg-export { font-size:14px; }
+  .reg-export :is(input:not([type=checkbox]),select,summary), .modal-box:has(#reg-export) .tb-btn {
+    min-height:42px; font-size:16px; touch-action:manipulation;
+  }
+  .reg-export .reg-export-quick .tb-btn { font-size:14px; }
+  .reg-export summary { line-height:42px; }
+  .reg-export [data-code], .reg-export-catalog { font-size:14px; }
+  .modal-box:has(#reg-export) .modal-ftr { gap:5px; padding:5px 7px; }
+  .modal-box:has(#reg-export) .modal-ftr .tb-btn { padding:5px 9px; }
+}
+@media (max-width:440px) {
+  .reg-export-grid { grid-template-columns:minmax(0,1fr); }
+  .reg-export-grid label { display:grid; grid-template-columns:115px minmax(0,1fr); align-items:center; }
+}
+
+.reg-export .reg-export-ack { align-items:flex-start; padding:5px 0; }
+.reg-export .reg-export-ack input { flex-shrink:0; width:20px; height:20px; margin:0 4px 0 0; }
+.reg-export [data-tp-note] strong { color:var(--v10-red); }
