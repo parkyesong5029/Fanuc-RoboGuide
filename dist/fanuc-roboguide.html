@@ -376,7 +376,7 @@
   .deadman-bar.mid {
     background: linear-gradient(90deg, #ca8a04, #facc15, #eab308);
     border-color: #fde047; transform: translateX(3px);
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+    box-shadow: -2px 3px 6px rgba(0,0,0,.3);
   }
   .deadman-bar.mid span { color: #111; }
   .deadman-bar.full {
@@ -1397,8 +1397,7 @@
   /* Unified Tablet & Phone Layout: Portrait and Landscape keep the exact same side-by-side structure, scaling only */
   @media (max-width: 860px) {
     body.ui-tablet #brand-title-txt,
-    body.ui-tablet .v10-ver-pill,
-    body.ui-tablet .v10-ribbon-tip,
+    body.ui-tablet .v10-product,
     body.ui-tablet #sim-state-badge { display: none; }
   }
   @media (max-width: 640px) {
@@ -1416,7 +1415,6 @@
     body.ui-tablet #v10-theme-btn { padding: 0 7px; height: 26px; }
     body.ui-tablet #ui-device-mode { height: 26px; font-size: 11px; padding: 0 3px; }
     body.ui-tablet #toolbar.v10-ribbon { min-height: 62px; }
-    body.ui-tablet .v10-ribbon-tabs { height: 26px; padding: 0 6px; }
     body.ui-tablet .v10-ribbon-body { padding: 4px 6px; min-height: 36px; gap: 6px; }
     body.ui-tablet .tb-btn, body.ui-tablet .tb-select, body.ui-tablet .op-mode { height: 28px; font-size: 11px; padding: 0 7px; }
     body.ui-tablet .tp-dock-bar { height: 26px; padding: 0 3px; gap: 2px; }
@@ -1436,7 +1434,6 @@
     body.ui-tablet.ui-landscape #titlebar { height: 30px; padding: 0 6px; }
     body.ui-tablet.ui-landscape #statusbar { display: none; }
     body.ui-tablet.ui-landscape #toolbar.v10-ribbon { min-height: 58px; }
-    body.ui-tablet.ui-landscape .v10-ribbon-tabs { height: 24px; }
     body.ui-tablet.ui-landscape .v10-ribbon-body { padding: 3px 8px; min-height: 34px; }
     body.ui-tablet.ui-landscape .tb-btn,
     body.ui-tablet.ui-landscape .tb-select,
@@ -1550,299 +1547,295 @@
   body.ui-mobile.ui-landscape #app.tp-only #tp-dock {
     display: flex !important; flex-shrink: 0; border-left: 2px solid #0e1114; border-top: none;
   }
-  /* ============================================================================
- * FANUC ROBOGUIDE V10 STUDIO — MODERN INDUSTRIAL DESIGN SYSTEM (DARK & LIGHT)
- * ============================================================================ */
+  /* Offline workbench. Chrome follows the operator theme; the simulated
+   pendant itself keeps its physical key colours and LCD conventions. */
 :root {
-  --v10-bg: #0f141b;
-  --v10-surface: #161d27;
-  --v10-surface-2: #1d2634;
-  --v10-surface-3: #243042;
-  --v10-border: #2b384c;
-  --v10-border-strong: #3c4d66;
-  --v10-text: #e6edf6;
-  --v10-text-muted: #94a3b8;
-  --v10-accent: #f5c400;
-  --v10-accent-fg: #11161d;
-  --v10-blue: #3b82f6;
-  --v10-blue-soft: rgba(59, 130, 246, 0.16);
-  --v10-green: #22c55e;
-  --v10-amber: #f59e0b;
-  --v10-red: #ef4444;
-  --v10-vp-bg: radial-gradient(circle at 50% 34%, #253142 0%, #121821 100%);
-  --v10-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
-  --v10-radius: 7px;
-  --v10-font: 'Pretendard', 'Segoe UI', 'Malgun Gothic', -apple-system, sans-serif;
-  --v10-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+  --v10-bg: #16191c;
+  --v10-surface: #1e2226;
+  --v10-surface-2: #25292d;
+  --v10-surface-3: #32383e;
+  --v10-border: #373d42;
+  --v10-border-strong: #515a62;
+  --v10-text: #f1f3f4;
+  --v10-text-muted: #abb4bc;
+  --v10-accent: #ffcb1e;
+  --v10-accent-fg: #1b1b17;
+  --v10-mark: #ffd047;
+  --v10-selection: #373326;
+  --v10-blue: #346ca2;
+  --v10-blue-soft: #26384a;
+  --v10-green: #62d49e;
+  --v10-amber: #f4b64b;
+  --v10-red: #ff7971;
+  --v10-vp-bg: #262b30;
+  --v10-shadow: 0 5px 15px rgba(0,0,0,.25);
+  --v10-radius: 3px;
+  --v10-font: 'Segoe UI', 'Malgun Gothic', -apple-system, 'Noto Sans CJK KR', sans-serif;
+  --v10-mono: 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
 }
-
 body.theme-light {
-  --v10-bg: #eef2f6;
-  --v10-surface: #ffffff;
-  --v10-surface-2: #f8fafc;
-  --v10-surface-3: #e9eff6;
-  --v10-border: #cbd5e1;
-  --v10-border-strong: #94a3b8;
-  --v10-text: #0f172a;
-  --v10-text-muted: #475569;
-  --v10-accent: #eab308;
-  --v10-accent-fg: #0f172a;
-  --v10-blue: #2563eb;
-  --v10-blue-soft: rgba(37, 99, 235, 0.12);
-  --v10-vp-bg: radial-gradient(circle at 50% 34%, #e2e8f0 0%, #cbd5e1 100%);
-  --v10-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  --v10-bg: #e8ebed;
+  --v10-surface: #fff;
+  --v10-surface-2: #f3f5f6;
+  --v10-surface-3: #e2e6e9;
+  --v10-border: #cdd3d8;
+  --v10-border-strong: #a5adb4;
+  --v10-text: #202529;
+  --v10-text-muted: #53606a;
+  --v10-mark: #805500;
+  --v10-selection: #fff3ca;
+  --v10-blue-soft: #e0ebf5;
+  --v10-green: #10633b;
+  --v10-amber: #8e5300;
+  --v10-red: #af2723;
+  --v10-vp-bg: #dadfe2;
+  --v10-shadow: 0 5px 15px rgba(26,36,46,.14);
 }
-
 html, body {
   background: var(--v10-bg);
   color: var(--v10-text);
   font-family: var(--v10-font);
 }
-
-button, select, .menu-item, .tree-row, .insp-tab, .v10-rtab, .v10-card-btn {
-  cursor: pointer;
-}
 button:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 2px solid var(--v10-blue);
-  outline-offset: 1px;
+  outline: 2px solid var(--v10-mark); outline-offset: -2px;
 }
-
 .v10-ico {
-  width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center;
-  flex-shrink: 0; vertical-align: middle;
+  width: 16px; height: 16px; display: inline-flex; align-items: center;
+  justify-content: center; flex: none; vertical-align: middle; pointer-events: none;
 }
-.v10-ico svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-
-/* ==================== V10 COMPACT TOP TITLEBAR ==================== */
+.v10-ico svg {
+  width: 100%; height: 100%; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
 #titlebar {
-  height: 36px;
-  background: var(--v10-surface);
-  border-bottom: 1px solid var(--v10-border);
-  padding: 0 12px;
-  gap: 10px;
+  height: 40px; background: var(--v10-bg); border-bottom: 1px solid var(--v10-border);
+  padding: 0 14px; gap: 12px;
 }
-.brand-title { gap: 9px; font-size: 12.5px; color: var(--v10-text); min-width: 0; }
+.brand-title { gap: 10px; min-width: 0; color: var(--v10-text); }
 .fanuc-badge {
-  background: var(--v10-accent); color: var(--v10-accent-fg);
-  padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.9px;
+  background: var(--v10-accent); color: #191a17; padding: 4px 8px;
+  font: 900 13px/1 Arial, sans-serif; letter-spacing: .6px; border-radius: 1px;
 }
-.v10-ver-pill {
-  background: var(--v10-blue-soft); color: var(--v10-blue);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  border-radius: 99px; padding: 1px 7px; font-size: 10px; font-weight: 800; letter-spacing: 0.4px;
-}
-.v10-proc-pill {
-  background: var(--v10-surface-2); color: var(--v10-text);
-  border: 1px solid var(--v10-border);
-  border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 700;
-  display: inline-flex; align-items: center; gap: 5px;
-}
-.v10-proc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--v10-accent); }
+.v10-product { font: 700 14px/1 Arial, sans-serif; letter-spacing: .35px; white-space: nowrap; }
+.v10-product small { font: 600 11px var(--v10-mono); color: var(--v10-text-muted); }
 #brand-title-txt {
-  color: var(--v10-text-muted); font-weight: 500; font-size: 11.5px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding-left: 14px; margin-left: 3px; border-left: 1px solid var(--v10-border-strong);
+  font-weight: 400; font-size: 12px; color: var(--v10-text-muted);
+  white-space: pre; overflow: hidden; text-overflow: ellipsis;
 }
-
-.v10-top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.v10-hdr-btn {
-  height: 26px; padding: 0 9px; border-radius: 5px;
-  background: var(--v10-surface-2); color: var(--v10-text);
-  border: 1px solid var(--v10-border);
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 600; font-family: var(--v10-font);
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-.v10-hdr-btn:hover { background: var(--v10-surface-3); border-color: var(--v10-border-strong); }
-.v10-hdr-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); font-weight: 700; }
-
+.v10-top-actions, #menubar { display: inline-flex; gap: 2px; align-items: center; }
+.v10-top-actions { margin-left: auto; flex: none; }
 #menubar {
-  height: auto; background: transparent; border: none; padding: 0; gap: 4px; display: inline-flex;
+  height: auto; padding: 0 8px 0 0; margin-right: 6px; background: transparent;
+  border: none; border-right: 1px solid var(--v10-border);
 }
-.menu-item {
-  padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
-  color: var(--v10-text); background: var(--v10-surface-2); border: 1px solid var(--v10-border);
-  display: inline-flex; align-items: center; gap: 4px; height: 26px;
+.v10-hdr-btn, .menu-item, .tb-btn, .v10-rtab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 29px; padding: 0 8px; white-space: nowrap; flex-shrink: 0; cursor: pointer;
+  background: transparent; color: var(--v10-text); border: 1px solid transparent;
+  border-radius: 3px; font: 500 12px var(--v10-font);
 }
-.menu-item:hover, .menu-item.open { background: var(--v10-surface-3); color: var(--v10-text); border-color: var(--v10-border-strong); }
+.v10-hdr-btn, .menu-item { font-size: 11.5px; color: var(--v10-text-muted); }
+.v10-hdr-btn:hover, .menu-item:hover, .menu-item.open, .tb-btn:hover, .v10-rtab:hover {
+  background: var(--v10-surface-3); color: var(--v10-text); border-color: transparent;
+}
 .menu-dropdown {
   background: var(--v10-surface); border: 1px solid var(--v10-border-strong);
-  border-radius: 7px; box-shadow: var(--v10-shadow); padding: 5px; min-width: 235px; margin-top: 4px;
+  border-radius: 3px; box-shadow: var(--v10-shadow); padding: 4px; min-width: 235px;
 }
-.menu-action {
-  color: var(--v10-text); border-radius: 4px; padding: 6px 10px; font-size: 11.5px;
+.menu-action { color: var(--v10-text); border-radius: 2px; padding: 7px 10px; font-size: 12px; }
+.menu-action:hover { background: var(--v10-selection); color: var(--v10-mark); }
+.menu-sep { background: var(--v10-border); margin: 4px; }
+#ui-device-mode, .tb-select, .op-mode {
+  height: 28px; padding: 0 6px; cursor: pointer; border: 1px solid var(--v10-border-strong);
+  border-radius: 3px; background: var(--v10-bg); color: var(--v10-text);
+  font: 500 12px var(--v10-font);
 }
-.menu-action:hover { background: var(--v10-blue); color: #fff; }
-.menu-sep { background: var(--v10-border); margin: 4px 4px; }
-
-#sim-state-badge {
-  background: var(--v10-surface-2); border: 1px solid var(--v10-border);
-  border-radius: 5px; padding: 3px 8px; font-family: var(--v10-mono);
-  font-size: 10.5px; font-weight: 700; color: var(--v10-text);
-}
-#ui-device-mode {
-  height: 26px; background: var(--v10-surface-2); color: var(--v10-text);
-  border: 1px solid var(--v10-border); border-radius: 5px; padding: 0 6px; font-size: 11px;
-}
-
-/* ==================== V10 WORKFLOW RIBBON ==================== */
+#ui-device-mode { margin-left: 6px; font-size: 11px; border-color: var(--v10-border); }
 #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%;
-  background: var(--v10-surface);
-  border-bottom: 1px solid var(--v10-border);
-  display: flex; flex-direction: column; align-items: stretch; overflow: hidden;
+  display: flex; flex-direction: column; align-items: stretch; width: 100%;
+  height: auto; padding: 0; gap: 0; overflow: hidden; flex-shrink: 0;
+  background: var(--v10-surface); border-bottom: 1px solid var(--v10-border-strong);
 }
-.v10-ribbon-tabs {
-  display: flex; align-items: center; justify-content: space-between; width: 100%;
-  background: var(--v10-bg); border-bottom: 1px solid var(--v10-border);
-  padding: 0 10px; height: 30px; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+.v10-operator-row, .v10-ribbon-body {
+  display: flex; align-items: center; flex: none; gap: 12px; width: 100%;
+  overflow-x: auto; overflow-y: hidden; padding: 0 12px; touch-action: pan-x;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--v10-border-strong) transparent;
 }
-.v10-rtab-list { display: flex; align-items: center; gap: 2px; height: 100%; }
-.v10-rtab {
-  height: 100%; padding: 0 11px; border: none; background: transparent;
-  color: var(--v10-text-muted); font-size: 11.5px; font-weight: 600;
-  font-family: var(--v10-font); display: inline-flex; align-items: center; gap: 6px;
-  border-bottom: 2px solid transparent; white-space: nowrap;
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+.v10-operator-row { min-height: 43px; border-bottom: 1px solid var(--v10-border); }
+.v10-ribbon-body { min-height: 41px; background: var(--v10-surface-2); }
+.v10-operator-row::-webkit-scrollbar, .v10-ribbon-body::-webkit-scrollbar { height: 4px; }
+.v10-op-dock, .v10-rtab-list, .tb-group {
+  display: flex; align-items: center; flex-shrink: 0; gap: 3px;
 }
-.v10-rtab:hover { color: var(--v10-text); background: var(--v10-surface-2); }
-.v10-rtab.active {
-  color: var(--v10-text); background: var(--v10-surface);
-  border-bottom-color: var(--v10-accent); font-weight: 700;
+.v10-op-dock { gap: 5px; }
+.v10-op-dock > .v10-ico { color: var(--v10-text-muted); }
+.v10-op-sep { height: 20px; width: 1px; margin: 0 9px; background: var(--v10-border); }
+#sim-state-badge {
+  margin-left: auto; padding: 0 2px; border: none; background: transparent;
+  font: 500 11px var(--v10-mono); color: var(--v10-text-muted); white-space: nowrap;
 }
-.v10-rtab-num {
-  width: 16px; height: 16px; border-radius: 50%; font-size: 9.5px; font-weight: 800;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--v10-surface-2); color: var(--v10-text-muted); border: 1px solid var(--v10-border);
-}
-.v10-rtab.active .v10-rtab-num { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); }
-
-.v10-ribbon-tip {
-  font-size: 11px; color: var(--v10-text-muted); white-space: nowrap;
-  display: flex; align-items: center; gap: 6px;
-}
-
-.v10-ribbon-body {
-  display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 10px;
-  width: 100%; min-height: 44px; overflow-x: auto; overflow-y: hidden;
-  -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior-x: contain;
-  scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
-  background: var(--v10-surface);
-}
-.v10-ribbon-body::-webkit-scrollbar { height: 5px; }
-.v10-ribbon-body::-webkit-scrollbar-track { background: transparent; }
-.v10-ribbon-body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 3px; }
-.v10-op-dock {
-  display: flex; align-items: center; gap: 4px;
-  padding: 3px 8px; border-radius: 7px;
-  background: var(--v10-surface-2); border: 1px solid var(--v10-border);
-  flex-shrink: 0;
-}
-.v10-op-sep { width: 1px; height: 22px; background: var(--v10-border); margin: 0 3px; }
-.v10-pane { display: none; align-items: center; gap: 6px; flex: 0 0 auto; }
-.v10-pane.active { display: flex; }
-
-.tb-group {
-  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
-  padding-right: 8px; border-right: 1px solid var(--v10-border);
-}
-.tb-group:last-child { border-right: none; padding-right: 0; }
-
-.tb-btn {
-  height: 30px; padding: 0 9px; border-radius: 6px; flex-shrink: 0;
-  background: var(--v10-surface-2); color: var(--v10-text);
-  border: 1px solid var(--v10-border);
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11.5px; font-weight: 600; font-family: var(--v10-font); white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-.tb-btn:hover { background: var(--v10-surface-3); border-color: var(--v10-border-strong); }
-.tb-btn.active { background: var(--v10-blue); border-color: var(--v10-blue); color: #ffffff; }
-.tb-btn.accent-btn { background: rgba(245, 196, 0, 0.14); border-color: rgba(245, 196, 0, 0.55); color: var(--v10-text); }
-.tb-btn.accent-btn:hover { background: rgba(245, 196, 0, 0.24); }
-.tb-btn.accent-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); }
-.tb-btn.cs-btn { background: #15803d; border-color: #22c55e; color: #ffffff; }
-.tb-btn.cs-btn:hover { background: #16a34a; }
-.tb-btn.sim-run-btn { background: #0369a1; border-color: #38bdf8; color: #ffffff; }
-.tb-btn.sim-run-btn:hover { background: #0284c7; }
-.tb-btn.home-btn { background: var(--v10-surface-3); border-color: var(--v10-border-strong); color: var(--v10-text); }
-.tb-btn.hold-btn { background: #b45309; border-color: #f59e0b; color: #ffffff; }
-.tb-btn.hold-btn:hover { background: #d97706; }
-.tb-btn.rst-btn { background: #1d4ed8; border-color: #60a5fa; color: #ffffff; }
-.tb-btn.rst-btn:hover { background: #2563eb; }
-.tb-btn.es-btn { background: #b91c1c; border-color: #ef4444; color: #ffffff; }
-.tb-btn.es-btn:hover { background: #dc2626; }
-.tb-btn.stop-btn { background: #991b1b; border-color: #dc2626; color: #ffffff; }
-
-.tb-select, .op-mode {
-  height: 30px; background: var(--v10-bg); color: var(--v10-text);
-  border: 1px solid var(--v10-border); border-radius: 6px; padding: 0 7px;
-  font-size: 11.5px; font-weight: 600; font-family: var(--v10-font);
-}
-.op-mode { color: var(--v10-accent); border-color: rgba(245, 196, 0, 0.5); font-weight: 800; }
-body.theme-light .op-mode { color: #92400e; border-color: #d97706; background: #fefce8; }
+.op-mode { font: 700 13px var(--v10-mono); min-width: 69px; margin-right: 6px; }
 .cycle-pill {
-  height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--v10-bg); border: 1px solid var(--v10-border); border-radius: 6px;
-  padding: 0 8px; font-family: var(--v10-mono); font-size: 11.5px; font-weight: 700;
-  color: var(--v10-green); min-width: 74px;
+  padding: 0; margin: 0 8px 0 2px; min-width: 0; border: 0; background: none;
+  color: var(--v10-text); font: 600 14px var(--v10-mono);
 }
-body.theme-light .cycle-pill { color: #15803d; }
+.tb-btn input[type=checkbox], .tp-mini-chk input { accent-color: var(--v10-accent); }
+.tb-btn.cs-btn, .tb-btn.sim-run-btn { border-color: var(--v10-border-strong); font-weight: 600; }
+.cs-btn .v10-ico { color: var(--v10-green); }
+.cs-btn .v10-ico svg { fill: currentColor; }
+.tb-btn.sim-run-btn { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); }
+.tb-btn.sim-run-btn:hover { background: #ffdb58; }
+.tb-btn.stop-btn, .tb-btn.rst-btn, .tb-btn.hold-btn, .tb-btn.home-btn {
+  width: 30px; padding: 0; background: transparent; border-color: transparent; color: var(--v10-text);
+}
+.tb-btn.stop-btn { color: var(--v10-red); }
+.tb-btn.hold-btn { color: var(--v10-amber); }
+.tb-btn.stop-btn svg, .tb-btn.hold-btn svg { fill: currentColor; }
+.v10-op-dock .tb-btn:is(.stop-btn,.rst-btn,.hold-btn,.home-btn,.cs-btn):hover { background: var(--v10-surface-3); }
+.tb-btn.es-btn { margin-left: 5px; padding: 0 12px; color: white; background: #bc302b; border: 1px solid #df504b; font-weight: 800; }
+.tb-btn.es-btn:hover { background: #d73931; }
+.tb-btn.es-btn.active { background: #ed342a; outline: 2px solid var(--v10-red); }
+.v10-rtab-list { gap: 0; }
+.v10-rtab {
+  height: 40px; padding: 0 12px; border: 0; border-radius: 0;
+  color: var(--v10-text-muted); font-weight: 600;
+}
+.v10-rtab.active { color: var(--v10-mark); box-shadow: inset 0 -2px var(--v10-accent); }
+.v10-pane { display: none; align-items: center; gap: 12px; flex: none; }
+.v10-pane.active { display: flex; }
+.tb-group { padding: 0 0 0 12px; border: none; border-left: 1px solid var(--v10-border-strong); }
+.tb-group:first-child { padding-left: 0; border: none; }
+#tb-robot-model { margin-right: 6px; width: 230px; }
+.tb-btn.accent-btn { background: transparent; color: var(--v10-text); border-color: transparent; }
+.tb-btn.accent-btn:hover { background: var(--v10-surface-3); }
+.tb-btn.active, .tb-btn.accent-btn.active, .v10-hdr-btn.active {
+  color: var(--v10-mark); background: var(--v10-selection); border-color: transparent;
+}
 
-/* ==================== LEFT PANEL & WORKSPACE THEMING ==================== */
+/* Workcell structure and live instrument panel */
 #left-panel {
-  width: 242px; background: var(--v10-surface); border-right: 1px solid var(--v10-border);
+  width: clamp(238px, 17.5vw, 286px); background: var(--v10-surface);
+  border-right: 1px solid var(--v10-border); color: var(--v10-text);
 }
-.panel-header {
-  height: 30px; background: var(--v10-surface-2); border-bottom: 1px solid var(--v10-border);
-  color: var(--v10-text); font-size: 11.5px;
+.panel-header, .tp-dock-bar {
+  height: 34px; flex-shrink: 0; padding: 0 12px; color: var(--v10-text);
+  font: 600 12px var(--v10-font); letter-spacing: normal;
+  background: var(--v10-surface); border-bottom: 1px solid var(--v10-border);
 }
-#cell-browser { border-bottom: 1px solid var(--v10-border); }
-.tree-row { padding: 4px 7px; border-radius: 5px; color: var(--v10-text); }
+.panel-meta { color: var(--v10-text-muted); margin-left: 6px; font-size: 11px; font-weight: 400; }
+#cell-browser { padding: 7px 0; border-bottom: 1px solid var(--v10-border); }
+.tree-root { padding: 0 0 0 10px; }
+.tree-node { margin-left: 6px; padding-left: 9px; border-left: 1px solid var(--v10-border); }
+.tree-row {
+  min-height: 26px; padding: 3px 6px 3px 0; gap: 7px;
+  color: var(--v10-text); font-size: 12px; border-radius: 0;
+}
+.tree-row:not([onclick]) { cursor: default; }
+.tree-row:not([onclick]):hover { background: none; }
 .tree-row:hover { background: var(--v10-surface-3); }
-.tree-row.selected { background: var(--v10-blue); color: #fff; }
-#inspector { background: var(--v10-surface); }
-.insp-tabs { background: var(--v10-bg); border-bottom: 1px solid var(--v10-border); }
-.insp-tab { color: var(--v10-text-muted); border-right: 1px solid var(--v10-border); font-weight: 600; }
-.insp-tab.active { background: var(--v10-surface); color: var(--v10-blue); }
-.coord-cell, .io-mini-row { background: var(--v10-surface-2); border-color: var(--v10-border); color: var(--v10-text); }
-.joint-bar-bg { background: var(--v10-bg); border-color: var(--v10-border); }
-.coord-label { color: var(--v10-blue); }
+.tree-row.selected { color: var(--v10-mark); background: var(--v10-selection); }
+.tree-row small { color: var(--v10-text-muted); margin-left: 3px; font: 11px var(--v10-mono); }
+.tree-toggle {
+  width: 6px; height: 6px; margin: 0 3px 3px; flex: none; transform: rotate(45deg);
+  border: solid var(--v10-text-muted); border-width: 0 1.5px 1.5px 0;
+}
+.tree-row:not(:has(.tree-toggle)) { padding-left: 19px; }
+.tree-icon { width: 15px; height: 15px; color: var(--v10-text-muted); }
+.tree-root > .tree-row > .tree-icon, .tree-row.selected > .tree-icon { color: var(--v10-mark); }
+#inspector { height: 284px; background: var(--v10-surface); }
+.insp-tabs { background: var(--v10-surface); border-bottom: 1px solid var(--v10-border); }
+.insp-tab { color: var(--v10-text-muted); white-space: nowrap; padding: 8px 3px; border: none; font-size: 11.5px; }
+.insp-tab.active { background: transparent; color: var(--v10-mark); box-shadow: inset 0 -2px var(--v10-accent); }
+.insp-body { padding: 10px 12px; font: 12px var(--v10-mono); font-variant-numeric: tabular-nums; }
+.joint-row { margin-bottom: 6px; grid-template-columns: 22px 1fr 60px; }
+.joint-label, .coord-label { font-weight: 600; color: var(--v10-text-muted); }
+.joint-bar-bg { background: var(--v10-border); border: 0; height: 5px; border-radius: 0; }
+.joint-bar-mid { background: var(--v10-text-muted); }
+.joint-bar-fill { background: var(--v10-mark); }
+.coord-ref {
+  margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--v10-border);
+  display: flex; justify-content: space-between; font-size: 11px; color: var(--v10-text-muted);
+}
+.coord-grid { margin-top: 4px; gap: 0 18px; padding: 0; border: 0; }
+.coord-cell { padding: 3px 0; border: 0; border-radius: 0; color: var(--v10-text); background: none; }
+.io-mini-row { background: var(--v10-surface-2); border-color: var(--v10-border); color: var(--v10-text); }
 .insp-val-inp { background: var(--v10-bg); color: var(--v10-text); border-color: var(--v10-border); }
 
-#viewport-wrap { background: var(--v10-vp-bg); }
+/* CAD view: status at the top, camera presets and shortcuts on their own rail. */
+#viewport-wrap { background: var(--v10-vp-bg); container-type: inline-size; }
+.vp-hud-top { gap: 6px 12px; left: 14px; top: 12px; align-items: center; }
 .hud-chip {
-  background: rgba(15, 20, 27, 0.86); border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #f1f5f9; border-radius: 6px; padding: 4px 10px;
+  backdrop-filter: none; background: transparent; border: none; padding: 0; border-radius: 0;
+  font: 500 12px var(--v10-mono); color: var(--v10-text); gap: 8px;
 }
-body.theme-light .hud-chip {
-  background: rgba(255, 255, 255, 0.9); border-color: #cbd5e1; color: #0f172a;
+.hud-dot.ok, .hud-dot.warn, .hud-dot.err { box-shadow: none; }
+#hud-col-chip { color: #fff; padding: 4px 8px; }
+.tcp-label, .tcp-unit { color: var(--v10-text-muted); font-size: 11px; }
+#hud-tcp-txt { white-space: pre; }
+.vp-view-btns {
+  gap: 1px; top: 8px; right: 10px; background: var(--v10-surface);
+  border: 1px solid var(--v10-border); border-radius: 3px; padding: 1px;
 }
-.vp-mini-btn {
-  background: rgba(15, 20, 27, 0.84); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 5px; padding: 5px 8px; font-size: 10.5px; font-weight: 700;
-  transition: background-color 150ms ease, border-color 150ms ease;
+.vp-mini-btn, .vp-shortcuts {
+  background: transparent; color: var(--v10-text-muted); border: none;
+  border-radius: 2px; padding: 5px 7px; font: 600 11px var(--v10-font); cursor: pointer;
 }
-.vp-mini-btn:hover { background: #243042; color: #fff; }
-body.theme-light .vp-mini-btn { background: rgba(255, 255, 255, 0.92); color: #0f172a; border-color: #cbd5e1; }
-body.theme-light .vp-mini-btn:hover { background: #e2e8f0; }
-
-.vp-hint-bottom {
-  background: rgba(15, 20, 27, 0.84); border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #cbd5e1; border-radius: 6px; padding: 5px 11px;
+.vp-mini-btn:hover, .vp-shortcuts:hover { background: var(--v10-surface-3); color: var(--v10-text); }
+.vp-mini-btn.active { background: var(--v10-selection); color: var(--v10-mark); border-color: transparent; }
+.vp-hint-bottom, .vp-shortcuts {
+  display: flex; align-items: center; bottom: 10px; height: 26px; white-space: pre;
+  color: var(--v10-text-muted); background: var(--v10-surface); border-radius: 2px; border: 0;
 }
-body.theme-light .vp-hint-bottom {
-  background: rgba(255, 255, 255, 0.92); border-color: #cbd5e1; color: #334155;
+.vp-hint-bottom { max-width: calc(100% - 20px); font-size: 11px; }
+.vp-hint-bottom.flash { white-space: normal; color: var(--v10-mark); height: auto; min-height: 28px; background: var(--v10-bg); }
+.vp-shortcuts { position: absolute; right: 10px; gap: 6px; z-index: 12; }
+.vp-hint-bottom.flash + .vp-shortcuts { display: none; }
+@container (max-width: 748px) {
+  .ui-pc .vp-view-btns { top: 39px; right: auto; left: 12px; }
+}
+@container (max-width: 460px) {
+  .vp-shortcuts, .tcp-unit { display: none; }
+  .hud-chip { font-size: 10.5px; }
+  .ui-pc .vp-view-btns { top: 58px; }
+  .vp-hint-bottom:not(.flash) { display: none; }
 }
 
 #tp-dock { background: var(--v10-bg); border-left: 1px solid var(--v10-border); }
-.tp-dock-bar { background: var(--v10-surface); border-bottom: 1px solid var(--v10-border); color: var(--v10-text); }
-.tp-dock-btn { background: var(--v10-surface-2); color: var(--v10-text); border-color: var(--v10-border); border-radius: 4px; }
+.tp-dock-bar { background: var(--v10-surface); }
+.tp-mini-chk, .tp-dock-btn {
+  color: var(--v10-text); border: 1px solid var(--v10-border); background: var(--v10-surface-2);
+  border-radius: 2px; padding: 3px 6px; font: 500 11px var(--v10-font);
+}
+.tp-mini-chk { background: transparent; border: none; color: var(--v10-text-muted); }
+.tp-dock-btn .v10-ico { width: 13px; height: 13px; }
 .tp-dock-btn:hover { background: var(--v10-surface-3); }
-.tp-dock-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); font-weight: 800; }
-
+.tp-dock-btn.active { background: var(--v10-accent); color: var(--v10-accent-fg); border-color: var(--v10-accent); }
 #statusbar {
-  height: 24px; background: var(--v10-surface); border-top: 1px solid var(--v10-border);
+  height: 25px; background: var(--v10-bg); border-top: 1px solid var(--v10-border);
   color: var(--v10-text-muted); font-size: 11px;
+}
+.sb-right { font-family: var(--v10-mono); }
+@media (max-width: 1320px) {
+  .v10-pane, .v10-ribbon-body { gap: 7px; }
+  .v10-rtab, .tb-btn { padding: 0 6px; gap: 4px; }
+  #tb-robot-model { width: 205px; }
+  .tb-group { padding-left: 7px; }
+}
+@media (max-width: 1060px) {
+  .v10-fs-lbl, .v10-reload-lbl, #v10-theme-lbl { display: none; }
+  .v10-pane .tb-btn .v10-ico { display: none; }
+  .v10-pane .tb-btn .v10-ico:only-child { display: inline-flex; }
+  #sim-state-badge { font-size: 10px; }
+}
+@media (max-height: 830px) {
+  #inspector { height: 244px; }
+  .insp-body { padding: 7px 10px; }
+  .joint-row { margin-bottom: 4px; }
+  .coord-ref { margin-top: 7px; padding-top: 6px; }
+  .coord-cell { padding: 2px 0; }
+  .tree-row { min-height: 23px; }
 }
 
 /* ==================== UNIFIED V10 SLIDE DRAWER ==================== */
@@ -1850,7 +1843,7 @@ body.theme-light .vp-hint-bottom {
   display: none; position: absolute; left: 10px; top: 44px; bottom: 36px; width: 376px;
   max-width: calc(100% - 20px);
   background: var(--v10-surface); border: 1px solid var(--v10-border-strong);
-  border-radius: 10px; box-shadow: var(--v10-shadow);
+  border-radius: 3px; box-shadow: var(--v10-shadow);
   z-index: 48; flex-direction: column; overflow: hidden;
   color: var(--v10-text); font-size: 12px;
 }
@@ -1872,7 +1865,7 @@ body.theme-light .vp-hint-bottom {
 }
 .v10-card {
   background: var(--v10-surface-2); border: 1px solid var(--v10-border);
-  border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  border-radius: 3px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
   min-width: 0; box-sizing: border-box;
 }
 .v10-card-hdr {
@@ -1902,7 +1895,7 @@ body.theme-light .vp-hint-bottom {
 }
 /* Smart Surface Pick P / PR Target Selector + HUD */
 .v10-pick-box {
-  background: var(--v10-bg); border: 1px solid var(--v10-border); border-radius: 7px;
+  background: var(--v10-bg); border: 1px solid var(--v10-border); border-radius: 3px;
   padding: 7px 8px; cursor: pointer; user-select: none; min-width: 0;
   transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
@@ -1930,7 +1923,7 @@ body.theme-light .vp-hint-bottom {
   position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
   z-index: 46; pointer-events: none; display: none;
   background: rgba(15, 23, 42, 0.90); color: #f8fafc;
-  border: 1px solid #38bdf8; border-radius: 8px; padding: 5px 12px;
+  border: 1px solid #38bdf8; border-radius: 3px; padding: 5px 12px;
   font-family: var(--v10-mono); font-size: 11.5px; font-weight: 600;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); white-space: nowrap;
 }
@@ -1944,7 +1937,7 @@ body.theme-light .vp-hint-bottom {
 .v10-btn.success { background: #15803d; border-color: #22c55e; color: #fff; }
 .v10-btn.danger { background: #b91c1c; border-color: #ef4444; color: #fff; }
 
-.v10-subtabs { display: flex; gap: 4px; background: var(--v10-bg); padding: 3px; border-radius: 7px; border: 1px solid var(--v10-border); }
+.v10-subtabs { display: flex; gap: 4px; background: var(--v10-bg); padding: 3px; border-radius: 3px; border: 1px solid var(--v10-border); }
 .v10-subtab {
   flex: 1; padding: 5px 6px; border: none; border-radius: 5px; background: transparent;
   color: var(--v10-text-muted); font-size: 11px; font-weight: 600; font-family: var(--v10-font);
@@ -1977,7 +1970,7 @@ body.theme-light .vp-hint-bottom {
 #v10-edu-banner {
   display: none; position: absolute; bottom: 38px; right: 12px; max-width: 340px;
   background: var(--v10-surface); border: 1px solid var(--v10-accent);
-  border-radius: 8px; padding: 9px 11px; z-index: 26; box-shadow: var(--v10-shadow);
+  border-radius: 3px; padding: 9px 11px; z-index: 26; box-shadow: var(--v10-shadow);
   color: var(--v10-text); font-size: 11.5px; line-height: 1.5;
 }
 body.edu-mode #v10-edu-banner { display: block; }
@@ -2011,7 +2004,7 @@ body.theme-light #v10-edu-banner .eb-title { color: #b45309; }
 /* Workcell & PLC panels harmonize with V10 theme */
 #wc-panel, #plc-panel, .modal-box {
   background: var(--v10-surface); border-color: var(--v10-border-strong); color: var(--v10-text);
-  border-radius: 10px;
+  border-radius: 3px;
 }
 .wc-hdr, .plc-hdr, .modal-hdr { background: var(--v10-surface-2); border-bottom-color: var(--v10-border); }
 .wc-sec { background: var(--v10-surface-2); border-color: var(--v10-border); }
@@ -2019,15 +2012,80 @@ body.theme-light #v10-edu-banner .eb-title { color: #b45309; }
   background: var(--v10-bg); border-color: var(--v10-border); color: var(--v10-text);
 }
 
-/* Mobile & Tablet adaptation for V10 Ribbon & Drawer */
-body.ui-tablet #toolbar.v10-ribbon {
-  height: auto; min-height: 74px; padding: 0; gap: 0; width: 100%; align-items: stretch; overflow: hidden;
+/* Match utility panels to the shell without retinting I/O state indicators. */
+.wc-hdr, .wc-sec-title, .modal-hdr, .wc-tab:hover, .wc-mini-btn:hover { color: var(--v10-text); }
+.wc-tabs, .wc-foot, .wc-tab:hover, .wc-mini-btn, .wc-shape-btn, .wc-btn-draw {
+  color: var(--v10-text); background: var(--v10-surface-2); border-color: var(--v10-border);
 }
+.wc-tab, .wc-field label, .wc-chk { color: var(--v10-text-muted); }
+.wc-tab.active, .wc-shape-btn.active, .wc-item.selected, .wc-btn-draw.active {
+  color: var(--v10-mark); background: var(--v10-selection); border-color: var(--v10-mark); box-shadow: none;
+}
+.wc-field input[type="number"], .wc-field input[type="text"], .wc-field select {
+  background: var(--v10-bg); border-color: var(--v10-border-strong); color: var(--v10-text);
+}
+.wc-shape-btn svg { stroke: currentColor; fill: none; stroke-width: 1.7; vertical-align: middle; }
+.wc-shape-btn:hover, .wc-mini-btn:hover, .wc-btn-draw:hover {
+  background: var(--v10-surface-3); color: var(--v10-text); border-color: var(--v10-border-strong);
+}
+.wc-sec, .wc-mini-btn, .wc-btn-draw, .wc-shape-btn, .v10-btn, .v10-pick-box { border-radius: 3px; }
+.wc-btn-primary, .v10-btn.primary { background: var(--v10-accent); border-color: var(--v10-accent); color: var(--v10-accent-fg); }
+.wc-btn-primary:hover { background: #ffdb58; }
+.v10-pick-box.active-p, .v10-pick-box.active-pr { box-shadow: none; }
+body.theme-light .v10-pick-box.active-p .v10-pick-box-val, body.theme-light .v10-pick-item.sel-p { color: #125c87; }
+body.theme-light .v10-pick-box.active-pr .v10-pick-box-val, body.theme-light .v10-pick-item.sel-pr { color: #8a5700; }
+body.theme-light #modal-body h4 { color: var(--v10-mark) !important; }
+.shortcut-keyline { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--v10-border); }
+@media (max-width: 1350px) {
+  .tp-dock-bar .panel-meta { display: none; }
+}
+@media (max-width: 720px) {
+  .tb-btn.es-btn { position: sticky; right: 0; z-index: 1; box-shadow: 0 0 0 4px var(--v10-surface); }
+  .v10-op-dock { gap: 2px; }
+  body.ui-tablet .v10-op-dock .tb-btn { padding: 0 6px; }
+  body.ui-tablet .v10-op-dock .cs-btn .v10-ico,
+  body.ui-tablet .v10-op-dock .sim-run-btn .v10-ico { display: none; }
+}
+@container (max-width: 325px) {
+  body.ui-tablet .vp-hud-top { top: 4px; left: 6px; right: 6px; gap: 3px; }
+  body.ui-tablet .hud-chip { font-size: 10px; }
+  body.ui-tablet .tcp-label { display: none; }
+}
+
+/* Tablet tool strips scroll independently. Keep the pendant's reserved space. */
+body.ui-tablet #toolbar.v10-ribbon { height: auto; min-height: 0; padding: 0; gap: 0; }
+body.ui-tablet .v10-operator-row, body.ui-tablet .v10-ribbon-body { padding: 0 6px; min-height: 38px; }
+body.ui-tablet .v10-rtab { height: 37px; }
+body.ui-tablet .vp-view-btns, body.ui-mobile .vp-view-btns {
+  left: auto; width: fit-content; max-width: calc(100% - 16px); justify-content: center; gap: 0;
+}
+body.ui-tablet .vp-shortcuts, body.ui-mobile .vp-shortcuts,
+body.ui-mobile .v10-product { display: none; }
 body.ui-mobile #v10-drawer {
   left: 6px !important; right: 6px !important; top: 6px !important; bottom: 6px !important;
   width: auto !important; z-index: 66;
 }
-body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v10-ver-pill { display: none; }
+body.ui-mobile #mobile-nav, body.ui-mobile #mobile-tools-sheet { background: var(--v10-bg); color: var(--v10-text); border-color: var(--v10-border); }
+body.ui-mobile .m-nav-btn { color: var(--v10-text-muted); background: transparent; }
+body.ui-mobile .m-nav-btn.active { color: var(--v10-mark); background: var(--v10-surface); border-color: var(--v10-accent); }
+body.ui-mobile .m-nav-ico { width: 19px; height: 19px; }
+body.ui-mobile .mt-card { background: var(--v10-surface); border: 1px solid var(--v10-border); border-radius: 3px; }
+body.ui-mobile .mt-title { color: var(--v10-text); }
+body.ui-mobile .mt-btn, body.ui-mobile .mt-select { background: var(--v10-surface-2); border-color: var(--v10-border-strong); border-radius: 3px; color: var(--v10-text); }
+body.ui-mobile .mt-btn.primary, body.ui-mobile .mt-btn.accent { color: var(--v10-mark); }
+body.ui-mobile .mt-btn.run { color: var(--v10-green); }
+body.ui-mobile .mt-btn.danger { color: var(--v10-red); }
+body.ui-mobile #mt-op-estop { color: #fff; background: #bc302b; }
+body.ui-mobile #mt-op-estop.active { background: #ed342a; }
+@media (max-width: 480px) {
+  body.ui-mobile #titlebar { gap: 3px; padding: 0 5px; }
+  body.ui-mobile .v10-top-actions, body.ui-mobile #m-quick-ops { gap: 2px; }
+  body.ui-mobile .v10-hdr-btn { padding: 0 4px !important; }
+  body.ui-mobile #ui-device-mode { margin-left: 2px; width: 51px; padding: 0; }
+  body.ui-mobile .vp-mini-btn { font-size: 10px; padding: 6px; }
+  body.ui-mobile .hud-chip { padding: 2px; gap: 4px; }
+  body.ui-mobile .tcp-label { font-size: 10px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -2040,8 +2098,8 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
   <div id="titlebar">
     <div class="brand-title">
       <span class="fanuc-badge">FANUC</span>
-      <span class="v10-ver-pill">ROBOGUIDE V10</span>
-      <span id="brand-title-txt">Workcell1 : M-20iB/25 (R-30iB Plus)</span>
+      <span class="v10-product">ROBOGUIDE <small>V10</small></span>
+      <span id="brand-title-txt">Workcell1 / M-20iB/25</span>
     </div>
     <div class="v10-top-actions">
       <div id="menubar">
@@ -2076,15 +2134,14 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
         </div>
       </div>
       <div id="m-quick-ops">
-        <button class="m-qbtn run" onclick="App.simPlay()" title="자동시작">▶</button>
-        <button class="m-qbtn hold" onclick="App.simPause()" title="HOLD">⏸</button>
-        <button class="m-qbtn rst" onclick="RobotCtrl.reset();TP.render()" title="RESET">⟲</button>
-        <button class="m-qbtn estop" id="m-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()" title="E-STOP">⛔</button>
+        <button class="m-qbtn run" onclick="App.simPlay()" title="자동시작"><span class="v10-ico" data-ico="play"></span></button>
+        <button class="m-qbtn hold" onclick="App.simPause()" title="HOLD"><span class="v10-ico" data-ico="pause"></span></button>
+        <button class="m-qbtn rst" onclick="RobotCtrl.reset();TP.render()" title="RESET"><span class="v10-ico" data-ico="rotate"></span></button>
+        <button class="m-qbtn estop" id="m-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()" title="E-STOP"><span class="v10-ico" data-ico="estop"></span></button>
       </div>
-      <button class="v10-hdr-btn" id="v10-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면 전환)"><span>⛶</span><span class="v10-fs-lbl">전체화면</span></button>
-      <button class="v10-hdr-btn" id="v10-reload-btn" onclick="App.reloadApp()" title="현재 작업 자동 저장 후 새로고침"><span>🔄</span><span class="v10-reload-lbl">새로고침</span></button>
+      <button class="v10-hdr-btn" id="v10-fs-btn" onclick="App.toggleFullscreen()" title="크롬 주소창 숨기기 (전체화면 전환)"><span class="v10-ico" data-ico="maximize"></span><span class="v10-fs-lbl">전체화면</span></button>
+      <button class="v10-hdr-btn" id="v10-reload-btn" onclick="App.reloadApp()" title="현재 작업 자동 저장 후 새로고침"><span class="v10-ico" data-ico="refresh"></span><span class="v10-reload-lbl">새로고침</span></button>
       <button class="v10-hdr-btn" id="v10-theme-btn" onclick="V10Shell.toggleTheme()" title="다크 / 라이트 테마 전환"><span class="v10-ico" data-ico="sun"></span><span id="v10-theme-lbl">라이트</span></button>
-      <span id="sim-state-badge">MODE: T1</span>
       <select id="ui-device-mode" onchange="App.setDeviceMode(this.value)" title="화면 모드 (자동 / PC / 태블릿 / 모바일)">
         <option value="auto">자동</option>
         <option value="pc">PC</option>
@@ -2102,31 +2159,29 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
   </div>
 
   <div id="toolbar" class="v10-ribbon">
-    <div class="v10-ribbon-tabs">
-      <div class="v10-rtab-list" role="tablist">
-        <button class="v10-rtab active" data-rtab="home" onclick="V10Shell.switchTab('home')"><span class="v10-rtab-num">1</span>홈 · 셀구성</button>
-        <button class="v10-rtab" data-rtab="path" onclick="V10Shell.switchTab('path')"><span class="v10-rtab-num">2</span>경로 · 최적화</button>
-      </div>
-      <div class="v10-ribbon-tip" id="v10-tab-tip">1단계: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 셀을 구성합니다.</div>
-    </div>
-
-    <div class="v10-ribbon-body">
-      <!-- ALWAYS-PINNED COMPACT OPERATOR PANEL -->
+    <div class="v10-operator-row">
       <div class="v10-op-dock" title="컨트롤러 조작반 (항상 고정)">
         <select class="op-mode" id="op-mode" title="컨트롤러 모드 키 스위치"><option value="T1">T1</option><option value="T2">T2</option><option value="AUTO">AUTO</option></select>
-        <button class="tb-btn cs-btn" onclick="App.simPlay()" title="실기 자동시작 (AUTO + TP OFF → RSR0001 / PNS0001)"><span class="v10-ico" data-ico="play"></span><span>자동시작</span></button>
-        <button class="tb-btn sim-run-btn" onclick="V10Shell.runSelectedProgram()" title="현재 선택된 TP 프로그램을 시뮬레이션으로 즉시 실행 (교육·데모용)"><span class="v10-ico" data-ico="zap"></span><span>선택실행</span></button>
+        <button class="tb-btn cs-btn" onclick="App.simPlay()" title="실기 자동시작 (AUTO + TP OFF → RSR0001 / PNS0001)"><span class="v10-ico" data-ico="play"></span><span>자동 시작</span></button>
+        <button class="tb-btn sim-run-btn" onclick="V10Shell.runSelectedProgram()" title="현재 선택된 TP 프로그램을 시뮬레이션으로 즉시 실행 (교육·데모용)"><span class="v10-ico" data-ico="run"></span><span>선택 실행</span></button>
         <button class="tb-btn home-btn" onclick="App.simHome()" title="원점복귀 (RSR0002 / PNS0002)"><span class="v10-ico" data-ico="home"></span></button>
         <button class="tb-btn hold-btn" onclick="App.simPause()" title="HOLD (일시정지)"><span class="v10-ico" data-ico="pause"></span></button>
         <button class="tb-btn stop-btn" onclick="App.simStop()" title="ABORT ALL (전체 중단)"><span class="v10-ico" data-ico="square"></span></button>
         <button class="tb-btn rst-btn" onclick="RobotCtrl.reset();TP.render()" title="FAULT RESET"><span class="v10-ico" data-ico="rotate"></span></button>
         <button class="tb-btn es-btn" id="op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()" title="조작반 비상정지 (E-STOP)">E-STOP</button>
         <span class="v10-op-sep"></span>
-        <div class="cycle-pill" id="cycle-timer" title="사이클 타임">00:00.00</div>
+        <span class="v10-ico" data-ico="clock"></span><div class="cycle-pill" id="cycle-timer" title="사이클 타임">00:00.00</div>
         <select class="tb-select" id="sim-speed-mult" title="시뮬레이션 배속"><option value="1">1.0x</option><option value="2">2.0x</option><option value="0.5">0.5x</option></select>
         <label class="tb-btn" style="padding:0 7px;" title="AUTO 자동 반복"><input type="checkbox" id="chk-loop" style="margin:0;"><span>반복</span></label>
       </div>
 
+      <span id="sim-state-badge">MODE: T1</span>
+    </div>
+    <div class="v10-ribbon-body">
+      <div class="v10-rtab-list" role="group" aria-label="도구 선택">
+        <button class="v10-rtab active" data-rtab="home" aria-pressed="true" onclick="V10Shell.switchTab('home')"><span class="v10-ico" data-ico="layers"></span>셀 구성</button>
+        <button class="v10-rtab" data-rtab="path" aria-pressed="false" onclick="V10Shell.switchTab('path')"><span class="v10-ico" data-ico="route"></span>경로</button>
+      </div>
       <!-- TAB 1: HOME & CELL SETUP -->
       <div class="v10-pane active" data-rpane="home">
         <div class="tb-group">
@@ -2146,7 +2201,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
           <button class="tb-btn active" id="tb-cell-toggle" onclick="App.toggleCellBrowser()" title="셀 브라우저 표시/숨김"><span class="v10-ico" data-ico="sidebar"></span><span>셀 트리</span></button>
           <button class="tb-btn active" id="tb-tp-toggle" onclick="App.toggleTeachPendant()" title="iPendant 표시/숨김 (F9)"><span class="v10-ico" data-ico="tablet"></span><span>펜던트</span></button>
           <button class="tb-btn" id="tb-zoom" onclick="App.toggleZoom()" title="3D + 큰 펜던트 LCD 확대"><span class="v10-ico" data-ico="maximize"></span><span>TP 확대</span></button>
-          <button class="tb-btn" id="tb-only" onclick="App.toggleOnly()" title="펜던트 LCD 전용 모드"><span>TP 전용</span></button>
+          <button class="tb-btn" id="tb-only" onclick="App.toggleOnly()" title="펜던트 LCD 전용 모드"><span class="v10-ico" data-ico="panel"></span><span>TP 전용</span></button>
           <button class="tb-btn" id="tb-teachball" onclick="Scene3D.toggleTeachBall()" title="3D 드래그 조그 볼"><span class="v10-ico" data-ico="move"></span><span>드래그 조그</span></button>
           <button class="tb-btn" onclick="Scene3D.resetParts()" title="워크 초기 위치 리셋"><span class="v10-ico" data-ico="refresh"></span><span>워크 리셋</span></button>
         </div>
@@ -2156,17 +2211,17 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       <div class="v10-pane" data-rpane="path">
         <div class="tb-group">
           <button class="tb-btn accent-btn" id="v10-preview-btn" onclick="PathTools.toggleMotionPreview()" title="실행 전 J/L/C 이동 궤적 3D 즉시 미리보기"><span class="v10-ico" data-ico="route"></span><span>궤적 미리보기</span></button>
-          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D 표면 클릭 피킹 및 CAD-to-Path 경로 생성"><span class="v10-ico" data-ico="pen"></span><span>표면 피킹 · CAD-Path</span></button>
+          <button class="tb-btn" onclick="PathTools.open('cad2path')" title="3D 표면 클릭 피킹 및 CAD-to-Path 경로 생성"><span class="v10-ico" data-ico="pen"></span><span>표면 피킹</span></button>
         </div>
         <div class="tb-group">
-          <button class="tb-btn active" id="tb-trace" onclick="Scene3D.toggleOption('trace')" title="실제 TCP 이동 궤적(TP Trace) 표시"><span>TP Trace</span></button>
+          <button class="tb-btn active" id="tb-trace" onclick="Scene3D.toggleOption('trace')" title="실제 TCP 이동 궤적(TP Trace) 표시"><span class="v10-ico" data-ico="activity"></span><span>TP Trace</span></button>
           <select class="tb-select" id="v10-trace-mode" onchange="PathTools.setTraceMode(this.value)" title="TP Trace 색상 기준">
             <option value="type">궤적색: 동작유형</option>
             <option value="speed">궤적색: 속도 히트맵</option>
             <option value="accel">궤적색: 가속도</option>
           </select>
-          <button class="tb-btn active" id="tb-frames" onclick="Scene3D.toggleOption('frames')" title="World / UF / UT 좌표계 표시"><span>좌표계</span></button>
-          <button class="tb-btn" id="tb-env" onclick="Scene3D.toggleOption('envelope')" title="로봇 3D 최대 도달 작업영역"><span>작업영역</span></button>
+          <button class="tb-btn active" id="tb-frames" onclick="Scene3D.toggleOption('frames')" title="World / UF / UT 좌표계 표시"><span class="v10-ico" data-ico="axes"></span><span>좌표계</span></button>
+          <button class="tb-btn" id="tb-env" onclick="Scene3D.toggleOption('envelope')" title="로봇 3D 최대 도달 작업영역"><span class="v10-ico" data-ico="sphere"></span><span>작업영역</span></button>
           <button class="tb-btn" onclick="Scene3D.clearTrace()" title="3D 궤적 지우기"><span class="v10-ico" data-ico="trash"></span></button>
         </div>
       </div>
@@ -2175,7 +2230,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
 
   <div id="workspace">
     <div id="left-panel">
-      <div class="panel-header"><span>Cell Browser (워크셀)</span><span style="color:#64748b;font-weight:400;">Workcell1</span></div>
+      <div class="panel-header"><span>셀 트리</span><span class="panel-meta">Workcell1</span></div>
       <div id="cell-browser"></div>
       <div id="inspector">
         <div class="insp-tabs">
@@ -2195,7 +2250,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       <div id="big-lcd-host"></div>
       <div class="vp-hud-top">
         <div class="hud-chip"><span class="hud-dot ok" id="hud-servo-dot"></span><span id="hud-servo-txt">T1 READY</span></div>
-        <div class="hud-chip"><span style="color:#f5c400;font-weight:700;">TCP(World):</span><span id="hud-tcp-txt" style="font-family:Consolas,monospace;">-</span></div>
+        <div class="hud-chip"><span class="tcp-label">TCP · WORLD</span><span id="hud-tcp-txt">-</span><span class="tcp-unit">mm</span></div>
         <div class="hud-chip" id="hud-col-chip" style="display:none;border-color:#ef4444;background:rgba(127,29,29,0.9);"><span class="hud-dot err"></span><span id="hud-col-txt">COLLISION</span></div>
       </div>
       <div id="m-jog-dock">
@@ -2233,15 +2288,15 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
         <button class="vp-mini-btn vp-mob-only" id="vp-btn-mjog" onclick="App.toggleMobileJog()" style="background:#1e3a8a;border-color:#60a5fa;color:#fff;">조그</button>
       </div>
       <div id="lab-panel">
-        <div class="lab-hdr"><span>🎓 FANUC 티칭 실습 미션 (6단계)</span><button class="tp-dock-btn" onclick="App.toggleLabPanel()">✕</button></div>
+        <div class="lab-hdr"><span>티칭 실습 미션 · 6단계</span><button class="tp-dock-btn" onclick="App.toggleLabPanel()">✕</button></div>
         <div class="lab-body" id="lab-steps-list"></div>
       </div>
-      <div id="wc-draw-hud">✏ 그리기 모드</div>
+      <div id="wc-draw-hud">그리기 모드</div>
       <div id="wc-panel">
-        <div class="wc-hdr"><span>🧱 워크셀 편집기 (mm 치수)</span><button class="tp-dock-btn" onclick="App.toggleWorkcellEditor(false)">✕</button></div>
+        <div class="wc-hdr"><span>워크셀 편집기 · mm</span><button class="tp-dock-btn" onclick="App.toggleWorkcellEditor(false)">✕</button></div>
         <div class="wc-tabs">
           <div class="wc-tab active" data-wctab="objects" onclick="App.switchWcTab('objects')">장애물·설비</div>
-          <div class="wc-tab" data-wctab="cad" onclick="App.switchWcTab('cad')">📦 3D CAD</div>
+          <div class="wc-tab" data-wctab="cad" onclick="App.switchWcTab('cad')">3D CAD</div>
           <div class="wc-tab" data-wctab="gripper" onclick="App.switchWcTab('gripper')">그리퍼(툴)</div>
           <div class="wc-tab" data-wctab="parts" onclick="App.switchWcTab('parts')">워크(제품)</div>
         </div>
@@ -2253,7 +2308,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       </div>
       <div id="plc-panel">
         <div class="plc-hdr">
-          <span>⚡ 가상 PLC — Q03UDE (BW.gxw)</span>
+          <span>가상 PLC · Q03UDE (BW.gxw)</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="plc-badge stop" id="plc-run-badge">STOP</span>
             <button class="tp-dock-btn" onclick="PlcSim.toggle(false)">✕</button>
@@ -2277,12 +2332,13 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
         <div class="v10-drw-body" id="v10-drw-body"></div>
       </div>
       <div class="vp-hint-bottom" id="vp-hint"></div>
+      <button class="vp-shortcuts" onclick="App.openHelpModal()" title="키보드 단축키: Shift + Q/A W/S E/D R/F T/G Y/H 조그 · 숫자/Enter/방향키 · F1~F5 소프트키 · Esc=PREV"><span class="v10-ico" data-ico="keyboard"></span>조작 가이드</button>
     </div>
 
     <!-- RIGHT: AUTHENTIC FANUC R-30iB iPENDANT (A05B-2255-C101#EMH) -->
     <div id="tp-dock">
       <div class="tp-dock-bar">
-        <span style="font-weight:700;color:#f5c400;">FANUC iPendant (R-30iB)</span>
+        <span>iPendant <span class="panel-meta">R-30iB Plus</span></span>
         <div class="tp-dock-controls">
           <label class="tp-mini-chk" title="Automatically hold Deadman switch when TP is ON for single-mouse operation">
             <input type="checkbox" id="chk-auto-deadman" checked> <span class="dm-full">Auto-Deadman</span><span class="dm-short">DM</span>
@@ -2291,7 +2347,7 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
           <button class="tp-dock-btn" id="tp-dock-only-btn" onclick="App.toggleOnly()" title="TP 전용 모드 (큰 LCD + 키패드만 표시)">TP 전용</button>
           <button class="tp-dock-btn" onclick="App.scalePendant(-0.08)" title="Zoom Out Pendant">−</button>
           <button class="tp-dock-btn" onclick="App.scalePendant(0.08)" title="Zoom In Pendant">+</button>
-          <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window">❐</button>
+          <button class="tp-dock-btn" onclick="App.toggleTPFloat()" title="Dock / Float Window" aria-label="펜던트 분리 또는 도킹"><span class="v10-ico" data-ico="popout"></span></button>
         </div>
       </div>
 
@@ -2499,64 +2555,64 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
     <!-- MOBILE / PORTRAIT TABLET TOOLS SHEET -->
     <div id="mobile-tools-sheet">
       <div class="mt-card">
-        <div class="mt-title"><span>🎛 컨트롤러 조작반 (Operator Panel)</span><span id="mt-state-lbl" style="color:#93c5fd;font-family:Consolas,monospace;">T1</span></div>
+        <div class="mt-title"><span>컨트롤러 조작반 (Operator Panel)</span><span id="mt-state-lbl" style="color:#93c5fd;font-family:Consolas,monospace;">T1</span></div>
         <div class="mt-grid3">
           <button class="mt-btn" id="mt-mode-T1" onclick="RobotCtrl.setMode('T1');TP.render()">T1</button>
           <button class="mt-btn" id="mt-mode-T2" onclick="RobotCtrl.setMode('T2');TP.render()">T2</button>
           <button class="mt-btn" id="mt-mode-AUTO" onclick="RobotCtrl.setMode('AUTO');TP.render()">AUTO</button>
         </div>
         <div class="mt-grid2">
-          <button class="mt-btn run" onclick="App.simPlay();App.setMobileTab('split')">▶ 자동시작</button>
-          <button class="mt-btn home" onclick="App.simHome();App.setMobileTab('split')">🏠 원점복귀</button>
-          <button class="mt-btn warn" onclick="App.simPause()">⏸ HOLD</button>
-          <button class="mt-btn danger" onclick="App.simStop()">■ ABORT</button>
-          <button class="mt-btn primary" onclick="RobotCtrl.reset();TP.render()">⟲ FAULT RESET</button>
-          <button class="mt-btn danger" id="mt-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()">⛔ E-STOP</button>
+          <button class="mt-btn run" onclick="App.simPlay();App.setMobileTab('split')">자동시작</button>
+          <button class="mt-btn home" onclick="App.simHome();App.setMobileTab('split')">원점복귀</button>
+          <button class="mt-btn warn" onclick="App.simPause()">HOLD</button>
+          <button class="mt-btn danger" onclick="App.simStop()">ABORT</button>
+          <button class="mt-btn primary" onclick="RobotCtrl.reset();TP.render()">FAULT RESET</button>
+          <button class="mt-btn danger" id="mt-op-estop" onclick="RobotCtrl.toggleEStop('OP');TP.render()">E-STOP</button>
         </div>
         <div class="mt-grid2">
-          <button class="mt-btn" id="mt-tp-sw" onclick="RobotCtrl.setTP();TP.render()">🔑 TP 스위치: ON</button>
-          <button class="mt-btn" onclick="App.cycleMobileSpeed()" id="mt-spd-btn">⏩ 배속: 1.0x</button>
+          <button class="mt-btn" id="mt-tp-sw" onclick="RobotCtrl.setTP();TP.render()">TP 스위치: ON</button>
+          <button class="mt-btn" onclick="App.cycleMobileSpeed()" id="mt-spd-btn">배속: 1.0x</button>
         </div>
       </div>
 
       <div class="mt-card">
-        <div class="mt-title"><span>🤖 로봇 기종 전환</span></div>
+        <div class="mt-title"><span>로봇 기종 전환</span></div>
         <select class="mt-select" id="mt-robot-model" onchange="App.setRobotModel(this.value)">
-          <option value="M20ID_35">🤖 M-20iD/35 (35kg / 1831mm)</option>
-          <option value="M20IB_25">🤖 M-20iB/25 (25kg / 1853mm)</option>
-          <option value="LRMATE_200ID_7L">🤖 LR Mate 200iD/7L (7kg / 911mm)</option>
-          <option value="LRMATE_200ID_7L_INV">🤖 LR Mate 200iD/7L 천장형 (7kg / 거꾸로)</option>
-          <option value="LRMATE_200ID_7L_WALL">🤖 LR Mate 200iD/7L 벽면형 (7kg / 90° 측면)</option>
-          <option value="ARCMATE_120ID_35">🤖 ARC Mate 120iD/35 (35kg / 1831mm)</option>
+          <option value="M20ID_35">M-20iD/35 (35kg / 1831mm)</option>
+          <option value="M20IB_25">M-20iB/25 (25kg / 1853mm)</option>
+          <option value="LRMATE_200ID_7L">LR Mate 200iD/7L (7kg / 911mm)</option>
+          <option value="LRMATE_200ID_7L_INV">LR Mate 200iD/7L 천장형 (7kg / 거꾸로)</option>
+          <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (7kg / 90° 측면)</option>
+          <option value="ARCMATE_120ID_35">ARC Mate 120iD/35 (35kg / 1831mm)</option>
         </select>
       </div>
 
       <div class="mt-card">
-        <div class="mt-title"><span>💾 파일 · 백업 / 복원</span></div>
+        <div class="mt-title"><span>파일 · 백업 / 복원</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn primary" onclick="App.restoreBackup()">📂 백업 복원 (.json)</button>
-          <button class="mt-btn accent" onclick="App.backupAll()">💾 전체 백업 (.json)</button>
-          <button class="mt-btn" onclick="App.openImportLS()">📥 .LS 가져오기</button>
-          <button class="mt-btn" onclick="App.openExportLS()">📤 .LS 내보내기</button>
-          <button class="mt-btn" onclick="App.backupLS()">📦 전체 .LS 백업</button>
-          <button class="mt-btn" onclick="App.loadSamplePrograms()">📚 교육 샘플</button>
+          <button class="mt-btn primary" onclick="App.restoreBackup()">백업 복원 (.json)</button>
+          <button class="mt-btn accent" onclick="App.backupAll()">전체 백업 (.json)</button>
+          <button class="mt-btn" onclick="App.openImportLS()">.LS 가져오기</button>
+          <button class="mt-btn" onclick="App.openExportLS()">.LS 내보내기</button>
+          <button class="mt-btn" onclick="App.backupLS()">전체 .LS 백업</button>
+          <button class="mt-btn" onclick="App.loadSamplePrograms()">교육 샘플</button>
         </div>
-        <button class="mt-btn danger" onclick="App.resetDefaultPrograms()">🗑 공장 초기화 (빈 상태로 새로 시작)</button>
+        <button class="mt-btn danger" onclick="App.resetDefaultPrograms()">공장 초기화 (빈 상태로 새로 시작)</button>
       </div>
 
       <div class="mt-card">
-        <div class="mt-title"><span>🧱 워크셀 · PLC · 3D 도구</span></div>
+        <div class="mt-title"><span>워크셀 · PLC · 3D 도구</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn accent" onclick="App.setMobileTab('3d');App.toggleWorkcellEditor(true)">🧱 워크셀 편집기</button>
-          <button class="mt-btn accent" onclick="App.setMobileTab('3d');PlcSim.toggle(true)">⚡ 가상 PLC 모니터</button>
-          <button class="mt-btn" onclick="App.setMobileTab('3d');App.toggleLabPanel()">🎓 실습 미션</button>
-          <button class="mt-btn" onclick="App.setMobileTab('3d');Scene3D.toggleTeachBall()">🟢 드래그 조그 볼</button>
-          <button class="mt-btn" onclick="Scene3D.toggleOption('trace')">〰 TCP 궤적</button>
-          <button class="mt-btn" onclick="Scene3D.toggleOption('frames')">✛ 좌표계 표시</button>
-          <button class="mt-btn" onclick="Scene3D.toggleOption('envelope')">◎ 작업영역</button>
-          <button class="mt-btn" onclick="Scene3D.clearTrace()">🧹 궤적 지우기</button>
-          <button class="mt-btn" onclick="Scene3D.resetParts()">↺ 워크 리셋</button>
-          <button class="mt-btn" onclick="App.resetWorkcell()">🏠 HOME 자세</button>
+          <button class="mt-btn accent" onclick="App.setMobileTab('3d');App.toggleWorkcellEditor(true)">워크셀 편집기</button>
+          <button class="mt-btn accent" onclick="App.setMobileTab('3d');PlcSim.toggle(true)">가상 PLC 모니터</button>
+          <button class="mt-btn" onclick="App.setMobileTab('3d');App.toggleLabPanel()">실습 미션</button>
+          <button class="mt-btn" onclick="App.setMobileTab('3d');Scene3D.toggleTeachBall()">드래그 조그 볼</button>
+          <button class="mt-btn" onclick="Scene3D.toggleOption('trace')">TCP 궤적</button>
+          <button class="mt-btn" onclick="Scene3D.toggleOption('frames')">좌표계 표시</button>
+          <button class="mt-btn" onclick="Scene3D.toggleOption('envelope')">작업영역</button>
+          <button class="mt-btn" onclick="Scene3D.clearTrace()">궤적 지우기</button>
+          <button class="mt-btn" onclick="Scene3D.resetParts()">워크 리셋</button>
+          <button class="mt-btn" onclick="App.resetWorkcell()">HOME 자세</button>
         </div>
       </div>
 
@@ -2569,16 +2625,16 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
       </div>
 
       <div class="mt-card">
-        <div class="mt-title"><span>📱 화면 모드 & 도움말</span></div>
+        <div class="mt-title"><span>화면 모드 & 도움말</span></div>
         <div class="mt-grid2">
-          <button class="mt-btn" onclick="App.setDeviceMode('auto')">📱 자동 감지</button>
-          <button class="mt-btn" onclick="App.setDeviceMode('mobile')">📱 모바일 모드</button>
-          <button class="mt-btn" onclick="App.setDeviceMode('tablet')">📟 태블릿 모드</button>
-          <button class="mt-btn" onclick="App.setDeviceMode('pc')">🖥 PC 모드</button>
-          <button class="mt-btn accent" id="mt-only-btn" onclick="App.toggleOnly()">📺 TP 전용 모드</button>
-          <button class="mt-btn primary" onclick="App.toggleFullscreen()">⛶ 전체화면</button>
-          <button class="mt-btn home" onclick="App.reloadApp()">🔄 새로고침 (재실행)</button>
-          <button class="mt-btn" onclick="App.openHelpModal()">❓ 조작 가이드</button>
+          <button class="mt-btn" onclick="App.setDeviceMode('auto')">자동 감지</button>
+          <button class="mt-btn" onclick="App.setDeviceMode('mobile')">모바일 모드</button>
+          <button class="mt-btn" onclick="App.setDeviceMode('tablet')">태블릿 모드</button>
+          <button class="mt-btn" onclick="App.setDeviceMode('pc')">PC 모드</button>
+          <button class="mt-btn accent" id="mt-only-btn" onclick="App.toggleOnly()">TP 전용 모드</button>
+          <button class="mt-btn primary" onclick="App.toggleFullscreen()">전체화면</button>
+          <button class="mt-btn home" onclick="App.reloadApp()">새로고침 (재실행)</button>
+          <button class="mt-btn" onclick="App.openHelpModal()">조작 가이드</button>
         </div>
       </div>
     </div>
@@ -2588,11 +2644,11 @@ body.ui-mobile .v10-ribbon-tip, body.ui-mobile .v10-proc-pill, body.ui-mobile .v
     <div class="sb-right"><span id="sb-cfg">Config</span><span id="sb-grip">Gripper: OPEN</span><span>Controller: R-30iB Plus (virtual)</span></div>
   </div>
   <nav id="mobile-nav" aria-label="모바일 메뉴">
-    <button class="m-nav-btn" data-mtab="3d" onclick="App.setMobileTab('3d')"><span class="m-nav-ico">🧊</span><span>3D 뷰</span></button>
-    <button class="m-nav-btn" data-mtab="tp" onclick="App.setMobileTab('tp')"><span class="m-nav-ico">📱</span><span>펜던트</span></button>
-    <button class="m-nav-btn active" data-mtab="split" onclick="App.setMobileTab('split')"><span class="m-nav-ico">◫</span><span>분할</span></button>
-    <button class="m-nav-btn" data-mtab="cell" onclick="App.setMobileTab('cell')"><span class="m-nav-ico">📊</span><span>셀·I/O</span></button>
-    <button class="m-nav-btn" data-mtab="tools" onclick="App.setMobileTab('tools')"><span class="m-nav-ico">☰</span><span>도구</span></button>
+    <button class="m-nav-btn" data-mtab="3d" onclick="App.setMobileTab('3d')"><span class="m-nav-ico v10-ico" data-ico="box"></span><span>3D 뷰</span></button>
+    <button class="m-nav-btn" data-mtab="tp" onclick="App.setMobileTab('tp')"><span class="m-nav-ico v10-ico" data-ico="tablet"></span><span>펜던트</span></button>
+    <button class="m-nav-btn active" data-mtab="split" onclick="App.setMobileTab('split')"><span class="m-nav-ico v10-ico" data-ico="sidebar"></span><span>분할</span></button>
+    <button class="m-nav-btn" data-mtab="cell" onclick="App.setMobileTab('cell')"><span class="m-nav-ico v10-ico" data-ico="activity"></span><span>셀·I/O</span></button>
+    <button class="m-nav-btn" data-mtab="tools" onclick="App.setMobileTab('tools')"><span class="m-nav-ico v10-ico" data-ico="menu"></span><span>도구</span></button>
   </nav>
 </div>
 
@@ -3032,7 +3088,7 @@ const Scene3D = (() => {
 
   // Orbit Camera State
   const camState = {
-    yaw: 0.72, pitch: 0.48, dist: 2.15,
+    yaw: 0.83, pitch: 0.405, dist: 2.15,
     target: new THREE.Vector3(0.32, 0.28, 0.0), // in Three.js Y-up space
     dragging: false, panning: false, draggingBall: false,
     lastX: 0, lastY: 0
@@ -3113,149 +3169,21 @@ const Scene3D = (() => {
     const d4m = Kinematics.DIM.d4 / 1000;
     const d6m = Kinematics.DIM.d6 / 1000;
 
-    const matYellow = new THREE.MeshStandardMaterial({ color: 0xf5c400, roughness: 0.32, metalness: 0.25 });
-    const matDark = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.52, metalness: 0.45 });
-    const matSteel = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, roughness: 0.28, metalness: 0.8 });
-    const matBlackMotor = new THREE.MeshStandardMaterial({ color: 0x16191d, roughness: 0.45, metalness: 0.6 });
-
-    // Base Casting (for d1=0 medium/heavy models like M-20iB/25 or ARC Mate 120iD/35, sits below J1-J2 origin down to mdl.baseZ0)
-    const baseZ0 = d1m > 0.05 ? 0 : ((mdl.baseZ0 != null ? mdl.baseZ0 : -525) / 1000);
-    const baseGroup = new THREE.Group();
-    const plateH = 0.05 * s;
-    const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.155 * s, 0.175 * s, plateH, 28), matDark);
-    basePlate.rotation.x = Math.PI / 2;
-    basePlate.position.z = baseZ0 + plateH / 2;
-    basePlate.castShadow = true; basePlate.receiveShadow = true;
-    baseGroup.add(basePlate);
-
-    const colBottom = baseZ0 + plateH;
-    const colTop = d1m - 0.09 * s;
-    const colH = Math.max(0.14 * s, colTop - colBottom);
-    const baseCol = new THREE.Mesh(new THREE.CylinderGeometry(0.118 * s, 0.138 * s, colH, 24), matDark);
-    baseCol.rotation.x = Math.PI / 2;
-    baseCol.position.z = colBottom + colH / 2;
-    baseCol.castShadow = true;
-    baseGroup.add(baseCol);
-
-    // Rear cable connector box
-    const connBox = new THREE.Mesh(new THREE.BoxGeometry(0.11 * s, 0.14 * s, 0.12 * s), matBlackMotor);
-    connBox.position.set(-0.14 * s, 0, baseZ0 + 0.08 * s);
-    connBox.castShadow = true;
-    baseGroup.add(connBox);
-    robotRoot.add(baseGroup);
-
-    // J1 Waist Turret (at Z = d1)
-    j1G = new THREE.Group();
-    j1G.position.set(0, 0, d1m);
-    robotRoot.add(j1G);
-
-    const turretLower = new THREE.Mesh(new THREE.CylinderGeometry(0.115 * s, 0.12 * s, 0.14 * s, 24), matYellow);
-    turretLower.rotation.x = Math.PI / 2;
-    turretLower.position.z = -0.06 * s;
-    turretLower.castShadow = true;
-    j1G.add(turretLower);
-
-    const turretHead = new THREE.Mesh(new THREE.BoxGeometry(0.22 * s, 0.18 * s, 0.16 * s), matYellow);
-    turretHead.position.set(-0.02 * s, 0, 0.0);
-    turretHead.castShadow = true;
-    j1G.add(turretHead);
-
-    // J2 Shoulder Servo Motor Cylinder
-    const j2Motor = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * s, 0.068 * s, 0.24 * s, 20), matBlackMotor);
-    j2Motor.position.set(0.05 * s, -0.02 * s, 0);
-    j2Motor.castShadow = true;
-    j1G.add(j2Motor);
-
-    // J2 Lower Arm (at X = a1)
-    j2G = new THREE.Group();
-    j2G.position.set(a1m, 0, 0);
-    j1G.add(j2G);
-
-    const j2Hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085 * s, 0.085 * s, 0.17 * s, 22), matYellow);
-    j2Hub.castShadow = true;
-    j2G.add(j2Hub);
-
-    const armBeam = new THREE.Mesh(new THREE.BoxGeometry(0.11 * s, 0.115 * s, a2m), matYellow);
-    armBeam.position.set(0, 0, a2m / 2);
-    armBeam.castShadow = true;
-    j2G.add(armBeam);
-
-    // FANUC Logo Plates on both sides of Lower Arm
-    const dSide1 = new THREE.Mesh(new THREE.PlaneGeometry(0.048 * s, 0.19 * s), new THREE.MeshBasicMaterial({ map: makeLabelTexture('FANUC', '#f5c400', '#111', 256, 64) }));
-    dSide1.position.set(0, 0.059 * s, a2m * 0.5);
-    dSide1.rotation.set(Math.PI/2, Math.PI/2, 0);
-    j2G.add(dSide1);
-    const dSide2 = dSide1.clone();
-    dSide2.position.y = -0.059 * s;
-    dSide2.rotation.set(-Math.PI/2, Math.PI/2, 0);
-    j2G.add(dSide2);
-
-    // J3 Elbow Joint (at Z = a2)
-    j3G = new THREE.Group();
-    j3G.position.set(0, 0, a2m);
-    j2G.add(j3G);
-
-    const elbowHub = new THREE.Mesh(new THREE.CylinderGeometry(0.072 * s, 0.072 * s, 0.16 * s, 20), matYellow);
-    elbowHub.castShadow = true;
-    j3G.add(elbowHub);
-
-    const elbowH = Math.max(0.125 * s, a3m + 0.07 * s);
-    const elbowBox = new THREE.Mesh(new THREE.BoxGeometry(0.24 * s, 0.125 * s, elbowH), matYellow);
-    elbowBox.position.set(0.01 * s, 0, a3m * 0.58);
-    elbowBox.castShadow = true;
-    j3G.add(elbowBox);
-
-    const rearMotorPack = new THREE.Mesh(new THREE.BoxGeometry(0.14 * s, 0.11 * s, 0.11 * s), matBlackMotor);
-    rearMotorPack.position.set(-0.14 * s, 0, a3m);
-    rearMotorPack.castShadow = true;
-    j3G.add(rearMotorPack);
-
-    // Forearm Tube extending along +X from J3 to J5 (d4)
-    const forearmTube = new THREE.Mesh(new THREE.CylinderGeometry(0.044 * s, 0.058 * s, d4m * 0.74, 20), matYellow);
-    forearmTube.rotation.z = -Math.PI / 2;
-    forearmTube.position.set(d4m * 0.48, 0, a3m);
-    forearmTube.castShadow = true;
-    j3G.add(forearmTube);
-
-    // J4 Forearm Roll (placed at wrist center, visual sleeve extends back)
-    j4G = new THREE.Group();
-    j4G.position.set(d4m, 0, a3m);
-    j3G.add(j4G);
-
-    const wristCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.046 * s, 0.048 * s, 0.09 * s, 18), matDark);
-    wristCollar.rotation.z = -Math.PI / 2;
-    wristCollar.position.set(-0.075 * s, 0, 0);
-    wristCollar.castShadow = true;
-    j4G.add(wristCollar);
-
-    const wristClevis = new THREE.Mesh(new THREE.BoxGeometry(0.085 * s, 0.082 * s, 0.068 * s), matYellow);
-    wristClevis.position.set(-0.015 * s, 0, 0);
-    wristClevis.castShadow = true;
-    j4G.add(wristClevis);
-
-    // J5 Wrist Pitch
-    j5G = new THREE.Group();
-    j4G.add(j5G);
-
-    const j5Pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.036 * s, 0.036 * s, 0.092 * s, 16), matBlackMotor);
-    j5Pivot.castShadow = true;
-    j5G.add(j5Pivot);
-
-    const wristNose = new THREE.Mesh(new THREE.CylinderGeometry(0.032 * s, 0.035 * s, d6m * 0.85, 16), matDark);
-    wristNose.rotation.z = -Math.PI / 2;
-    wristNose.position.set(d6m * 0.45, 0, 0);
-    wristNose.castShadow = true;
-    j5G.add(wristNose);
-
-    // J6 Tool Flange Roll (at X = d6)
-    j6G = new THREE.Group();
-    j6G.position.set(d6m, 0, 0);
-    j5G.add(j6G);
-
-    const isoFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.036 * s, 0.036 * s, 0.016 * s, 20), matSteel);
-    isoFlange.rotation.z = -Math.PI / 2;
-    isoFlange.position.set(0.006 * s, 0, 0);
-    j6G.add(isoFlange);
+    // The kinematic chain stays in metres. Castings are children, never joint pivots.
+    function joint(parent, name, x, z) {
+      const group = new THREE.Group();
+      group.name = name;
+      group.position.set(x, 0, z);
+      parent.add(group);
+      return group;
+    }
+    j1G = joint(robotRoot, 'J1', 0, d1m);
+    j2G = joint(j1G, 'J2', a1m, 0);
+    j3G = joint(j2G, 'J3', 0, a2m);
+    j4G = joint(j3G, 'J4', d4m, a3m);
+    j5G = joint(j4G, 'J5', 0, 0);
+    j6G = joint(j5G, 'J6', d6m, 0);
+    buildRobotCastings(mdl, [robotRoot, j1G, j2G, j3G, j4G, j5G, j6G]);
 
     // Dynamic Gripper (EOAT) Group — rebuilt via rebuildGripper()
     gripperGroup = new THREE.Group();
@@ -3305,35 +3233,47 @@ const Scene3D = (() => {
     const floorZ = effFloorZ / 1000;
     const isBig = mdl.reach > 1200 || !!mdl.inverted || !!mdl.wallMount;
 
-    // Factory Floor
-    const floorSize = isBig ? 12 : 6;
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(floorSize, floorSize),
-      new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.85, metalness: 0.1 })
-    );
+    // A fade to the viewport background keeps the edge of the ground plane
+    // out of the workcell. Separate shadow catcher: grid values stay legible
+    // under either lighting preset, including on the far side of the robot.
+    const floorSize = isBig ? 14 : 7;
+    const plane = new THREE.PlaneGeometry(floorSize, floorSize, 48, 48);
+    const floor = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+    floor.name = 'Shop floor';
     floor.position.z = floorZ;
-    floor.receiveShadow = true;
     floorGroup.add(floor);
-
-    // Industrial Floor Grid (XY plane in worldGroup)
-    const grid = new THREE.GridHelper(isBig ? 8.0 : 4.0, isBig ? 32 : 20, 0x4b5c73, 0x323c4a);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
+      new THREE.ShadowMaterial({ opacity: 0.32, toneMapped: false }));
+    shadow.position.z = floorZ + 0.0005;
+    shadow.receiveShadow = true;
+    shadow.renderOrder = -1;
+    floorGroup.add(shadow);
+    const grid = new THREE.GridHelper(isBig ? 8 : 4, isBig ? 32 : 20, 0xadb9c0, 0x89949b);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.29;
+    grid.material.toneMapped = false;
+    grid.material.depthWrite = false;
     grid.rotation.x = Math.PI / 2;
     grid.position.z = floorZ + 0.001;
     floorGroup.add(grid);
+    setFloorColors(document.body.classList.contains('theme-light'));
 
-    // Caution Yellow Safety Perimeter Square
+    // Keep the existing safety boundary and its dimensions.
     const pSz = isBig ? 4.4 : 2.2;
-    const perimGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(pSz, pSz, 0.004));
-    const perimLine = new THREE.LineSegments(perimGeo, new THREE.LineBasicMaterial({ color: 0xf5c400 }));
+    const outline = [[-1,-1], [1,-1], [1,1], [-1,1], [-1,-1]].map(
+      ([x, y]) => new THREE.Vector3(x * pSz / 2, y * pSz / 2, 0));
+    const perimLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline),
+      new THREE.LineDashedMaterial({ color: 0xe2af2b, dashSize: 0.085, gapSize: 0.045, toneMapped: false }));
+    perimLine.computeLineDistances();
     perimLine.position.set(isBig ? 0.15 : 0.35, 0, floorZ + 0.003);
     floorGroup.add(perimLine);
 
     // Robot Steel Pedestal (hidden for ceiling/wall-mounted models or when custom workcell hides it)
     if (!(wcData && wcData.hidePedestal) && !mdl.inverted && !mdl.wallMount) {
       const pedMat = new THREE.MeshStandardMaterial({ color: 0x3c444f, roughness: 0.5, metalness: 0.55 });
-      const pedTopMat = new THREE.MeshStandardMaterial({ color: 0x525d6b, metalness: 0.7, roughness: 0.3 });
+      const pedTopMat = new THREE.MeshStandardMaterial({ color: 0x454a50, metalness: 0.49, roughness: 0.53 });
       if (Kinematics.DIM.d1 > 50) {
-        const pedH = Math.max(0.05, -floorZ);
+        const pedH = Math.max(0.05, -floorZ - 0.024);
         const pedBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, pedH, 24), pedMat);
         pedBody.rotation.x = Math.PI / 2;
         pedBody.position.set(0, 0, floorZ + pedH / 2);
@@ -3346,7 +3286,7 @@ const Scene3D = (() => {
       } else {
         // Medium/heavy robot base riser from floorZ to baseZ0
         const baseZ0 = (mdl.baseZ0 != null ? mdl.baseZ0 : -525) / 1000;
-        const pedH = Math.max(0.03, baseZ0 - floorZ);
+        const pedH = Math.max(0.03, baseZ0 - floorZ - 0.029);
         const pedBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, pedH, 28), pedMat);
         pedBody.rotation.x = Math.PI / 2;
         pedBody.position.set(0, 0, floorZ + pedH / 2);
@@ -3362,29 +3302,15 @@ const Scene3D = (() => {
 
   function rebuildRobot() {
     if (!worldGroup) return;
+    const wasMounted = robotRoot && (robotRoot.rotation.x !== 0 || robotRoot.rotation.y !== 0);
     buildFloorAndPedestal();
     buildRobot();
     const mdl = Kinematics.getModel();
-    if (mdl.wallMount) {
-      camState.yaw = 0.85;
-      camState.pitch = 0.22;
-      camState.dist = 2.65;
-      camState.target.set(0.18, -0.58, 0.0);
-      updateCamera();
-    } else if (mdl.inverted) {
-      camState.yaw = 1.25;
-      camState.pitch = 0.18;
-      camState.dist = 3.60;
-      camState.target.set(-0.28, -0.78, 0.0);
-      updateCamera();
-    } else if (mdl.reach > 1200 && camState.dist < 2.8) {
-      camState.dist = 3.85;
-      camState.target.set(0.15, 0.35, 0.0);
-      updateCamera();
-    } else if (mdl.reach <= 1200 && camState.dist > 3.2) {
-      camState.dist = 2.15;
-      camState.target.set(0.32, 0.28, 0.0);
-      updateCamera();
+    // Reframe when the mounting plane or the scale of the arm changes.
+    // The previous wall / ceiling view looks below the floor on an upright arm.
+    if (wasMounted || mdl.wallMount || mdl.inverted ||
+        (mdl.reach > 1200 ? camState.dist < 2.8 : camState.dist > 3.2)) {
+      setCameraPreset('iso');
     }
     if (typeof RobotCtrl !== 'undefined') {
       updateRobotPose(RobotCtrl.state.joints, null);
@@ -3430,6 +3356,7 @@ const Scene3D = (() => {
     while (g.children.length) {
       const c = g.children.pop();
       c.traverse(n => {
+        if (n.isInstancedMesh && n.dispose) n.dispose();
         if (n.geometry) n.geometry.dispose();
         if (n.material) {
           if (Array.isArray(n.material)) n.material.forEach(m => m.dispose());
@@ -3453,6 +3380,14 @@ const Scene3D = (() => {
     const mAcc = new THREE.MeshStandardMaterial({ color: g.accentColor || '#e11d48', roughness: 0.55, metalness: 0.25 });
     const x0 = 0.014;
     const avail = Math.max(0.02, len - x0);
+
+    // The existing EOAT starts 14 mm beyond the tool frame. Fill that space
+    // with the mounting adaptor, without moving the tool or its contacts.
+    const adaptor = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.029, x0, 32), mSteel);
+    adaptor.rotation.z = -Math.PI / 2;
+    adaptor.position.x = x0 / 2;
+    adaptor.castShadow = true;
+    gripperGroup.add(adaptor);
 
     if (g.type === 'none') {
       // Bare J6 flange only — no EOAT collider
@@ -4716,7 +4651,7 @@ const Scene3D = (() => {
   function setCameraPreset(preset) {
     const mdl = Kinematics.getModel();
     if (mdl.wallMount) {
-      if (preset === 'iso')   { camState.yaw = 0.85; camState.pitch = 0.22; camState.dist = 2.65; camState.target.set(0.18, -0.58, 0.0); }
+      if (preset === 'iso')   { camState.yaw = 2.50; camState.pitch = 0.17; camState.dist = 1.95; camState.target.set(0.465, -0.29, 0.0); }
       if (preset === 'front') { camState.yaw = 1.57; camState.pitch = 0.08; camState.dist = 2.55; camState.target.set(0.18, -0.58, 0.0); }
       if (preset === 'top')   { camState.yaw = 1.57; camState.pitch = 1.48; camState.dist = 2.60; camState.target.set(0.18, -0.58, 0.0); }
       if (preset === 'side')  { camState.yaw = 0.0;  camState.pitch = 0.14; camState.dist = 2.45; camState.target.set(0.18, -0.58, 0.0); }
@@ -4725,7 +4660,7 @@ const Scene3D = (() => {
       return;
     }
     if (mdl.inverted) {
-      if (preset === 'iso')   { camState.yaw = 1.25; camState.pitch = 0.18; camState.dist = 3.60; camState.target.set(-0.28, -0.78, 0.0); }
+      if (preset === 'iso')   { camState.yaw = 2.08; camState.pitch = 0.17; camState.dist = 1.80; camState.target.set(0.32, -0.34, 0.0); }
       if (preset === 'front') { camState.yaw = 1.57; camState.pitch = 0.08; camState.dist = 3.55; camState.target.set(-0.30, -0.80, 0.0); }
       if (preset === 'top')   { camState.yaw = 1.57; camState.pitch = 1.48; camState.dist = 3.50; camState.target.set(-0.25, -0.80, 0.0); }
       if (preset === 'side')  { camState.yaw = 0.0;  camState.pitch = 0.14; camState.dist = 3.05; camState.target.set(0.0, -0.80, 0.0); }
@@ -4734,7 +4669,7 @@ const Scene3D = (() => {
       return;
     }
     const sc = mdl.reach > 1200 ? 1.8 : 1.0;
-    if (preset === 'iso')   { camState.yaw = 0.72; camState.pitch = 0.46; camState.dist = 2.10 * sc; camState.target.set(0.30, 0.25, 0); }
+    if (preset === 'iso')   { camState.yaw = 0.83; camState.pitch = 0.405; camState.dist = sc > 1 ? 3.48 : 2.15; camState.target.set(sc > 1 ? 0.365 : 0.28, sc > 1 ? 0.235 : 0.28, 0); }
     if (preset === 'front') { camState.yaw = 0.0;  camState.pitch = 0.16; camState.dist = 2.05 * sc; camState.target.set(0.25, 0.25, 0); }
     if (preset === 'top')   { camState.yaw = 0.0;  camState.pitch = 1.48; camState.dist = 2.05 * sc; camState.target.set(0.35, 0.15, 0); }
     if (preset === 'side')  { camState.yaw = Math.PI/2; camState.pitch = 0.18; camState.dist = 2.05 * sc; camState.target.set(0.30, 0.25, 0); }
@@ -4758,25 +4693,29 @@ const Scene3D = (() => {
     }
     container.appendChild(renderer.domElement);
 
-    // V10 Studio Industrial PBR Lighting
-    hemiLightRef = new THREE.HemisphereLight(0xeef6ff, 0x1e293b, 0.52);
+    // Neutral overhead light with a warm bounce and cool edge highlights.
+    hemiLightRef = new THREE.HemisphereLight(0xfffff4, 0x716256, 0.58);
     scene.add(hemiLightRef);
-    ambLightRef = new THREE.AmbientLight(0xdbeafe, 0.34);
+    ambLightRef = new THREE.AmbientLight(0xffefdc, 0.15);
     scene.add(ambLightRef);
-    dirLightRef = new THREE.DirectionalLight(0xffffff, 1.02);
-    dirLightRef.position.set(2.8, 4.6, 3.0);
+    dirLightRef = new THREE.DirectionalLight(0xfffcf7, 1.25);
+    dirLightRef.position.set(2.9, 4.6, 2.3);
     dirLightRef.castShadow = true;
     dirLightRef.shadow.mapSize.set(2048, 2048);
-    dirLightRef.shadow.bias = -0.0004;
+    dirLightRef.shadow.bias = -0.00025;
+    dirLightRef.shadow.normalBias = 0.002;
     dirLightRef.shadow.camera.near = 0.5;
     dirLightRef.shadow.camera.far = 14;
     dirLightRef.shadow.camera.left = -3.8; dirLightRef.shadow.camera.right = 3.8;
     dirLightRef.shadow.camera.top = 3.8; dirLightRef.shadow.camera.bottom = -3.8;
     scene.add(dirLightRef);
 
-    fillLightRef = new THREE.DirectionalLight(0x93c5fd, 0.38);
+    fillLightRef = new THREE.DirectionalLight(0xcfe0ff, 0.65);
     fillLightRef.position.set(-2.6, 1.8, -2.2);
     scene.add(fillLightRef);
+    const rim = new THREE.DirectionalLight(0xfff8f0, 0.39);
+    rim.position.set(-4, 1, 2);
+    scene.add(rim);
 
     // Master Z-Up World Group (Rx(-90°) maps Room Z-up to Three.js Y-up)
     worldGroup = new THREE.Group();
@@ -4790,8 +4729,8 @@ const Scene3D = (() => {
     buildWorkcell();
     buildRobot();
     if (Kinematics.getModel().reach > 1200) {
-      camState.dist = 3.85;
-      camState.target.set(0.15, 0.35, 0.0);
+      camState.dist = 3.48;
+      camState.target.set(0.365, 0.235, 0.0);
     }
     updateCamera();
 
@@ -5061,6 +5000,8 @@ const Scene3D = (() => {
     const ro = new ResizeObserver(() => {
       if (!container.clientWidth || !container.clientHeight) return;
       camera.aspect = container.clientWidth / container.clientHeight;
+      // Preserve horizontal framing in narrow side-by-side tablet viewports.
+      camera.zoom = Math.min(1, camera.aspect / 0.76);
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
@@ -5581,10 +5522,28 @@ const Scene3D = (() => {
   }
   function setTraceColorMode(mode) { traceColorMode = ['type', 'speed', 'accel'].includes(mode) ? mode : 'type'; }
   function getTraceColorMode() { return traceColorMode; }
+  function setFloorColors(isLight) {
+    const floor = floorGroup && floorGroup.getObjectByName('Shop floor');
+    if (!floor) return;
+    const geometry = floor.geometry, pos = geometry.attributes.position;
+    const center = new THREE.Color(isLight ? 0xfafafa : 0x464d54);
+    const horizon = new THREE.Color(isLight ? 0xdadfe2 : 0x262b30);
+    scene.background = horizon;
+    const rgb = new THREE.Color();
+    const colors = geometry.attributes.color || new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    for (let i = 0; i < pos.count; i++) {
+      const r = Math.hypot(pos.getX(i), pos.getY(i)) / geometry.parameters.width;
+      rgb.copy(center).lerp(horizon, THREE.MathUtils.smoothstep(r, 0, 0.48));
+      colors.setXYZ(i, rgb.r, rgb.g, rgb.b);
+    }
+    colors.needsUpdate = true;
+    geometry.setAttribute('color', colors);
+  }
+
   function setThemeColors(isLight) {
-    if (hemiLightRef) hemiLightRef.intensity = isLight ? 0.85 : 0.52;
-    if (ambLightRef) ambLightRef.intensity = isLight ? 0.52 : 0.34;
-    if (dirLightRef) dirLightRef.intensity = isLight ? 1.15 : 1.02;
+    setFloorColors(isLight);
+    if (hemiLightRef) hemiLightRef.intensity = isLight ? 0.67 : 0.58;
+    if (ambLightRef) ambLightRef.intensity = isLight ? 0.21 : 0.15;
   }
   function getInternals() {
     return {
@@ -10764,10 +10723,10 @@ const App = (() => {
   }
   function hint(ko) {
     const el = document.getElementById('vp-hint');
-    if (el) { el.textContent = '💡 ' + ko; el.classList.add('flash'); clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.classList.remove('flash'); el.textContent = DEFAULT_HINT; }, 6000); }
+    if (el) { el.textContent = ko; el.classList.add('flash'); clearTimeout(hintTimer); hintTimer = setTimeout(() => { el.classList.remove('flash'); el.textContent = DEFAULT_HINT; }, 6000); }
     const sb = document.getElementById('sb-msg'); if (sb) sb.textContent = ko;
   }
-  const DEFAULT_HINT = '🖱️ 좌드래그 회전 · 우드래그 이동 · 휠 줌 | 키보드: Shift(=SHIFT)+Q/A W/S E/D R/F T/G Y/H 조그 · 숫자/Enter/방향키 · F1~F5 소프트키 · Esc=PREV';
+  const DEFAULT_HINT = '왼쪽 드래그: 회전   ·   오른쪽 드래그: 이동   ·   휠: 확대/축소';
   function keyFeedback() { }
 
   function updateChrome() {
@@ -10789,7 +10748,7 @@ const App = (() => {
     const dmChk = document.getElementById('chk-auto-deadman'); if (dmChk && dmChk.checked !== s.autoDeadman) dmChk.checked = s.autoDeadman;
     const tpl = document.getElementById('tp-switch-lbl'); if (tpl) tpl.textContent = s.tpEnabled ? 'TP ON' : 'TP OFF';
     const mtTp = document.getElementById('mt-tp-sw');
-    if (mtTp) { mtTp.textContent = `🔑 TP 스위치: ${s.tpEnabled ? 'ON (수동)' : 'OFF (자동가능)'}`; mtTp.classList.toggle('primary', s.tpEnabled); }
+    if (mtTp) { mtTp.textContent = `TP 스위치: ${s.tpEnabled ? 'ON (수동)' : 'OFF (자동가능)'}`; mtTp.classList.toggle('primary', s.tpEnabled); }
     const mtSt = document.getElementById('mt-state-lbl');
     if (mtSt) mtSt.textContent = RC.fault() ? '⚠ FAULT' : `${s.mode} · TP ${s.tpEnabled ? 'ON' : 'OFF'}`;
     ['T1', 'T2', 'AUTO'].forEach(md => {
@@ -10848,7 +10807,7 @@ const App = (() => {
   function updateModelUI() {
     const m = Kinematics.getModel();
     const bt = document.getElementById('brand-title-txt');
-    if (bt) bt.textContent = `FANUC ROBOGUIDE — R-30iB Plus (${m.name})`;
+    if (bt) bt.textContent = `Workcell1  /  ${m.name}`;
     const sel = document.getElementById('tb-robot-model');
     if (sel && sel.value !== m.id) sel.value = m.id;
     const msel = document.getElementById('mt-robot-model');
@@ -10879,26 +10838,26 @@ const App = (() => {
     const cads = Array.isArray(wc.cads) ? wc.cads : [];
     const mdl = Kinematics.getModel();
     const gNames = { none: '툴 없음 (플랜지)', parallel2: '2지 평행 그리퍼', vacuum1: '진공 흡착(1구)', vacuum4: '진공 흡착(4구)', torch: '용접 토치', pointer: '핀/포인터', box: '블럭 툴', cylinder: '원기둥 툴' };
-    const shpIco = { box: '⬛', cylinder: '⚪', sphere: '🔵', table: '🪑', fence: '🚧', conveyor: '🎞' };
+    const icon = name => `<span class="tree-icon v10-ico">${V10Icons.svg(name)}</span>`;
     el.innerHTML = `<div class="tree-root">
-      <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">🏭</span><b>Workcell1</b></div>
+      <div class="tree-row"><span class="tree-toggle" aria-hidden="true"></span>${icon('factory')}<b>Workcell1</b></div>
       <div class="tree-node">
-        <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">🤖</span><span>R-30iB Plus (Robot 1)</span></div>
+        <div class="tree-row"><span class="tree-toggle" aria-hidden="true"></span>${icon('cpu')}<span>R-30iB Plus</span></div>
         <div class="tree-node">
-          <div class="tree-row" onclick="TP.openScreen('STATUS',{type:'AXIS'})"><span class="tree-toggle">•</span><span class="tree-icon">🦾</span><span>${escH(mdl.name)}</span></div>
-          <div class="tree-row" onclick="App.openWorkcellTab('gripper')"><span class="tree-toggle">•</span><span class="tree-icon">🧰</span><span>EOAT: ${gNames[wc.gripper.type] || '그리퍼'}${wc.gripper.type === 'none' ? '' : ` (${wc.gripper.length || 145}mm)`}</span></div>
-          <div class="tree-row" onclick="TP.openScreen('FRAMES')"><span class="tree-toggle">•</span><span class="tree-icon">🔧</span><span>UT[${RC.state.utool}] ${tf.c || ''}</span></div>
-          <div class="tree-row" onclick="TP.openScreen('FRAMES')"><span class="tree-toggle">•</span><span class="tree-icon">✛</span><span>UF[${RC.state.uframe}] ${RC.state.uframe ? (RC.userFrames[RC.state.uframe].c || '') : 'WORLD'}</span></div>
-          <div class="tree-row"><span class="tree-toggle">▼</span><span class="tree-icon">📄</span><span>Programs (${names.length})</span></div>
-          <div class="tree-node">${names.map(n => `<div class="tree-row ${n === act ? 'selected' : ''}" onclick="App.selectProgram('${n}')"><span class="tree-toggle">•</span><span class="tree-icon">📝</span><span>${n}</span></div>`).join('')}</div>
+          <div class="tree-row" onclick="TP.openScreen('STATUS',{type:'AXIS'})">${icon('arm')}<span>${escH(mdl.name)}</span></div>
+          <div class="tree-row" onclick="App.openWorkcellTab('gripper')">${icon('claw')}<span>${gNames[wc.gripper.type] || '그리퍼'}${wc.gripper.type === 'none' ? '' : ` (${wc.gripper.length || 145}mm)`}</span></div>
+          <div class="tree-row" onclick="TP.openScreen('FRAMES')">${icon('tool')}<span>UT[${RC.state.utool}] ${tf.c || ''}</span></div>
+          <div class="tree-row" onclick="TP.openScreen('FRAMES')">${icon('axes')}<span>UF[${RC.state.uframe}] ${RC.state.uframe ? (RC.userFrames[RC.state.uframe].c || '') : 'WORLD'}</span></div>
+          <div class="tree-row"><span class="tree-toggle" aria-hidden="true"></span>${icon('folder')}<span>프로그램 <small>${names.length}</small></span></div>
+          <div class="tree-node">${names.map(n => `<div class="tree-row ${n === act ? 'selected' : ''}" onclick="App.selectProgram('${n}')">${icon('file')}<span>${n}</span></div>`).join('')}</div>
         </div>
-        <div class="tree-row" onclick="App.openWorkcellTab('objects')"><span class="tree-toggle">▼</span><span class="tree-icon">🧱</span><span>장애물·설비 (${wc.objects.length})</span></div>
-        <div class="tree-node">${wc.objects.map(o => `<div class="tree-row" onclick="App.onSelect3DObject('${o.id}',true)"><span class="tree-toggle">•</span><span class="tree-icon">${shpIco[o.shape] || '⬛'}</span><span>${escH(o.name)}</span></div>`).join('')}</div>
-        <div class="tree-row" onclick="App.openWorkcellTab('cad')"><span class="tree-toggle">▼</span><span class="tree-icon">📐</span><span>3D CAD (${cads.length})</span></div>
-        <div class="tree-node">${cads.map(c => `<div class="tree-row" onclick="App.wcSelectCad('${c.id}',true)"><span class="tree-toggle">•</span><span class="tree-icon">🧊</span><span>${escH(c.name)}</span></div>`).join('')}</div>
-        <div class="tree-row" onclick="App.openWorkcellTab('parts')"><span class="tree-toggle">▼</span><span class="tree-icon">📦</span><span>워크 (${wc.parts.length})</span></div>
+        <div class="tree-row" onclick="App.openWorkcellTab('objects')"><span class="tree-toggle" aria-hidden="true"></span>${icon('layers')}<span>장애물·설비 <small>${wc.objects.length}</small></span></div>
+        <div class="tree-node">${wc.objects.map(o => `<div class="tree-row" onclick="App.onSelect3DObject('${o.id}',true)">${icon(o.shape)}<span>${escH(o.name)}</span></div>`).join('')}</div>
+        <div class="tree-row" onclick="App.openWorkcellTab('cad')"><span class="tree-toggle" aria-hidden="true"></span>${icon('cad')}<span>3D CAD <small>${cads.length}</small></span></div>
+        <div class="tree-node">${cads.map(c => `<div class="tree-row" onclick="App.wcSelectCad('${c.id}',true)">${icon('box')}<span>${escH(c.name)}</span></div>`).join('')}</div>
+        <div class="tree-row" onclick="App.openWorkcellTab('parts')"><span class="tree-toggle" aria-hidden="true"></span>${icon('box')}<span>워크 <small>${wc.parts.length}</small></span></div>
         <div class="tree-node">
-          <div class="tree-row" onclick="Scene3D.resetParts()"><span class="tree-toggle">•</span><span class="tree-icon">↺</span><span>워크 초기위치 리셋</span></div>
+          <div class="tree-row" onclick="Scene3D.resetParts()">${icon('rotate')}<span>워크 위치 초기화</span></div>
         </div>
       </div></div>`;
   }
@@ -11039,9 +10998,9 @@ const App = (() => {
         const [lo, hi] = Kinematics.LIMITS[i];
         const n = (a - lo) / (hi - lo), z = (0 - lo) / (hi - lo);
         const m = Math.min(a - lo, hi - a);
-        return `<div class="joint-row"><span style="color:#93c5fd;font-weight:700;">J${i + 1}</span><div class="joint-bar-bg"><div class="joint-bar-mid" style="left:${(z * 100).toFixed(1)}%"></div><div class="joint-bar-fill ${m < 8 ? 'danger' : m < 22 ? 'warn' : ''}" style="left:${(Math.min(n, z) * 100).toFixed(1)}%;width:${Math.max(1.5, Math.abs(n - z) * 100).toFixed(1)}%"></div></div><span style="text-align:right;">${a.toFixed(2)}°</span></div>`;
+        return `<div class="joint-row"><span class="joint-label">J${i + 1}</span><div class="joint-bar-bg"><div class="joint-bar-mid" style="left:${(z * 100).toFixed(1)}%"></div><div class="joint-bar-fill ${m < 8 ? 'danger' : m < 22 ? 'warn' : ''}" style="left:${(Math.min(n, z) * 100).toFixed(1)}%;width:${Math.max(1.5, Math.abs(n - z) * 100).toFixed(1)}%"></div></div><span style="text-align:right;">${a.toFixed(2)}°</span></div>`;
       }).join('');
-      h += `<div style="color:#94a3b8;margin-top:4px;">UF[${RC.state.uframe}] UT[${RC.state.utool}] 기준</div><div class="coord-grid">${['x', 'w', 'y', 'p', 'z', 'r'].map(k => `<div class="coord-cell"><span class="coord-label">${k.toUpperCase()}</span><span>${p[k].toFixed(2)}</span></div>`).join('')}</div>`;
+      h += `<div class="coord-ref"><span>UF[${RC.state.uframe}]  UT[${RC.state.utool}]</span><span>mm / °</span></div><div class="coord-grid">${['x', 'w', 'y', 'p', 'z', 'r'].map(k => `<div class="coord-cell"><span class="coord-label">${k.toUpperCase()}</span><span>${p[k].toFixed(2)}</span></div>`).join('')}</div>`;
       if (force || h !== lastPosHtml) { el.innerHTML = h; lastPosHtml = h; }
     } else if (inspTab === 'io') {
       if (force || !ioDomBuilt) buildWatchDom(el);
@@ -11065,7 +11024,7 @@ const App = (() => {
     TP.tickLive();
     if (!force && hudFrame % 4) return;
     const T = RC.curTcp();
-    const t = document.getElementById('hud-tcp-txt'); if (t) t.textContent = `X:${T.p[0].toFixed(1)} Y:${T.p[1].toFixed(1)} Z:${T.p[2].toFixed(1)}`;
+    const t = document.getElementById('hud-tcp-txt'); if (t) t.textContent = `X ${T.p[0].toFixed(1)}  Y ${T.p[1].toFixed(1)}  Z ${T.p[2].toFixed(1)}`;
     const cfg = document.getElementById('sb-cfg'); if (cfg) cfg.textContent = `Config: ${RC.cfgString()}  UF:${RC.state.uframe} UT:${RC.state.utool}`;
     const c = RC.state.cycleTime;
     const ct = document.getElementById('cycle-timer'); if (ct) ct.textContent = `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(Math.floor(c % 60)).padStart(2, '0')}.${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`;
@@ -11108,7 +11067,7 @@ const App = (() => {
     name = name || RC.state.selProg;
     if (!name || !RC.programs[name]) { hint('선택된 프로그램이 없습니다. SELECT → CREATE로 프로그램을 먼저 만드세요.'); return; }
     openModal(`${name}.LS — FANUC TP ASCII 프로그램`, `<p style="margin-top:0;color:#94a3b8;">R-30iB 컨트롤러 / ROBOGUIDE에서 사용하는 .LS ASCII 형식입니다. [⚡ .TP 변환/저장]으로 실기 팬던트용 .TP 바이너리를 바로 뽑을 수 있습니다.</p><textarea class="modal-code" id="ls-export-area" readonly>${escH(exportLS(name))}</textarea>`,
-      `<button class="tb-btn run-btn" onclick="App.exportTP('${name}')">⚡ ${name}.TP 변환/저장</button><button class="tb-btn" onclick="App.downloadLS('${name}')">⬇ ${name}.LS 다운로드</button><button class="tb-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ls-export-area').value)">📋 복사</button><button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
+      `<button class="tb-btn run-btn" onclick="App.exportTP('${name}')">${name}.TP 변환/저장</button><button class="tb-btn" onclick="App.downloadLS('${name}')">⬇ ${name}.LS 다운로드</button><button class="tb-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ls-export-area').value)">복사</button><button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
   }
   async function downloadBytes(name, u8, desc = 'FANUC TP 바이너리 (.tp)', ext = '.tp') {
     if (typeof window.showSaveFilePicker === 'function') {
@@ -11263,7 +11222,7 @@ const App = (() => {
          <input type="text" id="backup-fname-inp" value="${escH(lastBackupName)}" style="flex:1;height:32px;padding:0 10px;background:#0f1318;border:1px solid #475569;border-radius:4px;color:#f8fafc;font-size:13px;font-family:Consolas,monospace;" onkeydown="if(event.key==='Enter'){event.preventDefault();App.doBackupAll();}">
          <span style="color:#94a3b8;font-family:Consolas,monospace;font-size:13px;">.json</span>
        </div>`,
-      `<button class="tb-btn run-btn" onclick="App.doBackupAll()">💾 저장</button><button class="tb-btn" onclick="App.closeModal()">취소</button>`);
+      `<button class="tb-btn run-btn" onclick="App.doBackupAll()">저장</button><button class="tb-btn" onclick="App.closeModal()">취소</button>`);
     setTimeout(() => { const inp = document.getElementById('backup-fname-inp'); if (inp) { inp.focus(); inp.select(); } }, 30);
   }
   function doBackupAll() {
@@ -11333,7 +11292,7 @@ const App = (() => {
          </div>
          <p style="margin:0 0 8px;font-size:11px;color:#fde047;">💡 만약 '작업 선택(카메라/사진)' 창이 뜨면 흰색 창을 <b>위로 밀어 올려 [미디어 선택기 / 파일]</b>을 선택하세요.</p>
          <textarea class="modal-code" id="restore-json-ta" style="height:110px;" placeholder="(대안) .json 파일 텍스트를 복사해서 여기에 붙여넣은 뒤 [텍스트로 복원]을 누르세요"></textarea>`,
-        `<button class="tb-btn run-btn" onclick="App.doRestoreFromText()">📋 텍스트로 복원</button><button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
+        `<button class="tb-btn run-btn" onclick="App.doRestoreFromText()">텍스트로 복원</button><button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
       const vis = document.getElementById('restore-file-vis');
       if (vis) vis.onchange = () => { if (vis.files && vis.files[0]) readAndRestoreFile(vis.files[0]); };
       return;
@@ -11400,6 +11359,7 @@ const App = (() => {
   }
   function openHelpModal() {
     openModal('FANUC iPendant 시뮬레이터 사용 가이드', `<div style="line-height:1.65;">
+      <p class="shortcut-keyline">조그: Shift + Q/A W/S E/D R/F T/G Y/H · F1~F5: 소프트키 · Esc: PREV</p>
       <h4 style="margin:4px 0;color:#f5c400;">1. 조그 (수동 이동)</h4>
       <ul style="padding-left:18px;margin:4px 0;">
         <li>툴바 <b>조작반 모드</b>를 <b>T1</b>(또는 T2)로, 펜던트 좌상단 <b>TP 스위치 ON</b>, 데드맨 유지(기본: Auto-Deadman)</li>
@@ -11613,7 +11573,7 @@ const App = (() => {
     const idx = (opts.indexOf(sel.value) + 1) % opts.length;
     sel.value = opts[idx];
     const b = document.getElementById('mt-spd-btn');
-    if (b) b.textContent = `⏩ 배속: ${Number(sel.value).toFixed(1)}x`;
+    if (b) b.textContent = `배속: ${Number(sel.value).toFixed(1)}x`;
   }
   function applyDeviceLayout() {
     const prev = activeDevice;
@@ -11803,22 +11763,22 @@ const App = (() => {
 
   // ------------------------------------------------------------ Workcell Editor (Obstacles / Drawing / Gripper / Parts)
   const WC_SHAPES = [
-    { k: 'box',      ico: '⬛', lbl: '블럭' },
-    { k: 'cylinder', ico: '⚪', lbl: '원기둥' },
-    { k: 'sphere',   ico: '🔵', lbl: '구' },
-    { k: 'table',    ico: '🪑', lbl: '테이블' },
-    { k: 'fence',    ico: '🚧', lbl: '안전펜스' },
-    { k: 'conveyor', ico: '🎞', lbl: '컨베이어' }
+    { k: 'box', lbl: '블럭' },
+    { k: 'cylinder', lbl: '원기둥' },
+    { k: 'sphere', lbl: '구' },
+    { k: 'table', lbl: '테이블' },
+    { k: 'fence', lbl: '안전펜스' },
+    { k: 'conveyor', lbl: '컨베이어' }
   ];
   const WC_GRIPPERS = [
-    { k: 'none',      lbl: '🚫 툴 없음 (플랜지)', def: { length: 0,   width: 0,   depth: 0 } },
-    { k: 'parallel2', lbl: '🦾 2지 평행',  def: { length: 145, width: 84,  depth: 48, color: '#2b303a', accentColor: '#e11d48' } },
-    { k: 'vacuum1',   lbl: '🔵 진공 1구',  def: { length: 135, width: 52,  depth: 52, color: '#334155', accentColor: '#0284c7' } },
-    { k: 'vacuum4',   lbl: '🟦 진공 4구',  def: { length: 150, width: 130, depth: 90, color: '#334155', accentColor: '#0284c7' } },
-    { k: 'torch',     lbl: '🔥 용접 토치', def: { length: 195, width: 42,  depth: 42, color: '#1e293b', accentColor: '#d97706' } },
-    { k: 'pointer',   lbl: '📍 핀/포인터', def: { length: 140, width: 22,  depth: 22, color: '#475569', accentColor: '#eab308' } },
-    { k: 'box',       lbl: '⬛ 블럭 툴',   def: { length: 130, width: 70,  depth: 50, color: '#334155', accentColor: '#22c55e' } },
-    { k: 'cylinder',  lbl: '⚪ 원기둥 툴', def: { length: 140, width: 56,  depth: 56, color: '#334155', accentColor: '#38bdf8' } }
+    { k: 'none',      lbl: '툴 없음 (플랜지)', def: { length: 0,   width: 0,   depth: 0 } },
+    { k: 'parallel2', lbl: '2지 평행',  def: { length: 145, width: 84,  depth: 48, color: '#2b303a', accentColor: '#e11d48' } },
+    { k: 'vacuum1',   lbl: '진공 1구',  def: { length: 135, width: 52,  depth: 52, color: '#334155', accentColor: '#0284c7' } },
+    { k: 'vacuum4',   lbl: '진공 4구',  def: { length: 150, width: 130, depth: 90, color: '#334155', accentColor: '#0284c7' } },
+    { k: 'torch',     lbl: '용접 토치', def: { length: 195, width: 42,  depth: 42, color: '#1e293b', accentColor: '#d97706' } },
+    { k: 'pointer',   lbl: '핀/포인터', def: { length: 140, width: 22,  depth: 22, color: '#475569', accentColor: '#eab308' } },
+    { k: 'box',       lbl: '블럭 툴',   def: { length: 130, width: 70,  depth: 50, color: '#334155', accentColor: '#22c55e' } },
+    { k: 'cylinder',  lbl: '원기둥 툴', def: { length: 140, width: 56,  depth: 56, color: '#334155', accentColor: '#38bdf8' } }
   ];
   const WC_COLORS = ['#d97706', '#ef4444', '#475569', '#3b82f6', '#22c55e', '#eab308', '#64748b', '#a855f7'];
   const wcState = {
@@ -12391,10 +12351,10 @@ const App = (() => {
         wcSyncDimGuide();
 
         selHtml = `<div class="wc-sec">
-          <div class="wc-sec-title"><span>⚙ 선택 물체 치수·기울기 편집</span><span id="wc-sel-zrange" style="color:#fde047;font-family:Consolas,monospace;">Z: ${Math.round(selAb.minZ)} ~ ${Math.round(selAb.maxZ)} mm</span></div>
+          <div class="wc-sec-title"><span>선택 물체 치수·기울기 편집</span><span id="wc-sel-zrange" style="color:#fde047;font-family:Consolas,monospace;">Z: ${Math.round(selAb.minZ)} ~ ${Math.round(selAb.maxZ)} mm</span></div>
           <div class="wc-grid2">
             <div class="wc-field"><label>이름</label><input type="text" value="${escH(sel.name)}" oninput="App.wcUpdateSel('name',this.value)"></div>
-            <div class="wc-field"><label>모양</label><select onchange="App.wcUpdateSel('shape',this.value,true)">${WC_SHAPES.map(s=>`<option value="${s.k}" ${sel.shape===s.k?'selected':''}>${s.ico} ${s.lbl}</option>`).join('')}</select></div>
+            <div class="wc-field"><label>모양</label><select onchange="App.wcUpdateSel('shape',this.value,true)">${WC_SHAPES.map(s=>`<option value="${s.k}" ${sel.shape===s.k?'selected':''}>${s.lbl}</option>`).join('')}</select></div>
           </div>
           ${selDims}
           <div class="wc-grid3">
@@ -12409,7 +12369,7 @@ const App = (() => {
             <button class="wc-mini-btn" onclick="App.wcSnapBottom(100)">테이블(+100)</button>
           </div>
           <div style="border-top:1px solid #263142;padding-top:6px;display:flex;flex-direction:column;gap:4px;">
-            <div class="wc-sec-title" style="color:#fcd34d;"><span>🔄 3축 회전 · 기울이기 (°)</span><button class="wc-mini-btn" onclick="App.wcTiltSel('rx',0,true);App.wcTiltSel('ry',0,true);App.wcTiltSel('rz',0,true)">전체 0°</button></div>
+            <div class="wc-sec-title" ><span>3축 회전 · 기울이기 (°)</span><button class="wc-mini-btn" onclick="App.wcTiltSel('rx',0,true);App.wcTiltSel('ry',0,true);App.wcTiltSel('rz',0,true)">전체 0°</button></div>
             <div class="wc-grid3">
               <div class="wc-field"><label>RX 기울기(°)</label><input type="number" step="5" value="${sel.rx||0}" oninput="App.wcUpdateSel('rx',this.value)">
                 <div class="wc-quick-row"><button class="wc-mini-btn" style="padding:1px 4px;" onclick="App.wcTiltSel('rx',45)">+45</button><button class="wc-mini-btn" style="padding:1px 4px;" onclick="App.wcTiltSel('rx',90)">+90</button><button class="wc-mini-btn" style="padding:1px 4px;" onclick="App.wcTiltSel('rx',0,true)">0</button></div>
@@ -12430,19 +12390,19 @@ const App = (() => {
             <label class="wc-chk"><input type="checkbox" ${sel.collide?'checked':''} onchange="App.wcUpdateSel('collide',this.checked,true)"> 충돌감지</label>
             <label class="wc-chk"><input type="checkbox" ${sel.visible!==false?'checked':''} onchange="App.wcUpdateSel('visible',this.checked,true)"> 표시</label>
             <div style="display:flex;gap:4px;">
-              <button class="wc-mini-btn" onclick="App.wcDupSel()">📋 복제</button>
-              <button class="wc-btn-danger" onclick="App.wcDelSel()">🗑 삭제</button>
+              <button class="wc-mini-btn" onclick="App.wcDupSel()">복제</button>
+              <button class="wc-btn-danger" onclick="App.wcDelSel()">삭제</button>
             </div>
           </div>
         </div>
 
         <div class="wc-sec" style="border-color:#0369a1;">
-          <div class="wc-sec-title" style="color:#7dd3fc;"><span>📐 물체 간 거리 · 정밀 배치 (mm)</span></div>
+          <div class="wc-sec-title" ><span>물체 간 거리 · 정밀 배치 (mm)</span></div>
           <div class="wc-field">
             <label>기준 물체 (하늘색 테두리)</label>
             <select onchange="App.wcSetRel('refObjId',this.value,true)">
               <option value="">-- 선택 안 함 --</option>
-              <option value="__origin__" ${wcState.refObjId==='__origin__'?'selected':''}>🎯 로봇 원점 (0, 0, 0)</option>
+              <option value="__origin__" ${wcState.refObjId==='__origin__'?'selected':''}>로봇 원점 (0, 0, 0)</option>
               ${refCandidates.map(o => `<option value="${o.id}" ${wcState.refObjId===o.id?'selected':''}>${escH(o.name)}</option>`).join('')}
             </select>
           </div>
@@ -12468,7 +12428,7 @@ const App = (() => {
           </div>
           <div class="wc-quick-row">
             <button type="button" class="wc-btn-primary" style="padding:5px 6px;font-size:11px;" onclick="App.wcApplyDist(false)" title="선택 물체를 기준 물체로부터 입력한 거리 위치로 이동">↔ 이 거리로 이동</button>
-            <button type="button" class="wc-mini-btn" style="padding:5px 7px;background:#0f766e;border-color:#14b8a6;color:#fff;font-weight:700;" onclick="App.wcApplyDist(true)" title="선택 물체 옆에 입력한 간격으로 새 복제본을 연속 생성">➕ 간격 복제</button>
+            <button type="button" class="wc-mini-btn" style="padding:5px 7px;background:#0f766e;border-color:#14b8a6;color:#fff;font-weight:700;" onclick="App.wcApplyDist(true)" title="선택 물체 옆에 입력한 간격으로 새 복제본을 연속 생성">간격 복제</button>
           </div>
           <div class="wc-quick-row">
             <span style="color:#94a3b8;font-size:10px;">정렬:</span>
@@ -12484,9 +12444,9 @@ const App = (() => {
 
       body.innerHTML = `
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>➕ 장애물 · 물체 만들기 (치수 기입 / 3D 그리기)</span></div>
+          <div class="wc-sec-title"><span>장애물 · 물체 만들기 (치수 기입 / 3D 그리기)</span></div>
           <div class="wc-shape-grid">
-            ${WC_SHAPES.map(s => `<button type="button" class="wc-shape-btn ${dr.shape===s.k?'active':''}" onclick="App.wcSetDraftShape('${s.k}')">${s.ico} ${s.lbl}</button>`).join('')}
+            ${WC_SHAPES.map(s => `<button type="button" class="wc-shape-btn ${dr.shape===s.k?'active':''}" onclick="App.wcSetDraftShape('${s.k}')">${V10Icons.svg(s.k)} ${s.lbl}</button>`).join('')}
           </div>
           <div class="wc-field"><label>이름 (비우면 자동 생성)</label><input type="text" placeholder="예: 지그 블럭, 안전 기둥" value="${escH(dr.name)}" oninput="App.wcSetDraft('name',this.value)"></div>
           ${dimFields}
@@ -12509,11 +12469,11 @@ const App = (() => {
           <div style="display:flex;gap:5px;">
             <button type="button" class="wc-btn-primary" onclick="App.wcCreateObj()">＋ 입력 치수로 생성</button>
           </div>
-          <button type="button" class="wc-btn-draw ${wcState.drawActive?'active':''}" onclick="App.wcToggleDraw()">${wcState.drawActive ? '⏹ 3D 그리기 종료 (ESC)' : '✏ 3D 화면에 드래그해서 그리기'}</button>
+          <button type="button" class="wc-btn-draw ${wcState.drawActive?'active':''}" onclick="App.wcToggleDraw()">${wcState.drawActive ? '3D 그리기 종료 (ESC)' : '3D 화면에 드래그해서 그리기'}</button>
         </div>
 
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>📋 배치된 장애물·설비 (${wc.objects.length}개)</span><span style="color:#64748b;font-weight:400;">3D 클릭 선택 가능</span></div>
+          <div class="wc-sec-title"><span>배치된 장애물·설비 (${wc.objects.length}개)</span><span style="color:#64748b;font-weight:400;">3D 클릭 선택 가능</span></div>
           <div class="wc-list">
             ${wc.objects.length ? wc.objects.map(o => {
               const dimStr = o.shape === 'sphere' ? `Ø${o.dia}` : o.shape === 'cylinder' ? `Ø${o.dia}×${o.h}` : `${o.w}×${o.d}×${o.h}`;
@@ -12535,20 +12495,20 @@ const App = (() => {
       const g = wc.gripper;
       body.innerHTML = `
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>🧰 그리퍼 / EOAT 종류 선택</span></div>
+          <div class="wc-sec-title"><span>그리퍼 / EOAT 종류 선택</span></div>
           <div class="wc-grid2">
             ${WC_GRIPPERS.map(gp => `<button type="button" class="wc-shape-btn ${g.type===gp.k?'active':''}" onclick="App.wcSetGripType('${gp.k}')">${gp.lbl}</button>`).join('')}
           </div>
         </div>
         <div class="wc-sec">
           ${g.type === 'none' ? `
-          <div class="wc-sec-title"><span>🚫 툴 없음 (베어 플랜지 모드)</span></div>
+          <div class="wc-sec-title"><span>툴 없음 (베어 플랜지 모드)</span></div>
           <div style="font-size:11px;color:#94a3b8;line-height:1.5;background:rgba(15,23,42,0.55);border:1px solid #334155;border-radius:6px;padding:8px;">
             로봇 J6 플랜지에 툴(그리퍼)이 장착되지 않은 상태입니다.<br>3D 그리퍼 외형 및 툴 충돌 감지가 모두 해제됩니다.
           </div>
           <button type="button" class="wc-btn-primary" onclick="App.wcSyncUTool()">✓ 활성 UT[${RC.state.utool}] 오프셋 0mm(플랜지 기준)로 초기화</button>
           ` : `
-          <div class="wc-sec-title"><span>📏 그리퍼 치수 (mm)</span></div>
+          <div class="wc-sec-title"><span>그리퍼 치수 (mm)</span></div>
           <div class="wc-grid3">
             <div class="wc-field"><label>길이 Z (mm)</label><input type="number" step="5" value="${g.length}" oninput="App.wcUpdateGrip('length',this.value)"></div>
             <div class="wc-field"><label>${g.type==='cylinder'||g.type==='vacuum1'||g.type==='pointer'?'지름 Ø':'폭 W'} (mm)</label><input type="number" step="5" value="${g.width}" oninput="App.wcUpdateGrip('width',this.value)"></div>
@@ -12559,7 +12519,7 @@ const App = (() => {
             <div class="wc-field"><label>핑거/패드 색상</label><input type="color" value="${g.accentColor||'#e11d48'}" oninput="App.wcUpdateGrip('accentColor',this.value)" style="width:100%;height:26px;border:none;background:none;cursor:pointer;"></div>
           </div>
           <button type="button" class="wc-btn-primary" onclick="App.wcSyncUTool()">✓ 활성 UT[${RC.state.utool}]의 Z 오프셋(<span id="wc-grip-len-lbl">${g.length}</span>mm)에 자동 반영</button>
-          <button type="button" class="wc-mini-btn" style="padding:6px;" onclick="App.wcTestGrip()">${wcState.gripTestClosed ? '🔓 그리퍼 열기 테스트' : '🔒 그리퍼 닫기/흡착 테스트'}</button>
+          <button type="button" class="wc-mini-btn" style="padding:6px;" onclick="App.wcTestGrip()">${wcState.gripTestClosed ? '그리퍼 열기 테스트' : '그리퍼 닫기/흡착 테스트'}</button>
           `}
         </div>`;
     } else if (wcState.tab === 'parts') {
@@ -12567,10 +12527,10 @@ const App = (() => {
       const selP = wc.parts[wcState.selPartIdx] || null;
       body.innerHTML = `
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>➕ 새 워크(제품) 추가 (mm)</span></div>
+          <div class="wc-sec-title"><span>새 워크(제품) 추가 (mm)</span></div>
           <div class="wc-grid2">
             <div class="wc-field"><label>이름</label><input type="text" placeholder="Part_04" value="${escH(pd.id)}" oninput="App.wcSetPartDraft('id',this.value)"></div>
-            <div class="wc-field"><label>모양</label><select onchange="App.wcSetPartDraft('shape',this.value,true)"><option value="box" ${pd.shape==='box'?'selected':''}>⬛ 박스</option><option value="cylinder" ${pd.shape==='cylinder'?'selected':''}>⚪ 원기둥</option></select></div>
+            <div class="wc-field"><label>모양</label><select onchange="App.wcSetPartDraft('shape',this.value,true)"><option value="box" ${pd.shape==='box'?'selected':''}>박스</option><option value="cylinder" ${pd.shape==='cylinder'?'selected':''}>원기둥</option></select></div>
           </div>
           ${pd.shape === 'cylinder'
             ? `<div class="wc-grid2"><div class="wc-field"><label>지름 Ø (mm)</label><input type="number" step="2" value="${pd.dia}" oninput="App.wcSetPartDraft('dia',this.value)"></div><div class="wc-field"><label>높이 H (mm)</label><input type="number" step="2" value="${pd.h}" oninput="App.wcSetPartDraft('h',this.value)"></div></div>`
@@ -12586,7 +12546,7 @@ const App = (() => {
           </div>
         </div>
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>📦 배치된 워크 (${wc.parts.length}개)</span><button class="wc-mini-btn" onclick="Scene3D.resetParts()">↺ 위치 리셋</button></div>
+          <div class="wc-sec-title"><span>배치된 워크 (${wc.parts.length}개)</span><button class="wc-mini-btn" onclick="Scene3D.resetParts()">↺ 위치 리셋</button></div>
           <div class="wc-list">
             ${wc.parts.length ? wc.parts.map((p, idx) => `<div class="wc-item ${idx===wcState.selPartIdx?'selected':''}" onclick="App.wcSelectPart(${idx})">
               <div style="display:flex;align-items:center;gap:5px;"><span class="wc-swatch-dot" style="background:${p.color||'#ef4444'}"></span><span>${escH(p.id)}</span></div>
@@ -12598,10 +12558,10 @@ const App = (() => {
           </div>
         </div>
         ${selP ? `<div class="wc-sec">
-          <div class="wc-sec-title"><span>⚙ 선택 워크 편집: ${escH(selP.id)}</span><button class="wc-btn-danger" onclick="App.wcDelPart(${wcState.selPartIdx})">🗑 삭제</button></div>
+          <div class="wc-sec-title"><span>선택 워크 편집: ${escH(selP.id)}</span><button class="wc-btn-danger" onclick="App.wcDelPart(${wcState.selPartIdx})">삭제</button></div>
           <div class="wc-grid2">
             <div class="wc-field"><label>이름</label><input type="text" value="${escH(selP.id)}" oninput="App.wcUpdatePart(${wcState.selPartIdx},'id',this.value)"></div>
-            <div class="wc-field"><label>모양</label><select onchange="App.wcUpdatePart(${wcState.selPartIdx},'shape',this.value,true)"><option value="box" ${selP.shape!=='cylinder'?'selected':''}>⬛ 박스</option><option value="cylinder" ${selP.shape==='cylinder'?'selected':''}>⚪ 원기둥</option></select></div>
+            <div class="wc-field"><label>모양</label><select onchange="App.wcUpdatePart(${wcState.selPartIdx},'shape',this.value,true)"><option value="box" ${selP.shape!=='cylinder'?'selected':''}>박스</option><option value="cylinder" ${selP.shape==='cylinder'?'selected':''}>원기둥</option></select></div>
           </div>
           ${selP.shape === 'cylinder'
             ? `<div class="wc-grid2"><div class="wc-field"><label>지름 Ø (mm)</label><input type="number" step="2" value="${selP.dia||selP.w}" oninput="App.wcUpdatePart(${wcState.selPartIdx},'dia',this.value)"></div><div class="wc-field"><label>높이 H (mm)</label><input type="number" step="2" value="${selP.h}" oninput="App.wcUpdatePart(${wcState.selPartIdx},'h',this.value)"></div></div>`
@@ -12625,7 +12585,7 @@ const App = (() => {
       const fz = Kinematics.getModel().floorZ != null ? Kinematics.getModel().floorZ : -400;
       body.innerHTML = `
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>📂 IronCAD / 3D CAD 모델 불러오기</span></div>
+          <div class="wc-sec-title"><span>IronCAD / 3D CAD 모델 불러오기</span></div>
           <div style="font-size:10.5px;color:#93c5fd;background:#0f172a;border:1px solid #1e3a5f;border-radius:4px;padding:6px 8px;line-height:1.45;">
             <b>IronCAD 내보내기 팁:</b> 파일 → 내보내기 → <b>.STL</b> / <b>.OBJ</b> / <b>.GLB</b> (단위 <b>mm</b>)<br>
             로봇 원점을 CAD 기준에 맞춰두면 <b>원점 유지</b>로 1:1 좌표 배치됩니다.
@@ -12638,10 +12598,10 @@ const App = (() => {
             <label class="wc-chk"><input type="checkbox" ${cd.yUpToZUp?'checked':''} onchange="App.wcSetCadDraft('yUpToZUp',this.checked)"> Y-up → Z-up (+90°)</label>
             <label class="wc-chk"><input type="checkbox" ${cd.collide?'checked':''} onchange="App.wcSetCadDraft('collide',this.checked)"> 충돌감지(AABB)</label>
           </div>
-          <button type="button" class="wc-btn-primary" style="width:100%;padding:8px;" onclick="App.wcTriggerCadUpload()">📂 3D CAD 파일 선택 (.STL / .OBJ / .GLB)</button>
+          <button type="button" class="wc-btn-primary" style="width:100%;padding:8px;" onclick="App.wcTriggerCadUpload()">3D CAD 파일 선택 (.STL / .OBJ / .GLB)</button>
         </div>
         <div class="wc-sec">
-          <div class="wc-sec-title"><span>🧊 불러온 CAD 목록 (${cads.length}개)</span></div>
+          <div class="wc-sec-title"><span>불러온 CAD 목록 (${cads.length}개)</span></div>
           <div class="wc-list">
             ${cads.length ? cads.map(c => `<div class="wc-item ${c.id===wcState.selCadId?'selected':''}" onclick="App.wcSelectCad('${c.id}')">
               <div style="display:flex;align-items:center;gap:5px;min-width:0;">
@@ -12656,7 +12616,7 @@ const App = (() => {
           </div>
         </div>
         ${selC ? `<div class="wc-sec">
-          <div class="wc-sec-title"><span>⚙ 선택 CAD 편집: ${escH(selC.name)}</span><button class="wc-btn-danger" onclick="App.wcDelCad('${selC.id}')">🗑 삭제</button></div>
+          <div class="wc-sec-title"><span>선택 CAD 편집: ${escH(selC.name)}</span><button class="wc-btn-danger" onclick="App.wcDelCad('${selC.id}')">삭제</button></div>
           <div class="wc-field"><label>이름</label><input type="text" value="${escH(selC.name)}" oninput="App.wcUpdateCad('name',this.value)"></div>
           <div class="wc-grid3">
             <div class="wc-field"><label>단위</label><select onchange="App.wcUpdateCad('unit',this.value,true)"><option value="mm" ${selC.unit==='mm'?'selected':''}>mm</option><option value="m" ${selC.unit==='m'?'selected':''}>m</option><option value="inch" ${selC.unit==='inch'?'selected':''}>inch</option></select></div>
@@ -15871,6 +15831,283 @@ const LSParser = (() => {
 })();
 
 
+/* ==================== v10-robot.js ==================== */
+/**
+ * Visual skins for the offline workcell. Approximate cast profiles, not collision
+ * hulls or vendor CAD. References: FANUC product photographs of the M-20iB/25,
+ * M-20iD/35, ARC Mate 120iD/35 and LR Mate 200iD/7L.
+ *
+ * Each link gets a local drawing space. Dimensions below are in millimetres at
+ * M-20 scale; the compact family uses slimmer castings and its own pivot spans.
+ * Nothing here changes the parent transforms or the flange/TCP convention.
+ */
+function buildRobotCastings(model, links) {
+  const compact = model.id.startsWith('LRMATE_');
+  const curved = model.id === 'M20ID_35' || model.id === 'ARCMATE_120ID_35';
+  const scale = compact ? 0.56 : 1;
+  const [base, waist, arm, head, roll, pitch, flange] = links.map(link => {
+    const skin = new THREE.Group();
+    skin.name = (link.name || 'Base') + ' casting';
+    skin.scale.setScalar(scale / 1000);
+    link.add(skin);
+    return skin;
+  });
+  const { d1, a1, a2, a3, d4, d6 } = model.dim;
+  const mount = model.baseZ0 / scale;
+  const shoulder = a1 / scale, span = a2 / scale;
+  const neck = a3 / scale, reach = d4 / scale, nose = d6 / scale;
+  const pi = Math.PI;
+  const enamel = (color, roughness, metalness = 0.05) =>
+    new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const yellow = enamel(curved ? 0xffae00 : 0xff8d00, 0.29);
+  const edge = enamel(curved ? 0xd78a00 : 0xd87c01, 0.38);
+  const graphite = enamel(0x22262a, 0.42, 0.38);
+  const seal = enamel(0x0b0c0e, 0.55);
+  const steel = enamel(0x9aa2a9, 0.3, 0.56);
+  const darkSteel = enamel(0x35383a, 0.3, 0.46);
+
+  function part(parent, geometry, material, x, y, z) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Revolved housings. Positive end is the top radius, along the named axis.
+  function hub(parent, material, axis, x, y, z, radius, depth, top = radius) {
+    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, 48), material, x, y, z);
+    if (axis === 'X') mesh.rotation.z = -pi / 2;
+    if (axis === 'Z') mesh.rotation.x = pi / 2;
+    return mesh;
+  }
+
+  // Cast the profile in XZ and round both rims, keeping the outside width
+  // exact so the covers, gaskets and nameplates meet the machined faces.
+  function cast(parent, material, shape, width, fillet, x, y, z) {
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: width - 2 * fillet, bevelThickness: fillet, bevelSize: fillet,
+      bevelSegments: 5, curveSegments: 12, steps: 1
+    });
+    geo.translate(0, 0, fillet - width / 2);
+    geo.rotateX(pi / 2);
+    // ExtrudeGeometry duplicates every triangle vertex. Weld the untextured
+    // casting before computing normals so bevels don't look like polygons.
+    const vertices = new Map(), xyz = [], indices = [];
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const p = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+      const key = p.map(v => Math.round(v * 1000)).join(',');
+      if (!vertices.has(key)) {
+        vertices.set(key, xyz.length / 3);
+        xyz.push(...p);
+      }
+      indices.push(vertices.get(key));
+    }
+    geo.dispose();
+    const smooth = new THREE.BufferGeometry();
+    smooth.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+    smooth.setIndex(indices);
+    smooth.computeVertexNormals();
+    return part(parent, smooth, material, x, y, z);
+  }
+
+  function cover(parent, material, x, y, z, length, width, height, r) {
+    const w = length / 2 - r, h = height / 2 - r;
+    const shape = new THREE.Shape();
+    shape.moveTo(-w, -h);
+    shape.lineTo(w, -h);
+    shape.lineTo(w, h);
+    shape.lineTo(-w, h);
+    shape.closePath();
+    return cast(parent, material, shape, width, r, x, y, z);
+  }
+
+  // Round-ended casting with two different bearing diameters.
+  function link(parent, material, x, y, z, dx, dz, r1, r2, width, fillet) {
+    const len = Math.hypot(dx, dz);
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, r1 - fillet, pi / 2, 3 * pi / 2, false);
+    shape.absarc(len, 0, r2 - fillet, -pi / 2, pi / 2, false);
+    shape.closePath();
+    const mesh = cast(parent, material, shape, width, fillet, x, y, z);
+    mesh.rotation.y = -Math.atan2(dz, dx);
+    return mesh;
+  }
+
+  // Instancing keeps a complete bolt circle to a single draw call.
+  function screws(parent, axis, x, y, z, radius, count, size = 6, material = darkSteel) {
+    const geo = new THREE.CylinderGeometry(size, size, size * 0.75, 6);
+    const mesh = new THREE.InstancedMesh(geo, material, count);
+    const matrix = new THREE.Matrix4();
+    if (axis === 'X') matrix.makeRotationZ(-pi / 2);
+    if (axis === 'Z') matrix.makeRotationX(pi / 2);
+    for (let i = 0; i < count; i++) {
+      const angle = 2 * pi * (i + 0.5) / count;
+      const a = Math.cos(angle) * radius, b = Math.sin(angle) * radius;
+      if (axis === 'X') matrix.setPosition(0, a, b);
+      if (axis === 'Y') matrix.setPosition(a, 0, b);
+      if (axis === 'Z') matrix.setPosition(a, b, 0);
+      mesh.setMatrixAt(i, matrix);
+    }
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+  }
+
+  function nameplate(parent, x, y, z, width, height, vertical) {
+    const cv = document.createElement('canvas');
+    cv.width = 768;
+    cv.height = vertical ? 172 : 206;
+    const ctx = cv.getContext('2d');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#bf1c0c';
+    if (vertical) {
+      ctx.font = '900 164px Arial, sans-serif';
+      ctx.fillText('FANUC', 384, 146);
+    } else {
+      ctx.fillStyle = '#171817';
+      ctx.fillRect(0, 0, 768, 206);
+      ctx.fillStyle = '#ffcb15';
+      ctx.font = 'bold 63px Arial, sans-serif';
+      ctx.fillText('FANUC   ROBOT', 384, 78);
+      ctx.font = 'bold 91px Arial, sans-serif';
+      ctx.fillText(model.name.split(' (')[0], 384, 177, 718);
+    }
+    const map = new THREE.CanvasTexture(cv);
+    map.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({ map, transparent: vertical, toneMapped: false });
+    mat.addEventListener('dispose', () => map.dispose());
+    const plate = part(parent, new THREE.PlaneGeometry(width, height), mat, x, y, z);
+    plate.castShadow = plate.receiveShadow = false;
+    plate.rotation.set(pi / 2, 0, y > 0 ? pi : 0, 'ZXY');
+    if (vertical) plate.rotateZ(pi / 2);
+  }
+
+  // Fixed plinth, mounting ears, plug panel and turned J1 race.
+  const raceZ = d1 / scale - 233;
+  const columnH = raceZ - mount - 50;
+  cover(base, graphite, 0, 0, mount + 15, 382, 366, 30, 9);
+  cover(base, graphite, 0, 0, mount + 28 + columnH / 2, 294, 282, columnH, 22);
+
+  for (const x of [-162, 162]) {
+    for (const y of [-154, 154]) {
+      hub(base, seal, 'Z', x, y, mount + 32, 18, 5);
+      hub(base, darkSteel, 'Z', x, y, mount + 41, 12, 14);
+    }
+  }
+  cover(base, seal, -166, 0, mount + 90, 74, 190, 115, 8);
+  for (const y of [-52, 0, 52]) hub(base, steel, 'X', -207, y, mount + 94, 17, 14);
+  cover(base, steel, 5, -146, mount + 73, 102, 11, 30, 2);
+  hub(base, graphite, 'Z', 0, 0, raceZ - 18, 158, 40);
+  hub(base, seal, 'Z', 0, 0, raceZ, 161, 12);
+  hub(waist, edge, 'Z', 0, 0, -220, 163, 14);
+  hub(waist, yellow, 'Z', 0, 0, -190, 168, 53, 154);
+  screws(waist, 'Z', 0, 0, -161, 146, 12);
+
+  // Cast shoulder yoke with a visible gap between the two bearing cheeks.
+  link(waist, yellow, -38, 0, -144, shoulder + 34, -10, 64, 49, 304, 22);
+  hub(waist, yellow, 'Y', shoulder, 0, 0, 133, 289);
+  for (const side of [-1, 1]) {
+    link(waist, yellow, -40, side * 139, -126, shoulder + 40, 126, 78, 147, 67, 17);
+    hub(waist, edge, 'Y', shoulder, side * 173, 0, 124, 4);
+    hub(waist, yellow, 'Y', shoulder, side * 181, 0, 122, 13);
+    hub(waist, yellow, 'Y', shoulder, side * 192, 0, 98, 12);
+    screws(waist, 'Y', shoulder, side * 189, 0, 108, 10, 6);
+    screws(waist, 'Y', shoulder, side * 199, 0, 70, 6, 5);
+  }
+
+  if (model.id === 'ARCMATE_120ID_35') {
+    // Exposed rear servo and red encoder cover distinguish the ARC Mate.
+    cover(waist, graphite, -113, 22, 32, 151, 150, 151, 18);
+    cover(waist, seal, -120, 22, 109, 116, 118, 17, 6);
+    cover(waist, enamel(0xb71a0a, 0.38), -120, 22, 126, 107, 107, 29, 9);
+  }
+
+  // Hollow-arm iD models bow away from the wrist. The iB and LR Mate use
+  // a straighter, waisted link with a shoulder flare and an elbow fork.
+  const bow = curved ? 120 : 22;
+  const half = curved ? 84 : 94;
+  const profile = new THREE.Shape();
+  profile.moveTo(-117, 3);
+  profile.bezierCurveTo(-117, span * 0.2, -76 - bow * 1.6, span * 0.32, -76 - bow, span * 0.56);
+  profile.bezierCurveTo(-76 - bow * 0.5, span * 0.78, -84, span * 0.8, -84, span);
+  profile.absarc(0, span, 84, pi, 0, true);
+  profile.bezierCurveTo(84, span * 0.78, 61 - bow * 0.65, span * 0.76, 61 - bow, span * 0.53);
+  profile.bezierCurveTo(61 - bow * 1.4, span * 0.28, 117, span * 0.24, 117, 3);
+  profile.absarc(0, 3, 117, 0, -pi, true);
+  profile.closePath();
+  cast(arm, yellow, profile, half * 2, 24, 0, 0, 0);
+  for (const side of [-1, 1]) {
+    hub(arm, edge, 'Y', 0, side * (half + 3), 0, 123, 9);
+    hub(arm, yellow, 'Y', 0, side * (half + 10), 0, 119, 9);
+    nameplate(arm, -bow - 5, side * (half + 0.9), span * 0.51, curved ? 222 : 253, 52, true);
+    link(arm, yellow, -bow * 0.5, side * 76, span - 128, bow * 0.5, 128, 61, 103, 42, 13);
+  }
+  if (curved) {
+    // Dress pack anchored on the moving J2 link, clear of both pivot faces.
+    const path = new THREE.CatmullRomCurve3([
+      [-45, -112, 142], [-206, -103, 192], [-239, -97, span * 0.46],
+      [-194, -103, span * 0.75], [-133, -115, span - 88], [0, -138, span]
+    ].map(v => new THREE.Vector3(...v)));
+    part(arm, new THREE.TubeGeometry(path, 40, 12, 10, false), seal, 0, 0, 0);
+    for (const t of [0.2, 0.66]) {
+      const p = path.getPoint(t);
+      cover(arm, darkSteel, p.x + 12, p.y, p.z, 62, 37, 20, 6);
+    }
+  }
+
+  // Offset J3 gearbox: rounded teardrop covers on both sides, an inspection
+  // hatch on top, and an annular seal at the start of the rotating barrel.
+  const offset = curved ? -85 : -61;
+  hub(head, yellow, 'Y', 0, 0, 0, 109, 237);
+  link(head, yellow, offset, 0, neck, 184 - offset, 0, 135, 105, 215, 33);
+  for (const side of [-1, 1]) {
+    link(head, yellow, 0, side * 112, 0, offset, neck, 98, 129, 57, 13);
+    link(head, edge, 0, side * 141, 0, offset, neck, 86, 117, 4, 1);
+    link(head, yellow, 0, side * 147, 0, offset, neck, 84, 115, 10, 3);
+    screws(head, 'Y', offset, side * 153, neck, 99, 8, 5);
+    screws(head, 'Y', 0, side * 153, 0, 66, 6, 5);
+  }
+  cover(head, edge, 16, 0, neck + 122, 143, 115, 10, 4);
+  cover(head, yellow, 16, 0, neck + 127, 140, 113, 10, 4);
+  hub(head, yellow, 'X', 194, 0, neck, 109, 75, 100);
+  hub(head, seal, 'X', 234, 0, neck, 93, 10);
+  hub(head, edge, 'X', 242, 0, neck, 96, 9);
+
+  // J4 is located at the wrist centre. The entire sleeve extends backwards
+  // from that pivot and rolls with it, including its service covers.
+  const start = 245 - reach, end = curved ? -274 : -152;
+  const mid = (start + end) / 2;
+  hub(roll, yellow, 'X', mid, 0, 0, 97, end - start, 77);
+  for (const side of [-1, 1]) {
+    link(roll, yellow, start + 58, side * 69, 0, end - start - 104, 0, 72, 58, 53, 13);
+    nameplate(roll, mid, side * 96.5, 0, Math.min(210, end - start - 84), 54, false);
+    for (const x of [start + 51, end - 46]) {
+      for (const z of [-37, 37]) hub(roll, darkSteel, 'Y', x, side * 96, z, 5, 5);
+    }
+  }
+  cover(roll, yellow, mid, 0, 84, end - start - 67, 74, 20, 7);
+  hub(roll, edge, 'X', start + 15, 0, 0, 99, 7);
+  hub(roll, yellow, 'X', start + 28, 0, 0, 99, 19);
+  hub(roll, seal, 'X', end, 0, 0, 75, 7);
+  const wrist = curved ? graphite : yellow;
+  hub(roll, wrist, 'X', end / 2 - 22, 0, 0, 79, -end - 45, 64);
+  for (const side of [-1, 1]) {
+    link(roll, wrist, end + 58, side * 61, 0, -end - 58, 0, 57, 68, 38, 8);
+    hub(roll, curved ? seal : edge, 'Y', 0, side * 81, 0, 58, 6);
+    hub(roll, wrist, 'Y', 0, side * 86, 0, 54, 7);
+    screws(roll, 'Y', 0, side * 90, 0, 43, 6, 4, curved ? steel : darkSteel);
+  }
+  hub(pitch, wrist, 'Y', 0, 0, 0, 64, 85);
+  hub(pitch, wrist, 'X', (nose - 18) / 2, 0, 0, 53, nose - 18, 46);
+  hub(pitch, seal, 'X', nose - 20, 0, 0, 49, 13);
+  hub(flange, darkSteel, 'X', -10, 0, 0, 52, 12);
+  hub(flange, steel, 'X', -2, 0, 0, 51, 6);
+  hub(flange, seal, 'X', 1, 0, 0, 22, 2);
+  screws(flange, 'X', 1, 0, 0, 37, 8, 4, seal);
+}
+
+
 /* ==================== v10-shell.js ==================== */
 /* ============================================================================
  * V10 SHELL: SVG ICONS, WORKFLOW RIBBON, DARK/LIGHT THEME, EDUCATION MODE,
@@ -15878,6 +16115,24 @@ const LSParser = (() => {
  * ============================================================================ */
 const V10Icons = (() => {
   const PATHS = {
+    factory: '<path d="M3 21V9l6 4V9l6 4V4h5l1 17H3zm4-4h1m3 0h1m3 0h1"/>',
+    arm: '<path d="M3 21h14M6 21l1-4h6l1 4M8 13L4 7m8 7L9 7m0-3 8 2M9 7l7 2m4 0v3m-2 0h4v3"/><circle cx="6" cy="5" r="2.5"/><circle cx="10" cy="15" r="2.5"/><circle cx="19" cy="8" r="2.5"/>',
+    claw: '<path d="M10 3h4v4h-4zM5 7h14v5H5zm1 5v6l3 3m9-9v6l-3 3"/>',
+    tool: '<path d="m14 6-9 9a3 3 0 0 0 4 4l9-9m-5-7 8 8m-5-9 6 6M3 21l2-2"/>',
+    axes: '<path d="M5 4v15h15M2 7l3-3 3 3m9 9 3 3-3 3M5 19 19 5h-5m5 0v5"/>',
+    cylinder: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6"/>',
+    sphere: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><path d="M12 3c-5 4-5 14 0 18"/>',
+    table: '<path d="M3 6h18v4H3zM5 10v10m14-10v10M5 15h14"/>',
+    fence: '<path d="M3 4v16m18 0V4M3 6h18M3 18h18M8 6v12m4-12v12m4-12v12"/>',
+    conveyor: '<rect x="2" y="10" width="20" height="7" rx="3"/><path d="M5 17v4m14-4v4M8 5h8v5H8zM6 13.5h.1m5.9 0h.1m5.9 0h.1"/>',
+    cad: '<path d="M3 21V3l18 18H3zm5-5h3l-3-3zm7-8 4-4 2 2-4 4"/>',
+    run: '<path d="M3 5h8M3 10h6M3 15h4M13 10l8 5-8 5z"/>',
+    clock: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 4v4l3 2m3-8 2-2"/>',
+    popout: '<path d="M9 5H4v15h15v-5M12 3h9v9h-9z"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 14h18m-14 3h1m3 0h1m3 0h1"/>',
+    keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M9 15h6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    estop: '<path d="m8 3-5 5v8l5 5h8l5-5V8l-5-5zM8 12h8"/>',
     folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
     grad: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>',
@@ -15925,7 +16180,7 @@ const V10Icons = (() => {
   };
 
   function svg(name, size = 15) {
-    const p = PATHS[name] || PATHS.box;
+    const p = Object.prototype.hasOwnProperty.call(PATHS, name) ? PATHS[name] : PATHS.box;
     return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${p}</svg>`;
   }
 
@@ -15940,8 +16195,8 @@ const V10Icons = (() => {
 
 const V10Shell = (() => {
   const TAB_TIPS = {
-    home: '1단계 [홈 · 셀구성]: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 워크셀을 구축합니다.',
-    path: '2단계 [경로 · 최적화]: CAD-to-Path 생성, 궤적 미리보기, MotionPRO·Profiler·Reach Check로 최적화합니다.'
+    home: '로봇 기종을 선택하고 설비, 그리퍼, CAD를 배치합니다.',
+    path: '표면을 선택해 경로를 만들고 로봇 궤적과 작업영역을 확인합니다.'
   };
 
   let activeTab = 'home';
@@ -15956,10 +16211,13 @@ const V10Shell = (() => {
   function switchTab(tabId) {
     if (!TAB_TIPS[tabId]) return;
     activeTab = tabId;
-    document.querySelectorAll('.v10-rtab').forEach(b => b.classList.toggle('active', b.dataset.rtab === tabId));
+    document.querySelectorAll('.v10-rtab').forEach(b => {
+      const selected = b.dataset.rtab === tabId;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', String(selected));
+      b.title = TAB_TIPS[b.dataset.rtab];
+    });
     document.querySelectorAll('.v10-pane').forEach(p => p.classList.toggle('active', p.dataset.rpane === tabId));
-    const tip = document.getElementById('v10-tab-tip');
-    if (tip) tip.textContent = TAB_TIPS[tabId];
     if (eduMode) setEduTip(`리본 ${tabId.toUpperCase()} 안내`, TAB_TIPS[tabId]);
   }
 
@@ -16351,6 +16609,7 @@ const V10Shell = (() => {
 
   function init() {
     V10Icons.hydrate(document);
+    switchTab(activeTab);
     try {
       const savedTheme = localStorage.getItem('fanuc_rg_theme');
       if (savedTheme === 'light') applyTheme('light');
@@ -16747,7 +17006,7 @@ const PathTools = (() => {
       RobotCtrl.save();
       RobotCtrl.refreshWaypoints();
       TP.render();
-      const msg = `✅ ${prog.name} P[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      const msg = `${prog.name} P[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
       pickTarget.lastMsg = msg;
       App.logEvent(msg);
       App.hint(msg);
@@ -16767,7 +17026,7 @@ const PathTools = (() => {
       RobotCtrl.save();
       RobotCtrl.refreshWaypoints();
       TP.render();
-      const msg = `✅ PR[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      const msg = `PR[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
       pickTarget.lastMsg = msg;
       App.logEvent(msg);
       App.hint(msg);
@@ -16940,7 +17199,7 @@ const PathTools = (() => {
           <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
         </div>
         <div class="v10-muted">기본: <b>마우스 위치 자유 피킹</b> · <b>Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅</b> · Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
-        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '■ 3D 표면 피킹 종료' : '🎯 3D 표면 클릭 피킹'}</button>
+        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '3D 표면 선택 종료' : '3D 표면 선택 시작'}</button>
         <div class="v10-grid2">
           <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
             <div class="v10-pick-box-top"><span>P (프로그램 포인트)</span><span>${pIds.length}개${pIds.length ? ' · 휠↕' : ''}</span></div>

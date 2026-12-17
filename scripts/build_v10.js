@@ -10,6 +10,7 @@ const OUT_DIST = path.join(ROOT, 'dist', 'fanuc-roboguide.html');
 const OUT_ROOT = path.join(ROOT, 'fanuc-roboguide.html');
 
 const JS_ORDER = [
+  'v10-robot.js',
   'v10-shell.js',
   'v10-path-tools.js'
 ];

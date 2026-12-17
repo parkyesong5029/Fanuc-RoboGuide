@@ -4,6 +4,24 @@
  * ============================================================================ */
 const V10Icons = (() => {
   const PATHS = {
+    factory: '<path d="M3 21V9l6 4V9l6 4V4h5l1 17H3zm4-4h1m3 0h1m3 0h1"/>',
+    arm: '<path d="M3 21h14M6 21l1-4h6l1 4M8 13L4 7m8 7L9 7m0-3 8 2M9 7l7 2m4 0v3m-2 0h4v3"/><circle cx="6" cy="5" r="2.5"/><circle cx="10" cy="15" r="2.5"/><circle cx="19" cy="8" r="2.5"/>',
+    claw: '<path d="M10 3h4v4h-4zM5 7h14v5H5zm1 5v6l3 3m9-9v6l-3 3"/>',
+    tool: '<path d="m14 6-9 9a3 3 0 0 0 4 4l9-9m-5-7 8 8m-5-9 6 6M3 21l2-2"/>',
+    axes: '<path d="M5 4v15h15M2 7l3-3 3 3m9 9 3 3-3 3M5 19 19 5h-5m5 0v5"/>',
+    cylinder: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6"/>',
+    sphere: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><path d="M12 3c-5 4-5 14 0 18"/>',
+    table: '<path d="M3 6h18v4H3zM5 10v10m14-10v10M5 15h14"/>',
+    fence: '<path d="M3 4v16m18 0V4M3 6h18M3 18h18M8 6v12m4-12v12m4-12v12"/>',
+    conveyor: '<rect x="2" y="10" width="20" height="7" rx="3"/><path d="M5 17v4m14-4v4M8 5h8v5H8zM6 13.5h.1m5.9 0h.1m5.9 0h.1"/>',
+    cad: '<path d="M3 21V3l18 18H3zm5-5h3l-3-3zm7-8 4-4 2 2-4 4"/>',
+    run: '<path d="M3 5h8M3 10h6M3 15h4M13 10l8 5-8 5z"/>',
+    clock: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 4v4l3 2m3-8 2-2"/>',
+    popout: '<path d="M9 5H4v15h15v-5M12 3h9v9h-9z"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 14h18m-14 3h1m3 0h1m3 0h1"/>',
+    keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M9 15h6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    estop: '<path d="m8 3-5 5v8l5 5h8l5-5V8l-5-5zM8 12h8"/>',
     folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
     grad: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>',
@@ -51,7 +69,7 @@ const V10Icons = (() => {
   };
 
   function svg(name, size = 15) {
-    const p = PATHS[name] || PATHS.box;
+    const p = Object.prototype.hasOwnProperty.call(PATHS, name) ? PATHS[name] : PATHS.box;
     return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${p}</svg>`;
   }
 
@@ -66,8 +84,8 @@ const V10Icons = (() => {
 
 const V10Shell = (() => {
   const TAB_TIPS = {
-    home: '1단계 [홈 · 셀구성]: 로봇 기종·설비·그리퍼·3D CAD를 배치하고 가상 워크셀을 구축합니다.',
-    path: '2단계 [경로 · 최적화]: CAD-to-Path 생성, 궤적 미리보기, MotionPRO·Profiler·Reach Check로 최적화합니다.'
+    home: '로봇 기종을 선택하고 설비, 그리퍼, CAD를 배치합니다.',
+    path: '표면을 선택해 경로를 만들고 로봇 궤적과 작업영역을 확인합니다.'
   };
 
   let activeTab = 'home';
@@ -82,10 +100,13 @@ const V10Shell = (() => {
   function switchTab(tabId) {
     if (!TAB_TIPS[tabId]) return;
     activeTab = tabId;
-    document.querySelectorAll('.v10-rtab').forEach(b => b.classList.toggle('active', b.dataset.rtab === tabId));
+    document.querySelectorAll('.v10-rtab').forEach(b => {
+      const selected = b.dataset.rtab === tabId;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', String(selected));
+      b.title = TAB_TIPS[b.dataset.rtab];
+    });
     document.querySelectorAll('.v10-pane').forEach(p => p.classList.toggle('active', p.dataset.rpane === tabId));
-    const tip = document.getElementById('v10-tab-tip');
-    if (tip) tip.textContent = TAB_TIPS[tabId];
     if (eduMode) setEduTip(`리본 ${tabId.toUpperCase()} 안내`, TAB_TIPS[tabId]);
   }
 
@@ -477,6 +498,7 @@ const V10Shell = (() => {
 
   function init() {
     V10Icons.hydrate(document);
+    switchTab(activeTab);
     try {
       const savedTheme = localStorage.getItem('fanuc_rg_theme');
       if (savedTheme === 'light') applyTheme('light');

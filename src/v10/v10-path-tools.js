@@ -374,7 +374,7 @@ const PathTools = (() => {
       RobotCtrl.save();
       RobotCtrl.refreshWaypoints();
       TP.render();
-      const msg = `✅ ${prog.name} P[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      const msg = `${prog.name} P[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
       pickTarget.lastMsg = msg;
       App.logEvent(msg);
       App.hint(msg);
@@ -394,7 +394,7 @@ const PathTools = (() => {
       RobotCtrl.save();
       RobotCtrl.refreshWaypoints();
       TP.render();
-      const msg = `✅ PR[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
+      const msg = `PR[${id}] 저장 [${snapTag}] (${pose.x}, ${pose.y}, ${pose.z} | W:${pose.w} P:${pose.p} R:${pose.r})${reachNote}`;
       pickTarget.lastMsg = msg;
       App.logEvent(msg);
       App.hint(msg);
@@ -567,7 +567,7 @@ const PathTools = (() => {
           <span class="v10-drw-badge">${esc(prog ? prog.name : '프로그램 없음')}</span>
         </div>
         <div class="v10-muted">기본: <b>마우스 위치 자유 피킹</b> · <b>Ctrl 누름: 면 중심·코너 / 원기둥 중심 스냅</b> · Z에 <b>오프셋(${cadCfg.standoff >= 0 ? '+' : ''}${cadCfg.standoff}mm)</b> 가산 · 현재 방향(W:${curPoseNow.w.toFixed(0)}° P:${curPoseNow.p.toFixed(0)}° R:${curPoseNow.r.toFixed(0)}°) 유지</div>
-        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '■ 3D 표면 피킹 종료' : '🎯 3D 표면 클릭 피킹'}</button>
+        <button class="v10-btn ${cadPickActive ? 'danger' : 'primary'}" style="width:100%;" onclick="PathTools.toggleCadPickMode()">${cadPickActive ? '3D 표면 선택 종료' : '3D 표면 선택 시작'}</button>
         <div class="v10-grid2">
           <div class="v10-pick-box ${pickTarget.kind === 'P' ? 'active-p' : ''}" onclick="PathTools.selectPickKind('P')" onwheel="PathTools.wheelPickTarget(event,'P')" title="클릭해서 P 목록 열기 · 마우스 휠로 P 번호 전환">
             <div class="v10-pick-box-top"><span>P (프로그램 포인트)</span><span>${pIds.length}개${pIds.length ? ' · 휠↕' : ''}</span></div>
