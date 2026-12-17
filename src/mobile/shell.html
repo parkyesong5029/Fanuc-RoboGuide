@@ -1,0 +1,101 @@
+<main id="rg" data-tab="run" aria-label="RoboGuide Mobile 로봇 시뮬레이터">
+  <header id="rg-head">
+    <span class="rg-mark">FANUC</span>
+    <strong class="rg-brand">ROBOGUIDE <span>Mobile</span></strong>
+    <button id="rg-model" class="flat" data-action="models" aria-label="로봇 기종 선택">
+      <span id="rg-model-name">M-20iB/25</span><i data-symbol="down"></i>
+    </button>
+    <button id="rg-mode" data-action="controller" class="flat" aria-label="가상 컨트롤러 설정">
+      <span id="rg-lamp"></span><span id="rg-state">T1</span>
+    </button>
+    <button class="flat" data-action="help" aria-label="사용 안내"><i data-symbol="help"></i></button>
+  </header>
+  <section id="rg-stage" aria-label="3D 작업 셀">
+    <div id="rg-scene"></div>
+    <div id="rg-perspective">
+      <button data-action="camera" aria-label="카메라 시점"><i data-symbol="box"></i><span id="rg-camera-label">ISO</span><i data-symbol="down"></i></button>
+      <button data-action="focus" aria-label="발표 모드"><i data-symbol="maximize"></i></button>
+    </div>
+    <div id="rg-camera-keys">
+      <button data-action="in" aria-label="확대"><i data-symbol="plus"></i></button>
+      <button data-action="out" aria-label="축소"><i data-symbol="minus"></i></button>
+      <button data-action="fit" aria-label="시점 복원"><i data-symbol="scan"></i></button>
+    </div>
+    <div id="rg-readout" aria-label="TCP 월드 좌표, 밀리미터">
+      <span>TCP <small>mm</small></span>
+      <span>X <b id="rg-x"></b></span><span>Y <b id="rg-y"></b></span><span>Z <b id="rg-z"></b></span>
+    </div>
+    <div id="rg-presentation">
+      <button data-action="focus" aria-label="발표 모드 종료"><i data-symbol="exit"></i>종료</button>
+      <button data-action="play" class="accent"></button>
+      <button data-action="abort" aria-label="실행 중단"><i data-symbol="square"></i></button>
+    </div>
+  </section>
+
+  <section id="rg-deck" aria-label="조작 패널">
+    <section id="rg-run" class="rg-screen">
+      <div class="rg-run-top">
+        <button class="flat" id="rg-program" data-action="programs">
+          <span><small id="rg-line-count">프로그램</small><strong id="rg-program-name">프로그램 선택</strong></span>
+          <i data-symbol="down"></i>
+        </button>
+        <div class="rg-time"><small>사이클 타임</small><output id="rg-time">00:00.0</output></div>
+      </div>
+      <div class="rg-progress" aria-hidden="true"><div id="rg-track"></div></div>
+      <div id="rg-cue"></div>
+      <div id="rg-monitor">
+        <header><strong>관절 각도</strong><small>JOINT · °</small></header>
+        <div id="rg-joints"></div>
+      </div>
+      <div class="rg-sequence">
+        <header><strong>실행 순서</strong><button class="flat" data-action="edit">펜던트 편집</button></header>
+        <div id="rg-lines"></div>
+      </div>
+      <div id="rg-transport">
+        <button data-action="play" class="accent" id="rg-play"><i data-symbol="play"></i>실행</button>
+        <button data-action="abort" aria-label="실행 중단"><i data-symbol="square"></i>중단</button>
+        <button data-action="rate" id="rg-rate" aria-label="시뮬레이션 배속">1×</button>
+        <button data-action="run-options" aria-label="실행 옵션"><i data-symbol="sliders"></i></button>
+      </div>
+    </section>
+    <section id="rg-jog" class="rg-screen" aria-label="조그 조작">
+      <div id="rg-jog-controls">
+        <button data-action="arm" id="rg-arm">SHIFT</button>
+        <button data-action="coord" id="rg-coord">JOINT</button>
+        <button data-action="speed" id="rg-speed">50%</button>
+        <button data-action="teach" aria-label="현재 자세 기록"><i data-symbol="target"></i><span>기록</span></button>
+      </div>
+      <div id="rg-axes" role="group" aria-label="조그 축 선택"></div>
+      <div id="rg-motion"><button data-dir="-1"></button><button data-dir="1"></button></div>
+      <p id="rg-jog-hint"></p>
+    </section>
+    <section id="rg-pendant" class="rg-screen" aria-label="iPendant">
+      <div id="rg-lcd"></div>
+      <div id="rg-keyboard">
+        <div class="rg-banks" role="group" aria-label="펜던트 키 그룹">
+          <button data-bank="basic">기본</button><button data-bank="number">숫자</button><button data-bank="function">기능</button>
+          <button data-keypad="SHIFT">SHIFT</button>
+        </div>
+        <div id="rg-keys"></div>
+      </div>
+    </section>
+    <section id="rg-tools" class="rg-screen" aria-label="도구">
+      <div id="rg-tool-list"></div>
+    </section>
+    <section id="rg-panel" class="rg-screen" aria-label="고급 도구"></section>
+  </section>
+  <nav id="rg-nav" aria-label="주 메뉴">
+    <button data-page="run" aria-current="page"><i data-symbol="arm"></i>시뮬레이션</button>
+    <button data-page="jog"><i data-symbol="move"></i>조그</button>
+    <button data-page="pendant"><i data-symbol="tablet"></i>펜던트</button>
+    <button data-page="tools"><i data-symbol="menu"></i>도구</button>
+  </nav>
+  <button id="rg-alert" data-action="controller" hidden></button>
+  <div id="rg-notice" role="status" hidden></div>
+  <div id="rg-start" role="status"><span class="rg-mark">FANUC</span>3D 작업 셀 준비 중</div>
+  <noscript>JavaScript가 실행되는 Safari 또는 Chrome에서 열어 주세요.</noscript>
+</main>
+<dialog id="rg-sheet" aria-labelledby="rg-title">
+  <header><strong id="rg-title"></strong><button class="flat" data-action="close" aria-label="닫기"><i data-symbol="close"></i></button></header>
+  <div id="rg-sheet-body"></div>
+</dialog>
