@@ -14966,7 +14966,8 @@ function lsToTp(lsText, options = {}) {
     return { ls, warnings };
   }
 
-  return { lsToTp: compileLsToTp, tpToLs: decompileTpToLs, isCompressedTP };
+  return { lsToTp: compileLsToTp, tpToLs: decompileTpToLs, isCompressedTP,
+    compressVrPayload: input => new Uint8Array(compressTP(Buffer.from(input))) };
 })();
 
 /* ============================================================================

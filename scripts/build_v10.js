@@ -14,6 +14,7 @@ const JS_ORDER = [
   'v10-shell.js',
   'v10-path-tools.js',
   'v10-register-export.js',
+  'v10-vr-export.js',
   'v10-layout.js'
 ];
 

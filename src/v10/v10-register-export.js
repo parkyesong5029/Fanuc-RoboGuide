@@ -277,6 +277,7 @@ const RegisterExport = (() => {
     const snapshot = capture(RobotCtrl, Kinematics.getModel());
     App.openModal('레지스터 내보내기', `
       <div class="reg-export" id="reg-export">
+        <button type="button" class="tb-btn" data-open-vr>VR 내보내기 · 실험용</button>
         <p>원본: <strong data-source-model></strong>. 이 창을 열었을 때의 값입니다.<br>
           옮길 번호만 입력하세요. 예: <code>1, 4-6</code></p>
         <div class="reg-export-grid">
@@ -334,6 +335,7 @@ const RegisterExport = (() => {
     const root = document.getElementById('reg-export');
     const get = selector => root.querySelector(selector);
     get('[data-source-model]').textContent = snapshot.source.robotName;
+    get('[data-open-vr]').onclick = () => RegisterVrExport.open(snapshot);
     const btn = document.getElementById('reg-export-save');
     const format = get('[data-format]'), ack = get('[data-ack]');
     const targetCheck = get('[data-target-check]');
