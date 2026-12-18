@@ -2385,6 +2385,7 @@ body.theme-light #app select { color-scheme:light; }
             <div class="menu-sep"></div>
             <div class="menu-action" onclick="App.exportTP()"><span>선택 프로그램 .TP 변환/저장 (실기용)</span></div>
             <div class="menu-action" onclick="App.exportAllTP()"><span>전체 프로그램 .TP 폴더 저장 (USB)</span></div>
+            <div class="menu-action" onclick="RegisterVrImport.open()"><span>R·PR VR 가져오기 (USB 백업)</span></div>
             <div class="menu-action" onclick="RegisterExport.open()"><span>R·PR·SR 레지스터 내보내기</span></div>
             <div class="menu-action" onclick="App.importTP()"><span>실기 .TP 파일 가져오기 (.tp)</span></div>
             <div class="menu-sep"></div>
@@ -2886,6 +2887,7 @@ body.theme-light #app select { color-scheme:light; }
           <button class="mt-btn" onclick="App.openImportLS()">.LS 가져오기</button>
           <button class="mt-btn" onclick="App.openExportLS()">.LS 내보내기</button>
           <button class="mt-btn" onclick="App.backupLS()">전체 .LS 백업</button>
+          <button class="mt-btn" onclick="RegisterVrImport.open()">R·PR VR 가져오기 (USB 백업)</button>
           <button class="mt-btn" onclick="RegisterExport.open()">R·PR·SR 레지스터 내보내기</button>
           <button class="mt-btn" onclick="App.loadSamplePrograms()">교육 샘플</button>
         </div>
@@ -18290,6 +18292,208 @@ const RegisterVrDirect = (() => {
   }
 
   return {layout,encode,open};
+})();
+
+
+/* ==================== v10-vr-import.js ==================== */
+/* Read controller register backups into the offline simulator only.
+   The bounded wrapper/structure reader is shared with the VR backup editor. */
+const RegisterVrImport = (() => {
+  'use strict';
+  const formats = {
+    R: {name:'NUMREG.VR', size:5676, count:200, start:57, stride:28, width:17},
+    PR:{name:'POSREG.VR', size:11301, count:100, start:61, stride:92, width:10}
+  };
+  const axes = ['x','y','z','w','p','r'];
+  const emptyAxis = 0x7fffffff, rad = Math.PI / 180;
+  const cfgs = {0:'N D B, 0, 0, 0', 48:'N U T, 0, 0, 0'};
+  const extEmpty = [0x10,0xff,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x10,0,0x10,0];
+
+  function decode(bytes) {
+    let raw, kind, d;
+    try {
+      raw = RegisterVrExport.unpack(bytes);
+      kind = Object.keys(formats).find(key => formats[key].size === raw.length);
+      d = RegisterVrExport.inspect(kind, raw);
+    } catch {
+      throw Error('지원하는 NUMREG.VR 또는 POSREG.VR 백업이 아니거나 파일이 손상되었습니다.');
+    }
+    const f = formats[kind], rows = [];
+    for (let i=0; i<f.count; i++) {
+      const o = f.start+i*f.stride, index = i+1;
+      const fail = message => { throw Error(kind+'['+index+']: '+message); };
+      const field = raw.subarray(o,o+f.width);
+      const end = field.indexOf(0), text = end < 0 ? field : field.subarray(0,end);
+      if ((kind==='R'&&end<0)||text.some(n=>n<32||n>126)) fail('이 코멘트 인코딩을 지원하지 않습니다.');
+      const c = String.fromCharCode(...text);
+      if (kind==='R') {
+        const tag = raw[o+17];
+        if (![1,3].includes(tag)||raw[o+18]||raw[o+19]) fail('지원하지 않는 수치 레지스터 유형입니다.');
+        const v = tag===1 ? d.getInt32(o+20) : d.getFloat32(o+20);
+        if (!Number.isFinite(v)) fail('유한한 수치가 아닙니다.');
+        rows.push({c,v});
+        continue;
+      }
+
+      const ext = raw.length - f.count*20 + i*20;
+      if (!extEmpty.every((v,j)=>raw[ext+j]===v)) fail('확장 코멘트 형식을 지원하지 않습니다.');
+      const tag = d.getUint32(o+20), meta = d.getUint16(o+26);
+      if (d.getUint16(o+24)!==0xffff || ![56,60,64].every(k=>d.getUint32(o+k)===emptyAxis))
+        fail('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
+      const cart = tag===0x24010200, joint = tag===0x20010906;
+      if ((!cart&&!joint)||(cart&&meta!==0&&meta!==0x81c0)||(joint&&meta!==0))
+        fail('지원하는 단일 그룹 6축 직교/관절 형식이 아닙니다.');
+      const storedCfg = d.getUint32(o+52);
+      const flags = axes.map((_,k)=>d.getUint32(o+28+k*4)===emptyAxis);
+      const row = {c,init:false,rep:'C',x:0,y:0,z:0,w:0,p:0,r:0,cfg:'N U T, 0, 0, 0',j:Array(6).fill(0)};
+      if (flags.every(Boolean)&&cart&&storedCfg===0) {
+        rows.push(row);
+        continue;
+      }
+      const values = axes.map((_,k)=>d.getFloat32(o+28+k*4));
+      if (!values.every(Number.isFinite)) fail('PR 위치 값이 손상되었거나 일부 축이 누락되었습니다.');
+      if ((cart&&!Object.hasOwn(cfgs,storedCfg))||(joint&&storedCfg!==0))
+        fail('지원하지 않는 CONFIG 또는 회전수입니다. 값을 추정하지 않았습니다.');
+      row.init = true;
+      if (joint) {
+        row.rep = 'J';
+        row.j = values.map(v=>v/rad);
+      } else {
+        row.cfg = cfgs[storedCfg];
+        axes.forEach((a,k)=>{row[a]=values[k];});
+      }
+      rows.push(row);
+    }
+    return {kind,name:f.name,rows};
+  }
+
+  const display = v => Object.is(v,-0) ? '-0' : String(v);
+  const live = (rc,kind) => kind==='R' ? rc.regs : rc.pregs;
+  const same = (a,b) => {
+    if (Object.is(a,b)) return true;
+    if (!a||!b||typeof a!=='object'||typeof b!=='object') return false;
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
+  };
+  function requireStopped(rc) {
+    if (rc.state.progStatus!=='ABORTED'||rc.state.busy||rc.activeJog||rc.manual)
+      throw Error('시뮬레이션 프로그램과 이동을 중지한 다음 적용하세요.');
+  }
+  // Check every affected bank before writing any entries. Other banks, the
+  // active model, motion, programs, I/O, UF and UT are not modified.
+  function replace(rc, sets, expected) {
+    requireStopped(rc);
+    const targets = sets.map((set,k)=>{
+      const bank = live(rc,set.kind);
+      const previous = set.rows.map((_,i)=>{
+        const row = bank?.[i+1];
+        if (!row||typeof row!=='object') throw Error('현재 레지스터 구성이 파일과 일치하지 않습니다.');
+        if (expected && !same(row,expected[k].rows[i])) throw Error('레지스터가 바뀌어 이전 상태를 다시 덮어쓰지 않았습니다.');
+        return structuredClone(row);
+      });
+      return {bank,previous,kind:set.kind,rows:structuredClone(set.rows)};
+    });
+    for (const t of targets) t.rows.forEach((row,i)=>{t.bank[i+1]=row;});
+    return targets.map(t=>({kind:t.kind,rows:t.previous}));
+  }
+
+  function previewLine(kind,row,index) {
+    const value = kind==='R' ? display(row.v) : !row.init ? '미기록' : row.rep==='J'
+      ? 'J1–J6 (°) = '+row.j.map(display).join(', ')
+      : 'XYZWPR (mm/°) = '+axes.map(a=>display(row[a])).join(', ')+' · '+row.cfg;
+    return kind+'['+index+']'+(row.c?' : '+row.c:'')+'  |  '+value;
+  }
+
+  function open() {
+    App.openModal('R·PR VR 가져오기', `
+      <div class="reg-export" id="reg-vr-import">
+        <p>USB에 저장한 <strong>NUMREG.VR</strong>(R), <strong>POSREG.VR</strong>(PR)을 한 개씩 또는 함께 선택하세요. 파일은 이 기기에서만 읽습니다.</p>
+        <label class="reg-export-inline">USB 백업 파일 <input type="file" accept=".vr,.VR,application/octet-stream" multiple data-imp-files></label>
+        <p data-imp-status role="status">파일을 고르면 바로 미리보기가 열립니다.</p>
+        <p class="reg-export-error" data-imp-error role="alert" hidden></p>
+        <div data-imp-preview hidden>
+          <label class="reg-export-inline">미리볼 종류 <select data-imp-kind></select></label>
+          <textarea class="modal-code" data-code data-imp-values readonly aria-label="가져올 레지스터 값과 코멘트"></textarea>
+          <p><strong>시뮬레이터의 해당 레지스터 전체를 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
+          <p data-imp-pr-note hidden>PR을 사용하기 전에 원본 장비와 현재 시뮬레이터의 로봇 기종 및 UF·UT를 대조하세요. VR에서는 이 설정을 가져오지 않습니다.</p>
+          <label class="reg-export-ack"><input type="checkbox" data-imp-ack><span>미리보기와 교체 범위를 확인했습니다.</span></label>
+        </div>
+      </div>`, `
+      <button type="button" class="tb-btn" id="reg-vr-import-undo" hidden>가져오기 취소</button>
+      <button type="button" class="tb-btn accent-btn" id="reg-vr-import-apply" disabled>시뮬레이터에 적용</button>
+      <button type="button" class="tb-btn" onclick="App.closeModal()">닫기</button>`);
+    const root=document.getElementById('reg-vr-import'), get=k=>root.querySelector('[data-imp-'+k+']');
+    const apply=document.getElementById('reg-vr-import-apply'), undo=document.getElementById('reg-vr-import-undo');
+    const showError=e=>{get('error').textContent=e.message;get('error').hidden=false;};
+    const ack=get('ack'), selector=get('kind'), preview=get('preview'), status=get('status'), input=get('files');
+    let version=0, prepared=null, previous=null, applied=null, model=null;
+    const refresh=message=>{RobotCtrl.saveNow();TP.requestRender();App.logEvent(message);};
+    const draw=()=>{
+      const set=prepared?.find(x=>x.kind===selector.value);
+      if (!set) return;
+      const area=get('values');
+      area.value=set.rows.map((row,i)=>previewLine(set.kind,row,i+1)).join('\n');
+      area.scrollTop=area.scrollLeft=0;
+    };
+    input.onchange=async()=>{
+      const stamp=++version, files=Array.from(input.files);
+      prepared=null; ack.checked=false; preview.hidden=get('error').hidden=apply.disabled=true; apply.hidden=false;
+      const active=()=>stamp===version&&root.isConnected&&root.closest('.modal-backdrop')?.classList.contains('open');
+      status.textContent=files.length?'USB 백업을 읽는 중…':'파일을 고르면 바로 미리보기가 열립니다.';
+      if (!files.length) return;
+      try {
+        if (files.length>2||files.some(f=>!/\.vr$/i.test(f.name)||f.size<9||f.size>65536))
+          throw Error('65,536바이트 이하의 .VR 파일을 최대 두 개 선택하세요.');
+        const buffers=await Promise.all(files.map(f=>f.arrayBuffer()));
+        if (!active()) return;
+        const sets=buffers.map((buffer,i)=>{
+          try {return decode(new Uint8Array(buffer));}
+          catch (error) {throw Error(files[i].name+' · '+error.message);}
+        });
+        if (new Set(sets.map(x=>x.kind)).size!==sets.length) throw Error('같은 종류의 백업이 두 개입니다. R과 PR을 한 개씩 선택하세요.');
+        sets.sort((a,b)=>a.kind.length-b.kind.length);
+        prepared=sets;
+        selector.replaceChildren(...sets.map(x=>new Option(x.name+' · '+x.rows.length+'개',x.kind)));
+        get('pr-note').hidden=!sets.some(x=>x.kind==='PR');
+        status.textContent='교체 범위: '+sets.map(x=>x.kind+' '+x.rows.length+'개').join(' · ');
+        preview.hidden=false;
+        draw();
+      } catch (error) {
+        if (!active()) return;
+        status.textContent='가져오지 않았습니다.';
+        showError(error);
+      }
+    };
+    selector.onchange=draw;
+    ack.onchange=()=>{apply.disabled=!prepared||!ack.checked;};
+    apply.onclick=()=>{
+      if (!prepared||!ack.checked) return;
+      try {
+        get('error').hidden=true;
+        const old=replace(RobotCtrl,prepared);
+        previous=old; applied=prepared; model=RobotCtrl.state.robotModel;
+        status.textContent=applied.map(x=>x.kind+' '+x.rows.length+'개').join(' · ')+' 가져오기 완료';
+        prepared=null; input.value=''; ack.checked=false; preview.hidden=apply.hidden=apply.disabled=true;
+        undo.hidden=false;
+        refresh(status.textContent);
+      } catch (error) {showError(error);}
+    };
+    undo.onclick=()=>{
+      if (!previous) return;
+      try {
+        if (RobotCtrl.state.robotModel!==model) throw Error('로봇 기종이 변경되어 되돌릴 수 없습니다.');
+        replace(RobotCtrl,previous,applied);
+        ++version; previous=applied=prepared=null; input.value=''; ack.checked=false;
+        preview.hidden=undo.hidden=get('error').hidden=apply.disabled=true;
+        apply.hidden=false;
+        status.textContent='가져오기 전의 레지스터로 복구했습니다.';
+        refresh(status.textContent);
+      } catch (error) {showError(error);}
+    };
+    root.closest('.modal-body').scrollTop=0;
+  }
+
+  return {decode,open};
 })();
 
 

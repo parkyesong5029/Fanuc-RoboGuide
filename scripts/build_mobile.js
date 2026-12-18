@@ -17,7 +17,9 @@ function patch(anchor, replacement) {
 
 // Keep the same register module, styles and menus as the desktop edition.
 if (!html.includes('const RegisterExport =') ||
-    html.split('onclick="RegisterExport.open()"').length !== 3) {
+    !html.includes('const RegisterVrImport =') ||
+    html.split('onclick="RegisterExport.open()"').length !== 3 ||
+    html.split('onclick="RegisterVrImport.open()"').length !== 3) {
   throw new Error('Review shared register export integration');
 }
 

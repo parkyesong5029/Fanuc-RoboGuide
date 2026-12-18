@@ -16,6 +16,7 @@ const JS_ORDER = [
   'v10-register-export.js',
   'v10-vr-export.js',
   'v10-vr-direct.js',
+  'v10-vr-import.js',
   'v10-layout.js'
 ];
 

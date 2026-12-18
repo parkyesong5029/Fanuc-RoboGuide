@@ -346,6 +346,7 @@ const MobileEdition = (() => {
       ['파일 · 시뮬레이션용',[
         ['LS 가져오기','upload',stopped(()=>App.openImportLS())], ['LS 내보내기','download',()=>App.openExportLS()],
         ['TP 가져오기','upload',stopped(()=>App.importTP())], ['TP 내보내기','download',()=>App.exportTP()],
+        ['R·PR VR 가져오기 (USB 백업)','upload',()=>RegisterVrImport.open()],
         ['R·PR·SR 레지스터 내보내기','download',()=>RegisterExport.open()],
         ['TP 일괄 저장','folder',()=>App.exportAllTP()], ['워크셀 백업','download',()=>App.backupAll()],
         ['백업 복원','upload',stopped(()=>App.restoreBackup())], ['화면 텍스트','file',()=>App.printScreen()]
