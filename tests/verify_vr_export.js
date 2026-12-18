@@ -14,7 +14,7 @@ function synthetic(isR) {
   const [n,stride,start,key,maximum,size] = isR ? [200,28,57,'NUMREG','MAXREGNUM',5676] : [100,92,61,'POSREG','MAXPREGNUM',11301];
   const b = Buffer.alloc(size);
   const text=(o,s)=>b.write(s,o,'latin1');
-  text(3,'*'+key+'*');text(23,'\xfc$$VERSION\0');text(41,'\xfc$'+key+'\0');
+  text(0,'\x41\xce\xfd');text(3,'*'+key+'*');text(23,'\xfc$$VERSION\0');text(41,'\xfc$'+key+'\0');
   b.writeUInt16BE(isR?n:1,53);b.writeUInt16BE(isR?stride:4+n*stride,55);
   if (!isR) { b.writeUInt16BE(n,57); b.writeUInt16BE(stride,59); }
   for(let k=0;k<n;k++){

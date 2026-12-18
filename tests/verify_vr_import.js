@@ -38,6 +38,38 @@ for(const kind of ['R','PR']){
   const sameBank={banks:{[kind]:Object.fromEntries(dec[kind].rows.map((v,i)=>[i+1,v]))}};
   assert.deepEqual(Buffer.from(direct.encode(kind,sameBank).bytes),bytes[kind]);
 }
+const fullPr=Buffer.from(reader.unpack(bytes.PR));
+function prVariant(count,extended){
+  const start=61,stride=92,oldTrailer=start+100*stride,end=start+count*stride;
+  const raw=Buffer.concat([fullPr.subarray(0,end),fullPr.subarray(oldTrailer,oldTrailer+20),
+    ...(extended?[fullPr.subarray(oldTrailer+20,oldTrailer+40+count*20)]:[])]);
+  raw.writeUInt16BE(4+count*stride,55);raw.writeUInt16BE(count,57);
+  raw.writeUInt32BE(count,end+16);
+  if(extended)raw.writeUInt16BE(count,end+36);
+  return raw;
+}
+for(const variant of [
+  fullPr,
+  prVariant(100,false),
+  prVariant(12,true),
+  prVariant(12,false)
+]){
+  for(const binary of [variant,Buffer.from(compress(variant))]){
+    const got=imp.decode(binary), count=variant.readUInt16BE(57);
+    assert.deepEqual(got.rows,dec.PR.rows.slice(0,count));
+    const fmt=reader.decodeBackup(binary);
+    const state={banks:{PR:{1:{init:true,rep:'C',x:25,y:27,z:29}}}};
+    const edited=reader.build('PR',binary,state,[1]);
+    const expected=Buffer.from(variant);
+    [25,27,29].forEach((v,i)=>expected.writeFloatBE(v,61+28+4*i));
+    assert.deepEqual(Buffer.from(reader.decodeBackup(edited.bytes).raw),expected);
+    assert.equal(edited.total,count);
+    assert.equal(Buffer.from(edited.bytes).subarray(0,4).toString('hex'),binary.subarray(0,4).toString('hex'));
+    if(count<100)assert.throws(()=>reader.build('PR',binary,state,[count+1]));
+    assert.equal(fmt.count,count);
+  }
+}
+console.log('PASS full and shorter POSREG banks, optional ext table, compressed and raw wrappers, byte-preserving PR edit');
 const corrupt=(kind,change)=>{
   const raw=Buffer.from(reader.unpack(bytes[kind]));change(raw);return Buffer.from(compress(raw));
 };
@@ -52,6 +84,22 @@ assert.throws(()=>imp.decode(corrupt('PR',p=>p.writeUInt32BE(0,61+56))),/외부�
 assert.throws(()=>imp.decode(corrupt('PR',p=>p[11301-2000+2]=65)),/확장 코멘트/);
 assert.throws(()=>imp.decode(corrupt('PR',p=>p.writeUInt32BE(0x7fffffff,61+28))),/위치 값/);
 console.log('PASS exact R/PR payloads, bounds, invalid types, unsupported group/config/encoding, partial PR rejection');
+
+const pregs={1:{...dec.PR.rows[0]},2:{...dec.PR.rows[1]},3:{c:'DEST',init:false},4:{init:false}};
+const execAssign=new Function('pregs','regIdx','opErr',
+  core.slice(core.indexOf('  function setPRFromPose('),core.indexOf('    if (L.k === \'PRE\') {',core.indexOf('  function execAssign(')))+
+  '\n  }\nreturn execAssign;')(pregs,x=>x.i,message=>{throw Error(message);});
+const copy=(kind,i,points={})=>execAssign({lhs:{k:'PR',i:3},rhs:[{k:kind,i}]},{points});
+copy('PR',1);
+assert.equal(pregs[3].x,pregs[1].x);
+assert.equal(pregs[3].cfg,pregs[1].cfg);
+assert.equal(pregs[3].c,'DEST');
+copy('PR',2);assert.deepEqual(pregs[3].j,pregs[2].j);assert.notEqual(pregs[3].j,pregs[2].j);
+copy('P',1,{1:{...pregs[1],cfg:'N U T, 0, 0, 0'}});
+assert.equal(pregs[3].cfg,'N U T, 0, 0, 0');
+assert.equal(pregs[3].x,pregs[1].x);
+assert.throws(()=>copy('PR',4),/Uninitialized/);
+console.log('PASS PR/P assignments preserve exact pose, CONFIG, representation and destination comment');
 
 const paths=process.argv.includes('--private-samples')?process.argv.slice(process.argv.indexOf('--private-samples')+1,process.argv.indexOf('--private-samples')+3):[];
 const samples=paths.map(p=>fs.readFileSync(p));
@@ -162,6 +210,12 @@ if(process.argv.includes('--browser'))(async()=>{
       const after=await readState();
       assert.deepEqual(after.r,dec.R.rows[0]);assert.deepEqual(after.p,dec.PR.rows[2]);
       assert.equal(after.other,before.other);
+      await undo.click();
+      assert.deepEqual(await readState(),before);
+      await input.setInputFiles({name:'POSREG.VR',mimeType:'application/octet-stream',buffer:prVariant(2,false)});
+      await preview.waitFor(); assert.equal((await preview.inputValue()).split('\n').length,2);
+      await ack.check();await apply.click();
+      assert.deepEqual((await readState()).p,before.p);
       await undo.click();
       assert.deepEqual(await readState(),before);
       await input.setInputFiles(rFile);await preview.waitFor();await ack.check();await apply.click();

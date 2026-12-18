@@ -3,8 +3,8 @@
 const RegisterVrImport = (() => {
   'use strict';
   const formats = {
-    R: {name:'NUMREG.VR', size:5676, count:200, start:57, stride:28, width:17},
-    PR:{name:'POSREG.VR', size:11301, count:100, start:61, stride:92, width:10}
+    R: {name:'NUMREG.VR',width:17},
+    PR:{name:'POSREG.VR',width:10}
   };
   const axes = ['x','y','z','w','p','r'];
   const emptyAxis = 0x7fffffff, rad = Math.PI / 180;
@@ -12,15 +12,8 @@ const RegisterVrImport = (() => {
   const extEmpty = [0x10,0xff,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x10,0,0x10,0];
 
   function decode(bytes) {
-    let raw, kind, d;
-    try {
-      raw = RegisterVrExport.unpack(bytes);
-      kind = Object.keys(formats).find(key => formats[key].size === raw.length);
-      d = RegisterVrExport.inspect(kind, raw);
-    } catch {
-      throw Error('지원하는 NUMREG.VR 또는 POSREG.VR 백업이 아니거나 파일이 손상되었습니다.');
-    }
-    const f = formats[kind], rows = [];
+    const {raw,kind,d,count,start,stride,extendedAt}=RegisterVrExport.decodeBackup(bytes);
+    const f={...formats[kind],count,start,stride}, rows=[];
     for (let i=0; i<f.count; i++) {
       const o = f.start+i*f.stride, index = i+1;
       const fail = message => { throw Error(kind+'['+index+']: '+message); };
@@ -37,8 +30,10 @@ const RegisterVrImport = (() => {
         continue;
       }
 
-      const ext = raw.length - f.count*20 + i*20;
-      if (!extEmpty.every((v,j)=>raw[ext+j]===v)) fail('확장 코멘트 형식을 지원하지 않습니다.');
+      if (extendedAt!==null) {
+        const ext=extendedAt+i*20;
+        if (!extEmpty.every((v,j)=>raw[ext+j]===v)) fail('확장 코멘트 형식을 지원하지 않습니다.');
+      }
       const tag = d.getUint32(o+20), meta = d.getUint16(o+26);
       if (d.getUint16(o+24)!==0xffff || ![56,60,64].every(k=>d.getUint32(o+k)===emptyAxis))
         fail('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
@@ -116,7 +111,7 @@ const RegisterVrImport = (() => {
         <div data-imp-preview hidden>
           <label class="reg-export-inline">미리볼 종류 <select data-imp-kind></select></label>
           <textarea class="modal-code" data-code data-imp-values readonly aria-label="가져올 레지스터 값과 코멘트"></textarea>
-          <p><strong>시뮬레이터의 해당 레지스터 전체를 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
+          <p><strong>파일에 들어 있는 번호만 시뮬레이터에서 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
           <p data-imp-pr-note hidden>PR을 사용하기 전에 원본 장비와 현재 시뮬레이터의 로봇 기종 및 UF·UT를 대조하세요. VR에서는 이 설정을 가져오지 않습니다.</p>
           <label class="reg-export-ack"><input type="checkbox" data-imp-ack><span>미리보기와 교체 범위를 확인했습니다.</span></label>
         </div>
@@ -157,7 +152,7 @@ const RegisterVrImport = (() => {
         prepared=sets;
         selector.replaceChildren(...sets.map(x=>new Option(x.name+' · '+x.rows.length+'개',x.kind)));
         get('pr-note').hidden=!sets.some(x=>x.kind==='PR');
-        status.textContent='교체 범위: '+sets.map(x=>x.kind+' '+x.rows.length+'개').join(' · ');
+        status.textContent='교체 범위: '+sets.map(x=>x.kind+'[1–'+x.rows.length+']').join(' · ');
         preview.hidden=false;
         draw();
       } catch (error) {

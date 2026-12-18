@@ -5720,6 +5720,19 @@ const RobotCtrl = (() => {
       if (one && one.k === 'LPOS') { setPRFromPose(pr, Object.assign(curPoseIn(), { cfg: cfgString() })); return; }
       if (one && one.k === 'JPOS') { setPRFromPose(pr, null, 'J', state.joints); return; }
       if (one && (one.k === 'UF' || one.k === 'UT')) { const f = one.k === 'UF' ? (one.i === 0 ? ZF : userFrames[one.i]) : toolFrames[one.i]; if (!f) opErr('INTP-311 Uninitialized data'); setPRFromPose(pr, f); return; }
+      // Copy taught/imported Cartesian data without rounding or replacing its
+      // CONFIG with the current robot pose. The destination keeps its comment.
+      if (one && (one.k === 'P' || one.k === 'PR')) {
+        const point = one.k === 'P' ? prog?.points?.[one.i] : pregs[regIdx(one)];
+        if (!point || (one.k === 'P' ? point.uninit : !point.init))
+          opErr(one.k === 'P' ? 'INTP-201 Untaught element' : 'INTP-311 Uninitialized data');
+        if (point.rep === 'J') setPRFromPose(pr, null, 'J', point.j);
+        else {
+          const pose = Object.fromEntries(['x','y','z','w','p','r','cfg'].map(key=>[key,point[key]]));
+          Object.assign(pr, pose, { rep:'C', init:true });
+        }
+        return;
+      }
       // PR = PR +/- PR / P[n]
       let acc = null, op = null;
       for (const it of src) {

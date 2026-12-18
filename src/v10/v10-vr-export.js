@@ -15,31 +15,38 @@ const RegisterVrExport = (() => {
 
   // Strict independent wrapper reader: cap sizes, reject trailing data,
   // truncated tokens and a token that would cross the declared length.
-  function unpack(src) {
-    if (!(src instanceof Uint8Array) || src.length < 9 || src.length > 65536) bad();
-    const view = dv(src);
-    const n = view.getUint32(4);
-    if (view.getUint32(0) !== magic || ![5676,11301].includes(n)) bad();
+  function unpack(src, options={}) {
+    const refuse=message=>{
+      if (options.diagnostic) throw Error(message);
+      bad();
+    };
+    if (!(src instanceof Uint8Array)||src.length<9||src.length>65536) refuse('VR 백업 파일 크기가 지원 범위를 벗어납니다.');
+    const view=dv(src);
+    if (options.rawPR && view.getUint16(0)===0x41ce && src[2]===0xfd && has(src,3,'*POSREG*')) return src.slice();
+    const n=view.getUint32(4);
+    if (view.getUint32(0)!==magic) refuse('VR 백업 헤더를 인식하지 못했습니다.');
+    if (options.variable ? n<57||n>65536 : ![5676,11301].includes(n))
+      refuse('VR 백업의 압축 해제 크기('+n+'바이트)가 지원 범위를 벗어납니다.');
     const out = new Uint8Array(n), ring = new Uint8Array(4096);
     let r = 4078, i = 8, j = 0;
     while (j < n) {
-      if (i >= src.length) bad();
+      if (i >= src.length) refuse('VR 백업 압축 데이터가 불완전하거나 길이가 일치하지 않습니다.');
       const flags = src[i++];
       for (let bit = 0; bit < 8 && j < n; bit++) {
-        if (i >= src.length) bad();
+        if (i >= src.length) refuse('VR 백업 압축 데이터가 불완전하거나 길이가 일치하지 않습니다.');
         if (flags & (1 << bit)) {
           const val = src[i++]; out[j++] = val; ring[r] = val; r = (r+1)&4095;
         } else {
-          if (i+1 >= src.length) bad();
+          if (i+1 >= src.length) refuse('VR 백업 압축 데이터가 불완전하거나 길이가 일치하지 않습니다.');
           const a=src[i++], b=src[i++], base=a|((b&240)<<4), length=(b&15)+3;
-          if (j+length > n) bad();
+          if (j+length > n) refuse('VR 백업 압축 데이터가 불완전하거나 길이가 일치하지 않습니다.');
           for (let k=0;k<length;k++) {
             const val=ring[(base+k)&4095]; out[j++]=val; ring[r]=val; r=(r+1)&4095;
           }
         }
       }
     }
-    if (i !== src.length) bad();
+    if (i !== src.length) refuse('VR 백업 압축 데이터가 불완전하거나 길이가 일치하지 않습니다.');
     return out;
   }
 
@@ -64,8 +71,45 @@ const RegisterVrExport = (() => {
     return d;
   }
 
+  // POSREG appears as a fixed record table with a MAXPREGNUM trailer and,
+  // when present, a separate extended-comment record table. Derive extents
+  // from the declared count, not from a sample file's decompressed size.
+  function inspectPr(b) {
+    const refuse=message=>{throw Error('POSREG.VR: '+message);};
+    if (b.length<61||!has(b,0,'\x41\xce\xfd*POSREG*')||
+        !has(b,23,'\xFC$$VERSION\0')||!has(b,41,'\xFC$POSREG\0')) refuse('PR 백업 헤더 형식을 인식하지 못했습니다.');
+    const d=dv(b), count=d.getUint16(57), stride=d.getUint16(59), groups=d.getUint16(53);
+    if (groups!==1) refuse('모션 그룹 '+groups+'개 형식은 지원하지 않습니다. 단일 그룹 백업만 읽습니다.');
+    if (!count||count>100) refuse('PR 개수 '+count+'개가 시뮬레이터 범위를 벗어납니다(최대 100개).');
+    if (stride!==92||d.getUint16(55)!==4+count*stride) refuse('지원하지 않는 PR 레코드 길이입니다.');
+    const start=61, end=start+count*stride, max='\xFC$MAXPREGNUM\0', tail=end+max.length;
+    if (tail+7>b.length||!has(b,end,max)||!has(b,tail,'\0\x10\xFD')||d.getUint32(tail+3)!==count)
+      refuse('PR 개수와 백업 끝부분이 일치하지 않습니다.');
+    const ext=tail+7;
+    if (b.length===ext) return {d,count,stride,start,extendedAt:null};
+    if (b.length!==ext+20+count*20||!has(b,ext,'\xFC$EXPPREGCMT\0')||
+        d.getUint16(ext+16)!==count||d.getUint16(ext+18)!==20)
+      refuse('확장 코멘트 표의 구조 또는 개수가 일치하지 않습니다.');
+    return {d,count,stride,start,extendedAt:ext+20};
+  }
+
+  function decodeBackup(src) {
+    const raw=unpack(src,{variable:true,rawPR:true,diagnostic:true});
+    if (has(raw,3,'*POSREG*')) return {raw,kind:'PR',...inspectPr(raw)};
+    if (has(raw,3,'*NUMREG*')) {
+      try {return {raw,kind:'R',d:inspect('R',raw),...formats.R};}
+      catch {throw Error('NUMREG.VR: 200개 수치 레지스터 형식과 일치하지 않습니다.');}
+    }
+    throw Error('NUMREG.VR 또는 POSREG.VR 레지스터 백업이 아닙니다.');
+  }
+
   function build(kind,template,snapshot,ids) {
-    const original=unpack(template), d=inspect(kind,original), f=formats[kind];
+    // Keep the original wrapper and every unedited byte.
+    if (!(template instanceof Uint8Array)||template.length<9||!formats[kind]) bad();
+    const parsed=kind==='PR'?decodeBackup(template):null;
+    if (parsed&&parsed.kind!==kind) bad();
+    const original=parsed?.raw??unpack(template), d=parsed?.d??inspect(kind,original);
+    const f={...formats[kind],count:parsed?.count??formats[kind].count};
     if (!Array.isArray(ids)||!ids.length||ids.length>f.count||
         new Set(ids).size!==ids.length||ids.some(n=>!Number.isInteger(n)||n<1||n>f.count)) bad();
     const copy=original.slice(), out=dv(copy), changedBytes=new Set(), changes=[];
@@ -112,9 +156,10 @@ const RegisterVrExport = (() => {
     }
     if (!changes.length) throw Error('원본과 값이 같습니다. 바뀐 항목이 없어 저장하지 않았습니다.');
     if (!copy.every((v,i)=>v===original[i]||changedBytes.has(i))) throw Error('선택한 값 이외의 바이트가 변했습니다.');
-    const bytes=FanucTpCodec.compressVrPayload(copy);
-    const decoded=unpack(bytes);
-    inspect(kind,decoded);
+    const rawTemplate=!!parsed&&dv(template).getUint32(0)!==magic;
+    const bytes=rawTemplate?copy:FanucTpCodec.compressVrPayload(copy);
+    const decoded=parsed?decodeBackup(bytes).raw:unpack(bytes);
+    if(!parsed)inspect(kind,decoded);
     if (!equal(copy,decoded)) throw Error('VR 압축 재검사에 실패했습니다.');
     return { name:f.name, bytes, changes, total:f.count };
   }
@@ -180,5 +225,5 @@ const RegisterVrExport = (() => {
       setTimeout(()=>URL.revokeObjectURL(url),4000);
     };
   }
-  return { unpack, inspect, build, open };
+  return { unpack, inspect, decodeBackup, build, open };
 })();

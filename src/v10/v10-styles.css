@@ -554,7 +554,8 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
   background: var(--v10-bg); color: var(--v10-text); font: 12px var(--v10-font);
 }
 .reg-export-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.reg-export-inline input { width: 9ch; }
+.reg-export-inline input:not([type=file]) { width: 9ch; }
+.reg-export-inline input[type=file] { width: min(100%, 320px); max-width: 100%; }
 .reg-export details { border-bottom: 1px solid var(--v10-border); padding: 4px 0 8px; }
 .reg-export summary { cursor: pointer; }
 .reg-export details label { margin-top: 7px; }
