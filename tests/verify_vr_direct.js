@@ -142,7 +142,7 @@ if(process.argv.includes('--browser'))(async()=>{
       await checkFooter(3);
       assert(await pg.locator('#reg-export-save').isDisabled());
       await pg.locator('[data-open-vr-direct]').click();
-      assert.equal(await pg.locator('#direct-vr-export input[type=file], [data-direct-confirm], #direct-vr-preview').count(),0);
+      assert.equal(await pg.locator('#direct-vr-export input[type=file]:visible, [data-direct-confirm], #direct-vr-preview').count(),0);
       const kind=pg.locator('[data-direct-kind]'),save=pg.locator('#direct-vr-save'),ack=pg.locator('[data-direct-ack]');
       const preview=pg.locator('[data-direct-values]');
       await preview.waitFor({state:'visible'});

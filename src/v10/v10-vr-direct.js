@@ -144,13 +144,96 @@ const RegisterVrDirect = (() => {
     return {name:f.name,bytes,rows};
   }
 
+  // Associate the original solely with the current in-memory workcell.
+  // Never persist it to local storage, attach it to JSON backups, or send it.
+  let importedPr=null;
+  function getPrSource(){
+    return importedPr?.bank===RobotCtrl.pregs&&importedPr.model===RobotCtrl.state.robotModel ? importedPr.bytes : null;
+  }
+  function setPrSource(bytes) {
+    importedPr=bytes?{bytes:Uint8Array.from(bytes),bank:RobotCtrl.pregs,model:RobotCtrl.state.robotModel}:null;
+  }
+
+  function encodePreservedPr(template,snapshot) {
+    const layout=RegisterVrExport.decodeBackup(template);
+    if(layout.kind!=='PR')throw Error('같은 장비의 POSREG.VR 원본을 선택하세요.');
+    const original=RegisterVrImport.decode(template);
+    const b=Uint8Array.from(layout.raw),d=view(b), allowed=new Set(), rows=[];
+    const bank=snapshot?.banks?.PR;
+    const count=layout.count;
+    let changed=0, preserved=0;
+    for(let i=0;i<count;i++){
+      const o=layout.start+i*layout.stride,id='PR['+(i+1)+']',old=original.rows[i],row=bank?.[i+1];
+      const fail=msg=>{throw Error(id+' '+msg);};
+      if(!row||row.init!==old.init)fail('기록 상태가 원본과 다릅니다. 원본 보존 방식은 새 위치 추가·삭제를 하지 않습니다.');
+      const comment=row.c??'';
+      let edited=false,tag=0,input=[],stored=[],configLabel='';
+      if(comment!==old.c){
+        b.fill(0,o,o+10);writeComment('PR',b,o,comment,fail);
+        for(let k=0;k<10;k++)allowed.add(o+k);
+        edited=true;
+      }
+      if(old.init){
+        if(row.rep!==old.rep)fail('관절/직교 형식이 변경되어 원본과 호환되지 않습니다.');
+        const joint=old.rep==='J';
+        tag=joint?9:2;
+        const opaque=old.vrConfigRaw!=null;
+        if(opaque){
+          if(row.vrConfigRaw!==old.vrConfigRaw||row.cfg!=null)
+            fail('현재 CONFIG가 원본과 다릅니다. 원본 비트를 임의로 덮어쓰지 않습니다.');
+          configLabel='CONFIG 원본 보존';
+          preserved++;
+        }else if(!joint){
+          if(row.vrConfigRaw!=null||config(row.cfg,fail)!==layout.d.getUint32(o+52))
+            fail('현재 CONFIG가 원본과 다릅니다. 원본 비트를 임의로 덮어쓰지 않습니다.');
+          configLabel=old.cfg;
+        }
+        input=joint?row.j:cAxes.map(k=>row[k]);
+        if(!Array.isArray(input)||input.length!==6||!Array.from(input).every(Number.isFinite))
+          fail('위치 값이 완전하지 않습니다.');
+        for(let k=0;k<6;k++){
+          const at=o+28+4*k, f=requireFloat(joint?input[k]*radians:input[k],fail);
+          if(!Object.is(layout.d.getFloat32(at),f)){
+            if(opaque)fail('CONFIG가 확인되지 않은 위치의 좌표는 바꿀 수 없습니다. 원본 좌표와 CONFIG 보존 또는 코멘트 수정만 가능합니다.');
+            d.setFloat32(at,f);
+            for(let j=0;j<4;j++)allowed.add(at+j);
+            edited=true;
+          }
+          stored.push(d.getFloat32(at)/(joint?radians:1));
+        }
+      }
+      if(edited)changed++;
+      rows.push({id,comment,tag,input:Array.from(input),stored,configLabel});
+    }
+    const compressed=view(template).getUint32(0)===0xfeef0001;
+    const bytes=!changed ? Uint8Array.from(template) : compressed ? FanucTpCodec.compressVrPayload(b) : b;
+    const check=RegisterVrExport.decodeBackup(bytes), decoded=RegisterVrImport.decode(bytes);
+    if(check.kind!=='PR'||check.count!==count||check.raw.length!==b.length||
+       !check.raw.every((v,i)=>v===b[i]&&(v===layout.raw[i]||allowed.has(i))))
+      throw Error('원본 보존 재검사에 실패했습니다. 저장하지 않았습니다.');
+    for(let i=0;i<count;i++){
+      const row=decoded.rows[i], wanted=rows[i], before=original.rows[i];
+      if(row.c!==wanted.comment||row.init!==before.init||row.rep!==before.rep||
+          row.cfg!==before.cfg||row.vrConfigRaw!==before.vrConfigRaw||
+          !wanted.stored.every((v,k)=>Object.is(v,row.rep==='J'?row.j[k]:row[cAxes[k]])))
+        throw Error(wanted.id+' 값 또는 CONFIG 재검사에 실패했습니다.');
+    }
+    return {name:'POSREG.VR',bytes,rows,changed,preserved,original:true};
+  }
+
   function open(){
     App.openModal('VR 바로 내보내기', `
       <div class="reg-export" id="direct-vr-export">
         <label class="reg-export-inline">저장할 파일 <select data-direct-kind><option value="R">NUMREG.VR · R 200개</option><option value="PR">POSREG.VR · PR 100개</option></select></label>
+        <div data-direct-source-row hidden>
+          <p data-direct-source-note></p>
+          <label class="reg-export-inline">원본 POSREG 선택 <input type="file" data-direct-source accept=".vr,.VR,application/octet-stream"></label>
+          <button type="button" class="tb-btn" data-direct-clear-source hidden>원본 사용 해제</button>
+        </div>
         <p class="reg-export-error" data-direct-error role="alert" hidden></p>
         <div data-direct-result hidden>
           <p data-direct-count></p>
+          <p data-direct-keep hidden></p>
           <textarea class="modal-code" data-direct-values readonly aria-label="출력값 미리보기"></textarea>
           <p><strong>로드하면 실제 장비의 해당 레지스터 전체가 교체됩니다.</strong> 기존 값과 코멘트가 바뀌며, 미기록 PR도 빈 상태로 덮어씁니다.</p>
           <label class="reg-export-ack"><input type="checkbox" data-direct-ack><span>검증용 장비에만 사용하며, 해당 레지스터 전체가 교체된다는 점을 확인했습니다.</span></label>
@@ -164,41 +247,73 @@ const RegisterVrDirect = (() => {
         <button type="button" class="tb-btn" onclick="App.closeModal()">닫기</button>`);
     const root=document.getElementById('direct-vr-export'),get=k=>root.querySelector('[data-direct-'+k+']');
     const save=document.getElementById('direct-vr-save');
-    let prepared=null;
+    let prepared=null, template=getPrSource(),reading=false,rev=0;
     function allowed(){return !!prepared&&get('ack').checked;}
-    function preview(){
-      prepared=null;
-      get('ack').checked=false;
+    function reset(){
+      prepared=null;get('ack').checked=false;
       get('error').hidden=get('result').hidden=save.hidden=save.disabled=true;
+    }
+    function showError(e){get('error').textContent=e.message;get('error').hidden=false;}
+    function preview(){
+      reset();
+      const kind=get('kind').value;
+      get('source-row').hidden=kind!=='PR';
+      get('clear-source').hidden=!template;
+      get('source-note').textContent=reading?'POSREG 원본을 읽는 중…':template
+        ?'같은 장비의 원본 구조와 CONFIG를 유지합니다. 현재 PR을 다시 가져오지 않습니다.'
+        :'가져온 PR의 CONFIG가 막히면 같은 USB의 POSREG.VR을 아래에서 선택하세요. 현재 PR은 덮어쓰지 않습니다.';
       try{
-        const kind=get('kind').value;
+        if(reading)return;
         const snapshot=RegisterExport.capture(RobotCtrl,Kinematics.getModel());
-        const file=encode(kind,snapshot);
+        const file=kind==='PR'&&template ? encodePreservedPr(template,snapshot) : encode(kind,snapshot);
         const fmt=x=>Object.is(x,-0)?'-0':String(x);
         get('count').textContent='출력값 미리보기 · '+file.name+' · '+file.rows.length+'개 전체 복원';
+        get('keep').hidden=!file.original;
+        get('keep').textContent=file.original?'원본 보존 · 변경된 PR '+file.changed+'개 · 미확인 CONFIG '+file.preserved+'개 그대로 유지. 이 원본을 백업한 동일 제어기에서만 검토하세요.':'';
+        get('ack').nextElementSibling.textContent=file.original
+          ?'같은 제어기의 원본을 사용했고, 검증용 장비에서 해당 종류의 레지스터 전체가 교체되는 점을 확인했습니다.'
+          :'검증용 장비에만 사용하며, 해당 종류의 레지스터 전체가 교체되는 점을 확인했습니다.';
         get('values').value=file.rows.map(x=>{
           const label=x.id+(x.comment?' : '+x.comment:'');
           if(!x.tag)return label+' · 미기록';
-          const typed=kind==='PR'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.cfg?'N U T':'N D B')+', 0, 0, 0'):'';
+          const typed=kind==='PR'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.configLabel||(x.cfg?'N U T':'N D B')+', 0, 0, 0')):'';
           return label+typed+' = '+x.stored.map(fmt).join(', ')+(x.input.every((v,i)=>Object.is(v,x.stored[i]))?'':' (원래 값: '+x.input.map(fmt).join(', ')+')');
         }).join('\n');
         get('values').scrollTop=0;
         get('values').scrollLeft=0;
         prepared=file;
         get('result').hidden=save.hidden=false;
-      }catch(e){get('error').textContent=e.message;get('error').hidden=false;}
+      }catch(e){showError(e);}
     }
-    get('kind').addEventListener('change',preview);
+    get('kind').addEventListener('change',()=>{++rev;if(reading)get('source').value='';reading=false;preview();});
+    get('clear-source').onclick=()=>{++rev;reading=false;template=null;get('source').value='';preview();};
+    get('source').onchange=async()=>{
+      const stamp=++rev,file=get('source').files[0];
+      if(!file)return;
+      template=null;reading=true;preview();
+      const active=()=>stamp===rev&&root.isConnected&&root.closest('.modal-backdrop')?.classList.contains('open');
+      try {
+        if(!/\.vr$/i.test(file.name)||file.size<9||file.size>65536)throw Error('같은 제어기의 POSREG.VR 원본을 선택하세요.');
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        if(!active())return;
+        if(RegisterVrImport.decode(bytes).kind!=='PR')throw Error('POSREG.VR 원본만 선택할 수 있습니다.');
+        template=bytes;reading=false;preview();
+      } catch(e) {
+        if(!active())return;
+        reading=false;reset();get('source-note').textContent='원본을 다시 선택하세요.';showError(e);
+      }
+    };
     get('ack').addEventListener('change',()=>{save.disabled=!allowed();});
     root.closest('.modal-body').scrollTop=0;
     preview();
     save.onclick=()=>{
       if(!allowed())return;
+      if(prepared.original)setPrSource(template);
       const url=URL.createObjectURL(new Blob([prepared.bytes],{type:'application/octet-stream'}));
       const a=document.createElement('a');a.href=url;a.download=prepared.name;
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     };
   }
 
-  return {layout,encode,open};
+  return {layout,encode,encodePreservedPr,getPrSource,setPrSource,open};
 })();

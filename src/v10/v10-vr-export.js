@@ -22,7 +22,7 @@ const RegisterVrExport = (() => {
     };
     if (!(src instanceof Uint8Array)||src.length<9||src.length>65536) refuse('VR 백업 파일 크기가 지원 범위를 벗어납니다.');
     const view=dv(src);
-    if (options.rawPR && view.getUint16(0)===0x41ce && src[2]===0xfd && has(src,3,'*POSREG*')) return src.slice();
+    if (options.rawPR && view.getUint16(0)===0x41ce && src[2]===0xfd && has(src,3,'*POSREG*')) return Uint8Array.from(src);
     const n=view.getUint32(4);
     if (view.getUint32(0)!==magic) refuse('VR 백업 헤더를 인식하지 못했습니다.');
     if (options.variable ? n<57||n>65536 : ![5676,11301].includes(n))

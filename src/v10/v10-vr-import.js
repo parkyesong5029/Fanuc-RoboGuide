@@ -113,7 +113,7 @@ const RegisterVrImport = (() => {
           <label class="reg-export-inline">미리볼 종류 <select data-imp-kind></select></label>
           <textarea class="modal-code" data-code data-imp-values readonly aria-label="가져올 레지스터 값과 코멘트"></textarea>
           <p><strong>파일에 들어 있는 번호만 시뮬레이터에서 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
-          <p data-imp-config-note hidden>일부 PR은 좌표와 코멘트는 확인할 수 있지만 CONFIG 해석은 확인되지 않았습니다. 펜던트에서 해당 PR의 CONFIG를 대조해 시뮬레이터의 POSITION → CONF에 입력하기 전까지 이 위치의 이동·실기용 파일 내보내기는 차단합니다.</p>
+          <p data-imp-config-note hidden>일부 PR은 좌표와 코멘트는 확인할 수 있지만 CONFIG 해석은 확인되지 않았습니다. 펜던트에서 해당 PR의 CONFIG를 대조해 시뮬레이터의 POSITION → CONF에 입력하기 전까지 이 위치의 이동과 새 실기용 파일 생성은 차단합니다. VR 바로 내보내기의 원본 보존은 미확인 좌표와 CONFIG를 바꾸지 않습니다.</p>
           <p data-imp-pr-note hidden>PR을 사용하기 전에 원본 장비와 현재 시뮬레이터의 로봇 기종 및 UF·UT를 대조하세요. VR에서는 이 설정을 가져오지 않습니다.</p>
           <label class="reg-export-ack"><input type="checkbox" data-imp-ack><span>미리보기와 교체 범위를 확인했습니다.</span></label>
         </div>
@@ -125,7 +125,7 @@ const RegisterVrImport = (() => {
     const apply=document.getElementById('reg-vr-import-apply'), undo=document.getElementById('reg-vr-import-undo');
     const showError=e=>{get('error').textContent=e.message;get('error').hidden=false;};
     const ack=get('ack'), selector=get('kind'), preview=get('preview'), status=get('status'), input=get('files');
-    let version=0, prepared=null, previous=null, applied=null, model=null;
+    let version=0, prepared=null, previous=null, applied=null, model=null, oldSource=null;
     const refresh=message=>{RobotCtrl.saveNow();TP.requestRender();App.logEvent(message);};
     const draw=()=>{
       const set=prepared?.find(x=>x.kind===selector.value);
@@ -146,7 +146,7 @@ const RegisterVrImport = (() => {
         const buffers=await Promise.all(files.map(f=>f.arrayBuffer()));
         if (!active()) return;
         const sets=buffers.map((buffer,i)=>{
-          try {return decode(new Uint8Array(buffer));}
+          try {const bytes=new Uint8Array(buffer);return {...decode(bytes),bytes};}
           catch (error) {throw Error(files[i].name+' · '+error.message);}
         });
         if (new Set(sets.map(x=>x.kind)).size!==sets.length) throw Error('같은 종류의 백업이 두 개입니다. R과 PR을 한 개씩 선택하세요.');
@@ -172,6 +172,9 @@ const RegisterVrImport = (() => {
         get('error').hidden=true;
         const old=replace(RobotCtrl,prepared);
         previous=old; applied=prepared; model=RobotCtrl.state.robotModel;
+        const pr=applied.find(x=>x.kind==='PR');
+        oldSource=pr?RegisterVrDirect.getPrSource():null;
+        if(pr)RegisterVrDirect.setPrSource(pr.bytes);
         status.textContent=applied.map(x=>x.kind+' '+x.rows.length+'개').join(' · ')+' 가져오기 완료';
         prepared=null; input.value=''; ack.checked=false; preview.hidden=apply.hidden=apply.disabled=true;
         undo.hidden=false;
@@ -183,7 +186,8 @@ const RegisterVrImport = (() => {
       try {
         if (RobotCtrl.state.robotModel!==model) throw Error('로봇 기종이 변경되어 되돌릴 수 없습니다.');
         replace(RobotCtrl,previous,applied);
-        ++version; previous=applied=prepared=null; input.value=''; ack.checked=false;
+        if(applied.some(x=>x.kind==='PR'))RegisterVrDirect.setPrSource(oldSource);
+        ++version; previous=applied=prepared=oldSource=null; input.value=''; ack.checked=false;
         preview.hidden=undo.hidden=get('error').hidden=apply.disabled=true;
         apply.hidden=false;
         status.textContent='가져오기 전의 레지스터로 복구했습니다.';
