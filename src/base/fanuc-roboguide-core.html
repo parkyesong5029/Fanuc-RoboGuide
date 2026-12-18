@@ -5704,6 +5704,7 @@ const RobotCtrl = (() => {
     return 0;
   }
   function setPRFromPose(pr, pose, rep = 'C', joints) {
+    delete pr.vrConfigRaw;
     pr.init = true;
     if (rep === 'J') { pr.rep = 'J'; pr.j = joints.slice(); return; }
     pr.rep = 'C';
@@ -5730,6 +5731,7 @@ const RobotCtrl = (() => {
         else {
           const pose = Object.fromEntries(['x','y','z','w','p','r','cfg'].map(key=>[key,point[key]]));
           Object.assign(pr, pose, { rep:'C', init:true });
+          if (point.vrConfigRaw!=null) pr.vrConfigRaw=point.vrConfigRaw; else delete pr.vrConfigRaw;
         }
         return;
       }
@@ -5738,7 +5740,7 @@ const RobotCtrl = (() => {
       for (const it of src) {
         if (typeof it === 'string') { op = it; continue; }
         let v;
-        if (it.k === 'PR') { const s = pregs[regIdx(it)]; if (!s || !s.init) opErr('INTP-311 Uninitialized data'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
+        if (it.k === 'PR') { const s = pregs[regIdx(it)]; if (!s || !s.init) opErr('INTP-311 Uninitialized data'); if (s.vrConfigRaw!=null) opErr('INTP-310 PR CONFIG requires confirmation'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
         else if (it.k === 'P') { const s = prog && prog.points[it.i]; if (!s || s.uninit) opErr('INTP-201 Untaught element'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
         else if (it.k === 'LPOS') v = curPoseIn();
         else if (it.k === 'JPOS') v = { j: state.joints.slice() };
@@ -6201,6 +6203,7 @@ const RobotCtrl = (() => {
         case 'UTOOL_NUM': { const v = Math.round(getVal(ln.v)); if (v < 1 || v > 10) opErr('INTP-??? Invalid frame number'); state.utool = v; lineDone(); return; }
         case 'UFRAME_SET': case 'UTOOL_SET': {
           const pr = pregs[Math.round(numOrReg(ln.pr))]; if (!pr || !pr.init || pr.rep === 'J') opErr('INTP-311 Uninitialized data');
+          if (pr.vrConfigRaw!=null) opErr('INTP-310 PR CONFIG requires confirmation');
           const f = ln.t === 'UFRAME_SET' ? userFrames[ln.i] : toolFrames[ln.i]; if (!f) opErr('INTP-??? Invalid frame number');
           ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => f[k] = pr[k]);
           lineDone(); return;
@@ -6407,6 +6410,7 @@ const RobotCtrl = (() => {
     const idx = pos.ind ? Math.round(regs[pos.i] ? regs[pos.i].v : 0) : pos.i;
     const pr = pregs[idx];
     if (!pr || !pr.init) return { err: ['INTP-311', `Uninitialized data PR[${idx}]`] };
+    if (pr.vrConfigRaw!=null) return { err: ['INTP-310', `PR[${idx}] CONFIG requires confirmation`] };
     return { pt: pr, kind: 'PR', idx };
   }
   function pointWorldT(prog, pos, line, checkFrames = true) {
@@ -6440,6 +6444,7 @@ const RobotCtrl = (() => {
         else continue;
         const opr = pregs[prn];
         if (!prn || !opr || !opr.init || opr.rep === 'J') return { err: ['INTP-311', `Uninitialized data (Offset PR[${prn || '...'}])`] };
+        if (opr.vrConfigRaw!=null) return { err: ['INTP-310', `Offset PR[${prn}] CONFIG requires confirmation`] };
         const Off = TofPose(opr);
         T = toolOff ? K.mulTransform(T, Off) : K.mulTransform(UF, K.mulTransform(Off, K.mulTransform(UFi, T)));
         joints = null;
@@ -6458,7 +6463,7 @@ const RobotCtrl = (() => {
     if (!pos || (pos.k !== 'P' && pos.k !== 'PR')) return false;
     const idx = pos.ind ? Math.round(regs[pos.i] ? regs[pos.i].v : 0) : pos.i;
     const pt = pos.k === 'P' ? (prog && prog.points[idx]) : pregs[idx];
-    if (!pt || (pos.k === 'P' ? pt.uninit : !pt.init)) return false;
+    if (!pt || pt.vrConfigRaw!=null || (pos.k === 'P' ? pt.uninit : !pt.init)) return false;
     if (pt.rep === 'J') return pt.j.every((v, i) => Math.abs(v - state.joints[i]) < 0.05);
     const uf = pos.k === 'P' ? pt.uf : state.uframe;
     const ut = pos.k === 'P' ? pt.ut : state.utool;
@@ -6704,7 +6709,7 @@ const RobotCtrl = (() => {
   }
   function recordPR(i) {
     const pr = pregs[i]; if (!pr) return false;
-    if (pr.rep === 'J') { pr.j = state.joints.map(v => +v.toFixed(3)); pr.init = true; return true; }
+    if (pr.rep === 'J') { delete pr.vrConfigRaw; pr.j = state.joints.map(v => +v.toFixed(3)); pr.init = true; return true; }
     setPRFromPose(pr, Object.assign(curPoseIn(), { cfg: cfgString() }));
     return true;
   }
@@ -8625,7 +8630,7 @@ const TP = (() => {
     if (!o) return row(' Position data not found');
     let h = '';
     const joint = o.rep === 'J';
-    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + RC.cfgShort(o.cfg)}`);
+    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + (o.vrConfigRaw!=null?'CHECK':RC.cfgShort(o.cfg))}`);
     const val = i => joint ? (t.init ? fmt3(o.j[i]) : '******.***') : (t.init ? fmt3(o[AXK[i]]) : '******.***');
     for (let r = 0; r < 3; r++) {
       const a = r, b = r + 3;
@@ -8654,13 +8659,16 @@ const TP = (() => {
     });
   }
   function pdSoftkeys(s, done) {
-    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', t.o.cfg, v => { t.o.cfg = v.toUpperCase(); edited(t.prog); }, { max: 20 }); } },
+    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', t.o.cfg, v => { const cfg=v.trim().toUpperCase();
+      if (!/^[NF] +[UD] +[TB], *-?\d{1,2}, *-?\d{1,2}, *-?\d{1,2}$/.test(cfg)) { prompt('Invalid CONFIG (e.g. N U T, 0, 0, 0)'); return; }
+      t.o.cfg = cfg; delete t.o.vrConfigRaw; edited(t.prog); }, { max: 20 }); } },
       { l: 'DONE', f: done },
       { l: '[REPRE]', f: () => openPopup({ title: 'REPRE', x: 380, y: 200, w: 200, items: [{ l: 'Cartesian', f: () => pdRepre(s, 'C') }, { l: 'Joint', f: () => pdRepre(s, 'J') }] }) },
       { l: '' }]];
   }
   function pdRepre(s, rep) {
     const t = pdTarget(s.pd); const o = t.o;
+    if (o.vrConfigRaw!=null) { prompt('Confirm CONFIG before changing representation'); return; }
     if (o.rep === rep || !t.init) { o.rep = rep; if (rep === 'J' && !o.j) o.j = [0, 0, 0, 0, 0, 0]; edited(t.prog); return; }
     if (rep === 'J') {
       const uf = s.pd.kind === 'PR' ? RC.state.uframe : o.uf;
@@ -9317,7 +9325,7 @@ const TP = (() => {
           { l: 'MOVE_TO', f: () => { prompt('Press SHIFT+MOVE_TO'); App.hint('MOVE_TO는 SHIFT를 누른 채 F2를 눌러야 이동합니다(놓으면 정지).'); }, sf: () => { moveToPR(i); Lab.notify('pr'); } },
           { l: 'RECORD', f: () => { prompt('Press SHIFT+RECORD'); App.hint('RECORD는 SHIFT를 누른 채 F3를 눌러야 현재 위치가 기록됩니다.'); }, sf: () => { RC.recordPR(i); RC.save(); prompt(`Position has been recorded to PR[${i}].`); Lab.notify('pr'); } },
           { l: 'POSITION', f: () => { s.pd = { kind: 'PR', i, row: 0 }; } },
-          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
+          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); delete pr.vrConfigRaw; if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
         ]];
       }
       return [[type, { l: '' }, { l: '' }, { l: '' }, { l: '' }]];

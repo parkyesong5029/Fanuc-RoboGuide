@@ -70,6 +70,7 @@ const RegisterExport = (() => {
             if (!axes.every(a => Number.isFinite(row[a]))) throw Error('PR[' + index + '] 위치 값이 잘못되었습니다.');
             record.xyzWpr = axes.map(a => row[a]);
             record.config = row.cfg ?? null;
+            if (row.vrConfigRaw != null) record.sourceConfigRaw = '0x' + row.vrConfigRaw.toString(16).padStart(8,'0');
           } else throw Error('PR[' + index + '] 좌표 형식을 알 수 없습니다.');
         }
       } else {
@@ -118,13 +119,13 @@ const RegisterExport = (() => {
       const blank = Array(6).fill('');
       lines.push([
         label, item.comment, type, item.value, ...(item.xyzWpr || blank), ...(item.joints || blank),
-        item.config, src.robotName, src.activeUF, src.activeUT, src.capturedAt
+        item.sourceConfigRaw ? 'CONFIG 확인 필요 ('+item.sourceConfigRaw+')' : item.config, src.robotName, src.activeUF, src.activeUT, src.capturedAt
       ]);
       let value = JSON.stringify(item.value);
       if (kind === 'PR') {
         if (item.joints) value = item.joints.map((n, i) => joints[i] + ':' + n + '°').join('  ');
         else if (item.xyzWpr) value = item.xyzWpr.map((n, i) => axes[i].toUpperCase() + ':' + n + (i < 3 ? 'mm' : '°')).join('  ') +
-          '\n  CONFIG: ' + (item.config || '없음');
+          '\n  CONFIG: ' + (item.sourceConfigRaw ? '확인 필요 ('+item.sourceConfigRaw+')' : item.config || '없음');
         else value = '미기록';
       }
       preview.push(label + (item.comment ? ' ' + JSON.stringify(item.comment) : '') + '\n  ' + value);
@@ -153,6 +154,7 @@ const RegisterExport = (() => {
       return [...lead, tail, '    ' + [0, 1, 2].map(joint).join(', ') + ',', '    ' + [3, 4, 5].map(joint).join(', '), '};'];
     }
     if (row.rep !== 'C') throw Error(label + ': 지원되는 위치 형식은 직교 또는 6축 관절입니다.');
+    if (row.vrConfigRaw!=null) throw Error(label+': 원본 CONFIG를 확인한 뒤 저장하세요. 값만 확인하려면 CSV 또는 JSON을 사용하세요.');
     const cfg = /^([NF]) +([UD]) +([TB]), *(-?\d+), *(-?\d+), *(-?\d+)$/.exec(typeof row.cfg === 'string' ? row.cfg.trim() : '');
     if (!cfg || cfg.slice(4).some(turn => !/^-?\d{1,2}$/.test(turn))) throw Error(label + ': FANUC CONFIG 값이 없거나 잘못되었습니다.');
     const config = cfg.slice(1, 4).join(' ') + ', ' + cfg.slice(4).map(Number).join(', ');

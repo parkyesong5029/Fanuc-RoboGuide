@@ -117,6 +117,7 @@ const RegisterVrDirect = (() => {
       }else if(row.rep==='C'){
         if(!cAxes.every(k=>Number.isFinite(row[k])))fail('XYZWPR 값이 완전하지 않아요.');
         input=cAxes.map(k=>row[k]);native=input;
+        if (row.vrConfigRaw!=null) fail('원본 CONFIG 확인이 필요합니다. 확인 전에는 VR로 내보내지 않습니다.');
         cfg=config(row.cfg,fail);
         d.setUint32(o+20,0x24010200);d.setUint16(o+26,0x81c0);tag=2;
       }else fail('지원하지 않는 PR 표현이에요.');

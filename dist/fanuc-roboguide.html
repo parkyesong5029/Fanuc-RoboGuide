@@ -6543,6 +6543,7 @@ const RobotCtrl = (() => {
     return 0;
   }
   function setPRFromPose(pr, pose, rep = 'C', joints) {
+    delete pr.vrConfigRaw;
     pr.init = true;
     if (rep === 'J') { pr.rep = 'J'; pr.j = joints.slice(); return; }
     pr.rep = 'C';
@@ -6569,6 +6570,7 @@ const RobotCtrl = (() => {
         else {
           const pose = Object.fromEntries(['x','y','z','w','p','r','cfg'].map(key=>[key,point[key]]));
           Object.assign(pr, pose, { rep:'C', init:true });
+          if (point.vrConfigRaw!=null) pr.vrConfigRaw=point.vrConfigRaw; else delete pr.vrConfigRaw;
         }
         return;
       }
@@ -6577,7 +6579,7 @@ const RobotCtrl = (() => {
       for (const it of src) {
         if (typeof it === 'string') { op = it; continue; }
         let v;
-        if (it.k === 'PR') { const s = pregs[regIdx(it)]; if (!s || !s.init) opErr('INTP-311 Uninitialized data'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
+        if (it.k === 'PR') { const s = pregs[regIdx(it)]; if (!s || !s.init) opErr('INTP-311 Uninitialized data'); if (s.vrConfigRaw!=null) opErr('INTP-310 PR CONFIG requires confirmation'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
         else if (it.k === 'P') { const s = prog && prog.points[it.i]; if (!s || s.uninit) opErr('INTP-201 Untaught element'); v = s.rep === 'J' ? { j: s.j.slice() } : { x: s.x, y: s.y, z: s.z, w: s.w, p: s.p, r: s.r }; }
         else if (it.k === 'LPOS') v = curPoseIn();
         else if (it.k === 'JPOS') v = { j: state.joints.slice() };
@@ -7040,6 +7042,7 @@ const RobotCtrl = (() => {
         case 'UTOOL_NUM': { const v = Math.round(getVal(ln.v)); if (v < 1 || v > 10) opErr('INTP-??? Invalid frame number'); state.utool = v; lineDone(); return; }
         case 'UFRAME_SET': case 'UTOOL_SET': {
           const pr = pregs[Math.round(numOrReg(ln.pr))]; if (!pr || !pr.init || pr.rep === 'J') opErr('INTP-311 Uninitialized data');
+          if (pr.vrConfigRaw!=null) opErr('INTP-310 PR CONFIG requires confirmation');
           const f = ln.t === 'UFRAME_SET' ? userFrames[ln.i] : toolFrames[ln.i]; if (!f) opErr('INTP-??? Invalid frame number');
           ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => f[k] = pr[k]);
           lineDone(); return;
@@ -7246,6 +7249,7 @@ const RobotCtrl = (() => {
     const idx = pos.ind ? Math.round(regs[pos.i] ? regs[pos.i].v : 0) : pos.i;
     const pr = pregs[idx];
     if (!pr || !pr.init) return { err: ['INTP-311', `Uninitialized data PR[${idx}]`] };
+    if (pr.vrConfigRaw!=null) return { err: ['INTP-310', `PR[${idx}] CONFIG requires confirmation`] };
     return { pt: pr, kind: 'PR', idx };
   }
   function pointWorldT(prog, pos, line, checkFrames = true) {
@@ -7279,6 +7283,7 @@ const RobotCtrl = (() => {
         else continue;
         const opr = pregs[prn];
         if (!prn || !opr || !opr.init || opr.rep === 'J') return { err: ['INTP-311', `Uninitialized data (Offset PR[${prn || '...'}])`] };
+        if (opr.vrConfigRaw!=null) return { err: ['INTP-310', `Offset PR[${prn}] CONFIG requires confirmation`] };
         const Off = TofPose(opr);
         T = toolOff ? K.mulTransform(T, Off) : K.mulTransform(UF, K.mulTransform(Off, K.mulTransform(UFi, T)));
         joints = null;
@@ -7297,7 +7302,7 @@ const RobotCtrl = (() => {
     if (!pos || (pos.k !== 'P' && pos.k !== 'PR')) return false;
     const idx = pos.ind ? Math.round(regs[pos.i] ? regs[pos.i].v : 0) : pos.i;
     const pt = pos.k === 'P' ? (prog && prog.points[idx]) : pregs[idx];
-    if (!pt || (pos.k === 'P' ? pt.uninit : !pt.init)) return false;
+    if (!pt || pt.vrConfigRaw!=null || (pos.k === 'P' ? pt.uninit : !pt.init)) return false;
     if (pt.rep === 'J') return pt.j.every((v, i) => Math.abs(v - state.joints[i]) < 0.05);
     const uf = pos.k === 'P' ? pt.uf : state.uframe;
     const ut = pos.k === 'P' ? pt.ut : state.utool;
@@ -7543,7 +7548,7 @@ const RobotCtrl = (() => {
   }
   function recordPR(i) {
     const pr = pregs[i]; if (!pr) return false;
-    if (pr.rep === 'J') { pr.j = state.joints.map(v => +v.toFixed(3)); pr.init = true; return true; }
+    if (pr.rep === 'J') { delete pr.vrConfigRaw; pr.j = state.joints.map(v => +v.toFixed(3)); pr.init = true; return true; }
     setPRFromPose(pr, Object.assign(curPoseIn(), { cfg: cfgString() }));
     return true;
   }
@@ -9464,7 +9469,7 @@ const TP = (() => {
     if (!o) return row(' Position data not found');
     let h = '';
     const joint = o.rep === 'J';
-    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + RC.cfgShort(o.cfg)}`);
+    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + (o.vrConfigRaw!=null?'CHECK':RC.cfgShort(o.cfg))}`);
     const val = i => joint ? (t.init ? fmt3(o.j[i]) : '******.***') : (t.init ? fmt3(o[AXK[i]]) : '******.***');
     for (let r = 0; r < 3; r++) {
       const a = r, b = r + 3;
@@ -9493,13 +9498,16 @@ const TP = (() => {
     });
   }
   function pdSoftkeys(s, done) {
-    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', t.o.cfg, v => { t.o.cfg = v.toUpperCase(); edited(t.prog); }, { max: 20 }); } },
+    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', t.o.cfg, v => { const cfg=v.trim().toUpperCase();
+      if (!/^[NF] +[UD] +[TB], *-?\d{1,2}, *-?\d{1,2}, *-?\d{1,2}$/.test(cfg)) { prompt('Invalid CONFIG (e.g. N U T, 0, 0, 0)'); return; }
+      t.o.cfg = cfg; delete t.o.vrConfigRaw; edited(t.prog); }, { max: 20 }); } },
       { l: 'DONE', f: done },
       { l: '[REPRE]', f: () => openPopup({ title: 'REPRE', x: 380, y: 200, w: 200, items: [{ l: 'Cartesian', f: () => pdRepre(s, 'C') }, { l: 'Joint', f: () => pdRepre(s, 'J') }] }) },
       { l: '' }]];
   }
   function pdRepre(s, rep) {
     const t = pdTarget(s.pd); const o = t.o;
+    if (o.vrConfigRaw!=null) { prompt('Confirm CONFIG before changing representation'); return; }
     if (o.rep === rep || !t.init) { o.rep = rep; if (rep === 'J' && !o.j) o.j = [0, 0, 0, 0, 0, 0]; edited(t.prog); return; }
     if (rep === 'J') {
       const uf = s.pd.kind === 'PR' ? RC.state.uframe : o.uf;
@@ -10156,7 +10164,7 @@ const TP = (() => {
           { l: 'MOVE_TO', f: () => { prompt('Press SHIFT+MOVE_TO'); App.hint('MOVE_TO는 SHIFT를 누른 채 F2를 눌러야 이동합니다(놓으면 정지).'); }, sf: () => { moveToPR(i); Lab.notify('pr'); } },
           { l: 'RECORD', f: () => { prompt('Press SHIFT+RECORD'); App.hint('RECORD는 SHIFT를 누른 채 F3를 눌러야 현재 위치가 기록됩니다.'); }, sf: () => { RC.recordPR(i); RC.save(); prompt(`Position has been recorded to PR[${i}].`); Lab.notify('pr'); } },
           { l: 'POSITION', f: () => { s.pd = { kind: 'PR', i, row: 0 }; } },
-          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
+          { l: 'CLEAR', f: () => confirm(`Clear PR[${i}] ?`, () => { Object.assign(pr, { init: false, rep: 'C', x: 0, y: 0, z: 0, w: 0, p: 0, r: 0 }); delete pr.vrConfigRaw; if (typeof Scene3D !== 'undefined' && Scene3D.clearTrace) Scene3D.clearTrace(); RC.save(); RC.refreshWaypoints(); }) }
         ]];
       }
       return [[type, { l: '' }, { l: '' }, { l: '' }, { l: '' }]];
@@ -17544,6 +17552,7 @@ const RegisterExport = (() => {
             if (!axes.every(a => Number.isFinite(row[a]))) throw Error('PR[' + index + '] 위치 값이 잘못되었습니다.');
             record.xyzWpr = axes.map(a => row[a]);
             record.config = row.cfg ?? null;
+            if (row.vrConfigRaw != null) record.sourceConfigRaw = '0x' + row.vrConfigRaw.toString(16).padStart(8,'0');
           } else throw Error('PR[' + index + '] 좌표 형식을 알 수 없습니다.');
         }
       } else {
@@ -17592,13 +17601,13 @@ const RegisterExport = (() => {
       const blank = Array(6).fill('');
       lines.push([
         label, item.comment, type, item.value, ...(item.xyzWpr || blank), ...(item.joints || blank),
-        item.config, src.robotName, src.activeUF, src.activeUT, src.capturedAt
+        item.sourceConfigRaw ? 'CONFIG 확인 필요 ('+item.sourceConfigRaw+')' : item.config, src.robotName, src.activeUF, src.activeUT, src.capturedAt
       ]);
       let value = JSON.stringify(item.value);
       if (kind === 'PR') {
         if (item.joints) value = item.joints.map((n, i) => joints[i] + ':' + n + '°').join('  ');
         else if (item.xyzWpr) value = item.xyzWpr.map((n, i) => axes[i].toUpperCase() + ':' + n + (i < 3 ? 'mm' : '°')).join('  ') +
-          '\n  CONFIG: ' + (item.config || '없음');
+          '\n  CONFIG: ' + (item.sourceConfigRaw ? '확인 필요 ('+item.sourceConfigRaw+')' : item.config || '없음');
         else value = '미기록';
       }
       preview.push(label + (item.comment ? ' ' + JSON.stringify(item.comment) : '') + '\n  ' + value);
@@ -17627,6 +17636,7 @@ const RegisterExport = (() => {
       return [...lead, tail, '    ' + [0, 1, 2].map(joint).join(', ') + ',', '    ' + [3, 4, 5].map(joint).join(', '), '};'];
     }
     if (row.rep !== 'C') throw Error(label + ': 지원되는 위치 형식은 직교 또는 6축 관절입니다.');
+    if (row.vrConfigRaw!=null) throw Error(label+': 원본 CONFIG를 확인한 뒤 저장하세요. 값만 확인하려면 CSV 또는 JSON을 사용하세요.');
     const cfg = /^([NF]) +([UD]) +([TB]), *(-?\d+), *(-?\d+), *(-?\d+)$/.exec(typeof row.cfg === 'string' ? row.cfg.trim() : '');
     if (!cfg || cfg.slice(4).some(turn => !/^-?\d{1,2}$/.test(turn))) throw Error(label + ': FANUC CONFIG 값이 없거나 잘못되었습니다.');
     const config = cfg.slice(1, 4).join(' ') + ', ' + cfg.slice(4).map(Number).join(', ');
@@ -18022,6 +18032,22 @@ const RegisterVrExport = (() => {
     throw Error('NUMREG.VR 또는 POSREG.VR 레지스터 백업이 아닙니다.');
   }
 
+  // Non-extended POSREG backups can encode unused axis fields as all zero.
+  // Require the complete observed single-group record pattern, never accept
+  // mixed padding or discard a nonzero external-axis value.
+  function prLayout(d,o,compact) {
+    const tag=d.getUint32(o+20), meta=d.getUint16(o+26);
+    const cart=tag===0x24010200, joint=tag===0x20010906;
+    if ((!cart&&!joint)||(joint&&meta!==0)||
+        (cart&&meta!==0&&meta!==0x81c0&&!(compact&&meta===1)))
+      throw Error('지원하는 단일 그룹 6축 직교/관절 형식이 아닙니다.');
+    const extra=[56,60,64].map(k=>d.getUint32(o+k));
+    if (d.getUint16(o+24)!==0xffff ||
+        !(extra.every(v=>v===0x7fffffff)||(compact&&meta===0&&extra.every(v=>v===0))))
+      throw Error('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
+    return {cart,joint,meta};
+  }
+
   function build(kind,template,snapshot,ids) {
     // Keep the original wrapper and every unedited byte.
     if (!(template instanceof Uint8Array)||template.length<9||!formats[kind]) bad();
@@ -18060,8 +18086,12 @@ const RegisterVrExport = (() => {
         // Observed Cartesian-form family only: 6 active components, no
         // extended axes. Do not rewrite orientation, config or frames.
         if (!row.init || row.rep!=='C') fail('시뮬레이터에서 기록된 직교 PR만 가능합니다.');
-        if (d.getUint32(p+20)!==0x24010200||d.getUint16(p+24)!==0xffff||
-            ![56,60,64].every(k=>d.getUint32(p+k)===0x7fffffff)) fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');
+        let layout;
+        try {layout=prLayout(d,p,parsed.extendedAt===null);}
+        catch {fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');}
+        if (!layout.cart) fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');
+        if (row.vrConfigRaw != null||![0,0x30].includes(d.getUint32(p+52)))
+          fail('CONFIG가 확인되지 않아 백업 좌표를 바꿀 수 없습니다.');
         if (![28,32,36,40,44,48].every(k=>Number.isFinite(d.getFloat32(p+k)))) fail('백업의 이 슬롯이 미기록이거나 지원되지 않습니다.');
         const input=[row.x,row.y,row.z], before=input.map((_,i)=>d.getFloat32(p+28+i*4));
         if (!input.every(x=>Number.isFinite(x)&&Number.isFinite(Math.fround(x))&&(x===0||Math.fround(x)!==0))) fail('표현할 수 없는 XYZ 좌표입니다.');
@@ -18144,7 +18174,7 @@ const RegisterVrExport = (() => {
       setTimeout(()=>URL.revokeObjectURL(url),4000);
     };
   }
-  return { unpack, inspect, decodeBackup, build, open };
+  return { unpack, inspect, decodeBackup, prLayout, build, open };
 })();
 
 
@@ -18268,6 +18298,7 @@ const RegisterVrDirect = (() => {
       }else if(row.rep==='C'){
         if(!cAxes.every(k=>Number.isFinite(row[k])))fail('XYZWPR 값이 완전하지 않아요.');
         input=cAxes.map(k=>row[k]);native=input;
+        if (row.vrConfigRaw!=null) fail('원본 CONFIG 확인이 필요합니다. 확인 전에는 VR로 내보내지 않습니다.');
         cfg=config(row.cfg,fail);
         d.setUint32(o+20,0x24010200);d.setUint16(o+26,0x81c0);tag=2;
       }else fail('지원하지 않는 PR 표현이에요.');
@@ -18391,29 +18422,30 @@ const RegisterVrImport = (() => {
         const ext=extendedAt+i*20;
         if (!extEmpty.every((v,j)=>raw[ext+j]===v)) fail('확장 코멘트 형식을 지원하지 않습니다.');
       }
-      const tag = d.getUint32(o+20), meta = d.getUint16(o+26);
-      if (d.getUint16(o+24)!==0xffff || ![56,60,64].every(k=>d.getUint32(o+k)===emptyAxis))
-        fail('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
-      const cart = tag===0x24010200, joint = tag===0x20010906;
-      if ((!cart&&!joint)||(cart&&meta!==0&&meta!==0x81c0)||(joint&&meta!==0))
-        fail('지원하는 단일 그룹 6축 직교/관절 형식이 아닙니다.');
+      const compact=extendedAt===null;
+      let layout;
+      try {layout=RegisterVrExport.prLayout(d,o,compact);}
+      catch (error) {fail(error.message);}
+      const {cart,joint,meta}=layout;
       const storedCfg = d.getUint32(o+52);
       const flags = axes.map((_,k)=>d.getUint32(o+28+k*4)===emptyAxis);
       const row = {c,init:false,rep:'C',x:0,y:0,z:0,w:0,p:0,r:0,cfg:'N U T, 0, 0, 0',j:Array(6).fill(0)};
-      if (flags.every(Boolean)&&cart&&storedCfg===0) {
+      const opaque=compact&&cart&&((meta===1&&storedCfg===4)||(meta===0&&storedCfg===0x31));
+      if (flags.every(Boolean)&&cart&&(storedCfg===0||opaque)) {
         rows.push(row);
         continue;
       }
       const values = axes.map((_,k)=>d.getFloat32(o+28+k*4));
       if (!values.every(Number.isFinite)) fail('PR 위치 값이 손상되었거나 일부 축이 누락되었습니다.');
-      if ((cart&&!Object.hasOwn(cfgs,storedCfg))||(joint&&storedCfg!==0))
+      if ((cart&&!opaque&&!Object.hasOwn(cfgs,storedCfg))||(joint&&storedCfg!==0))
         fail('지원하지 않는 CONFIG 또는 회전수입니다. 값을 추정하지 않았습니다.');
       row.init = true;
       if (joint) {
         row.rep = 'J';
         row.j = values.map(v=>v/rad);
       } else {
-        row.cfg = cfgs[storedCfg];
+        row.cfg = opaque ? null : cfgs[storedCfg];
+        if (opaque) row.vrConfigRaw=storedCfg;
         axes.forEach((a,k)=>{row[a]=values[k];});
       }
       rows.push(row);
@@ -18454,7 +18486,7 @@ const RegisterVrImport = (() => {
   function previewLine(kind,row,index) {
     const value = kind==='R' ? display(row.v) : !row.init ? '미기록' : row.rep==='J'
       ? 'J1–J6 (°) = '+row.j.map(display).join(', ')
-      : 'XYZWPR (mm/°) = '+axes.map(a=>display(row[a])).join(', ')+' · '+row.cfg;
+      : 'XYZWPR (mm/°) = '+axes.map(a=>display(row[a])).join(', ')+' · '+(row.vrConfigRaw == null ? row.cfg : 'CONFIG 확인 필요 (원본 0x'+row.vrConfigRaw.toString(16).padStart(8,'0')+')');
     return kind+'['+index+']'+(row.c?' : '+row.c:'')+'  |  '+value;
   }
 
@@ -18469,6 +18501,7 @@ const RegisterVrImport = (() => {
           <label class="reg-export-inline">미리볼 종류 <select data-imp-kind></select></label>
           <textarea class="modal-code" data-code data-imp-values readonly aria-label="가져올 레지스터 값과 코멘트"></textarea>
           <p><strong>파일에 들어 있는 번호만 시뮬레이터에서 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
+          <p data-imp-config-note hidden>일부 PR은 좌표와 코멘트는 확인할 수 있지만 CONFIG 해석은 확인되지 않았습니다. 펜던트에서 해당 PR의 CONFIG를 대조해 시뮬레이터의 POSITION → CONF에 입력하기 전까지 이 위치의 이동·실기용 파일 내보내기는 차단합니다.</p>
           <p data-imp-pr-note hidden>PR을 사용하기 전에 원본 장비와 현재 시뮬레이터의 로봇 기종 및 UF·UT를 대조하세요. VR에서는 이 설정을 가져오지 않습니다.</p>
           <label class="reg-export-ack"><input type="checkbox" data-imp-ack><span>미리보기와 교체 범위를 확인했습니다.</span></label>
         </div>
@@ -18509,6 +18542,7 @@ const RegisterVrImport = (() => {
         prepared=sets;
         selector.replaceChildren(...sets.map(x=>new Option(x.name+' · '+x.rows.length+'개',x.kind)));
         get('pr-note').hidden=!sets.some(x=>x.kind==='PR');
+        get('config-note').hidden=!sets.some(x=>x.kind==='PR'&&x.rows.some(row=>row.vrConfigRaw!=null));
         status.textContent='교체 범위: '+sets.map(x=>x.kind+'[1–'+x.rows.length+']').join(' · ');
         preview.hidden=false;
         draw();

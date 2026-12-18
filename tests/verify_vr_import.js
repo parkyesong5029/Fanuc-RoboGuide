@@ -70,6 +70,30 @@ for(const variant of [
   }
 }
 console.log('PASS full and shorter POSREG banks, optional ext table, compressed and raw wrappers, byte-preserving PR edit');
+const compact=prVariant(6,false);
+const at=i=>61+92*i;
+compact.fill(0,at(1)+56,at(1)+68); // Six-axis joint record with zero unused fields.
+compact.writeUInt16BE(1,at(0)+26);compact.writeUInt32BE(0x04,at(0)+52);
+compact.writeUInt16BE(1,at(2)+26);compact.writeUInt32BE(0x04,at(2)+52);
+compact.writeUInt16BE(0,at(0)+26);compact.writeUInt32BE(0x31,at(0)+52);
+const compactBytes=Buffer.from(compress(compact)), compactRows=imp.decode(compactBytes).rows;
+assert.equal(compactRows[0].vrConfigRaw,0x31);assert.equal(compactRows[0].cfg,null);
+assert.deepEqual(compactRows[1],dec.PR.rows[1]);
+assert.equal(compactRows[2].init,false);
+const unresolved={banks:{PR:bank(100,i=>i===1?compactRows[0]:snapshot.banks.PR[i])}};
+assert.throws(()=>direct.encode('PR',unresolved),/CONFIG 확인/);
+assert.throws(()=>reader.build('PR',compactBytes,unresolved,[1]),/CONFIG가 확인/);
+const badAxis=Buffer.from(compact);
+badAxis.writeFloatBE(3,at(1)+56);
+assert.throws(()=>imp.decode(Buffer.from(compress(badAxis))),/외부축/);
+const legacyZero=Buffer.from(fullPr);
+legacyZero.fill(0,at(1)+56,at(1)+68);
+assert.throws(()=>imp.decode(Buffer.from(compress(legacyZero))),/외부축/);
+const mixed=Buffer.from(compact);
+mixed.writeUInt32BE(0x7fffffff,at(1)+64);
+assert.throws(()=>imp.decode(Buffer.from(compress(mixed))),/외부축/);
+console.log('PASS compact PR axis padding, opaque CONFIG preservation, no hardware export or unknown extra axis');
+
 const corrupt=(kind,change)=>{
   const raw=Buffer.from(reader.unpack(bytes[kind]));change(raw);return Buffer.from(compress(raw));
 };
@@ -103,6 +127,31 @@ console.log('PASS PR/P assignments preserve exact pose, CONFIG, representation a
 
 const paths=process.argv.includes('--private-samples')?process.argv.slice(process.argv.indexOf('--private-samples')+1,process.argv.indexOf('--private-samples')+3):[];
 const samples=paths.map(p=>fs.readFileSync(p));
+const fieldPath=process.argv.includes('--field-sample')?process.argv[process.argv.indexOf('--field-sample')+1]:null;
+const fieldFile=fieldPath?fs.readFileSync(fieldPath):null;
+if(fieldFile){
+  const parsed=imp.decode(fieldFile), native=reader.decodeBackup(fieldFile);
+  assert.equal(parsed.kind,'PR');
+  assert.equal(parsed.rows.length,native.count);
+  const d=native.d;
+  let ambiguous=0;
+  parsed.rows.forEach((row,i)=>{
+    const off=native.start+i*native.stride;
+    const axis=Array.from({length:6},(_,k)=>d.getFloat32(off+28+4*k));
+    assert.equal(row.c,Buffer.from(native.raw.subarray(off,off+10)).toString('latin1').split('\0')[0]);
+    const init=Number.isFinite(axis[0]);
+    assert.equal(row.init,init);
+    if(!init)return;
+    if(native.raw[off+22]===9)assert(axis.every((v,k)=>Object.is(row.j[k],v/degrees)));
+    else{
+      assert(axis.every((v,k)=>Object.is(row[['x','y','z','w','p','r'][k]],v)));
+      if(row.vrConfigRaw!=null){assert.equal(row.vrConfigRaw,d.getUint32(off+52));assert.equal(row.cfg,null);ambiguous++;}
+    }
+  });
+  assert(ambiguous>0);
+  console.log('PASS reported USB file: every slot, pose, comment and original unverified CONFIG');
+}
+
 if(samples.length){
   const comment=(b,o,n)=>b.subarray(o,o+n).toString('latin1').split('\0')[0];
   for(let k=0;k<samples.length;k++){
@@ -185,6 +234,34 @@ if(process.argv.includes('--browser'))(async()=>{
         assert(exact,'Actual pair did not match the imported simulator banks');
         await undo.click();
         assert.deepEqual(await readState(),before);
+      }
+      if(fieldFile){
+        await input.setInputFiles(fieldPath);
+        await preview.waitFor();
+        assert.match(await preview.inputValue(),/CONFIG 확인 필요/);
+        await ack.check();await apply.click();
+        const previewBank=imp.decode(fieldFile).rows;
+        const matched=await pg.evaluate(rows=>{
+          const unknown=rows.findIndex(r=>r.vrConfigRaw!=null)+1;
+          const valid=rows.findIndex(r=>r.init&&r.rep==='J')+1;
+          const chosen=RobotCtrl.pregs[unknown];
+          const blocked=RobotCtrl.pointWorldT(null,{k:'PR',i:unknown}).err?.[0]==='INTP-310';
+          const other=!RobotCtrl.pointWorldT(null,{k:'PR',i:valid}).err;
+          const snap=RegisterExport.capture(RobotCtrl,Kinematics.getModel());
+          const fields={PR:String(unknown)};
+          const archived=JSON.parse(RegisterExport.json(snap,fields).content).registers.PR[0];
+          const blockedExport=()=>{
+            try{RegisterVrDirect.encode('PR',snap);return false;}catch(e){return /CONFIG 확인/.test(e.message);}
+          };
+          return unknown>0&&valid>0&&blocked&&other&&chosen.cfg===null&&
+            archived.sourceConfigRaw===('0x'+chosen.vrConfigRaw.toString(16).padStart(8,'0'))&&
+            blockedExport()&&rows.every((row,i)=>Object.entries(row).every(([k,value])=>{
+              const got=RobotCtrl.pregs[i+1][k];
+              return Array.isArray(value)?value.every((v,j)=>Object.is(v,got[j])):Object.is(value,got);
+            }));
+        },previewBank);
+        assert(matched,'Reported USB bank did not apply exactly or CONFIG was not guarded');
+        await undo.click();assert.deepEqual(await readState(),before);
       }
       await input.setInputFiles([rFile,{...pFile,buffer:bytes.PR.subarray(0,-1)}]);
       await error.waitFor();

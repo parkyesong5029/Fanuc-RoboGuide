@@ -34,29 +34,30 @@ const RegisterVrImport = (() => {
         const ext=extendedAt+i*20;
         if (!extEmpty.every((v,j)=>raw[ext+j]===v)) fail('확장 코멘트 형식을 지원하지 않습니다.');
       }
-      const tag = d.getUint32(o+20), meta = d.getUint16(o+26);
-      if (d.getUint16(o+24)!==0xffff || ![56,60,64].every(k=>d.getUint32(o+k)===emptyAxis))
-        fail('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
-      const cart = tag===0x24010200, joint = tag===0x20010906;
-      if ((!cart&&!joint)||(cart&&meta!==0&&meta!==0x81c0)||(joint&&meta!==0))
-        fail('지원하는 단일 그룹 6축 직교/관절 형식이 아닙니다.');
+      const compact=extendedAt===null;
+      let layout;
+      try {layout=RegisterVrExport.prLayout(d,o,compact);}
+      catch (error) {fail(error.message);}
+      const {cart,joint,meta}=layout;
       const storedCfg = d.getUint32(o+52);
       const flags = axes.map((_,k)=>d.getUint32(o+28+k*4)===emptyAxis);
       const row = {c,init:false,rep:'C',x:0,y:0,z:0,w:0,p:0,r:0,cfg:'N U T, 0, 0, 0',j:Array(6).fill(0)};
-      if (flags.every(Boolean)&&cart&&storedCfg===0) {
+      const opaque=compact&&cart&&((meta===1&&storedCfg===4)||(meta===0&&storedCfg===0x31));
+      if (flags.every(Boolean)&&cart&&(storedCfg===0||opaque)) {
         rows.push(row);
         continue;
       }
       const values = axes.map((_,k)=>d.getFloat32(o+28+k*4));
       if (!values.every(Number.isFinite)) fail('PR 위치 값이 손상되었거나 일부 축이 누락되었습니다.');
-      if ((cart&&!Object.hasOwn(cfgs,storedCfg))||(joint&&storedCfg!==0))
+      if ((cart&&!opaque&&!Object.hasOwn(cfgs,storedCfg))||(joint&&storedCfg!==0))
         fail('지원하지 않는 CONFIG 또는 회전수입니다. 값을 추정하지 않았습니다.');
       row.init = true;
       if (joint) {
         row.rep = 'J';
         row.j = values.map(v=>v/rad);
       } else {
-        row.cfg = cfgs[storedCfg];
+        row.cfg = opaque ? null : cfgs[storedCfg];
+        if (opaque) row.vrConfigRaw=storedCfg;
         axes.forEach((a,k)=>{row[a]=values[k];});
       }
       rows.push(row);
@@ -97,7 +98,7 @@ const RegisterVrImport = (() => {
   function previewLine(kind,row,index) {
     const value = kind==='R' ? display(row.v) : !row.init ? '미기록' : row.rep==='J'
       ? 'J1–J6 (°) = '+row.j.map(display).join(', ')
-      : 'XYZWPR (mm/°) = '+axes.map(a=>display(row[a])).join(', ')+' · '+row.cfg;
+      : 'XYZWPR (mm/°) = '+axes.map(a=>display(row[a])).join(', ')+' · '+(row.vrConfigRaw == null ? row.cfg : 'CONFIG 확인 필요 (원본 0x'+row.vrConfigRaw.toString(16).padStart(8,'0')+')');
     return kind+'['+index+']'+(row.c?' : '+row.c:'')+'  |  '+value;
   }
 
@@ -112,6 +113,7 @@ const RegisterVrImport = (() => {
           <label class="reg-export-inline">미리볼 종류 <select data-imp-kind></select></label>
           <textarea class="modal-code" data-code data-imp-values readonly aria-label="가져올 레지스터 값과 코멘트"></textarea>
           <p><strong>파일에 들어 있는 번호만 시뮬레이터에서 교체합니다.</strong> 백업의 빈 PR은 미기록으로 바뀝니다. 프로그램, UF·UT, 실제 로봇과 USB 원본은 변경하지 않습니다.</p>
+          <p data-imp-config-note hidden>일부 PR은 좌표와 코멘트는 확인할 수 있지만 CONFIG 해석은 확인되지 않았습니다. 펜던트에서 해당 PR의 CONFIG를 대조해 시뮬레이터의 POSITION → CONF에 입력하기 전까지 이 위치의 이동·실기용 파일 내보내기는 차단합니다.</p>
           <p data-imp-pr-note hidden>PR을 사용하기 전에 원본 장비와 현재 시뮬레이터의 로봇 기종 및 UF·UT를 대조하세요. VR에서는 이 설정을 가져오지 않습니다.</p>
           <label class="reg-export-ack"><input type="checkbox" data-imp-ack><span>미리보기와 교체 범위를 확인했습니다.</span></label>
         </div>
@@ -152,6 +154,7 @@ const RegisterVrImport = (() => {
         prepared=sets;
         selector.replaceChildren(...sets.map(x=>new Option(x.name+' · '+x.rows.length+'개',x.kind)));
         get('pr-note').hidden=!sets.some(x=>x.kind==='PR');
+        get('config-note').hidden=!sets.some(x=>x.kind==='PR'&&x.rows.some(row=>row.vrConfigRaw!=null));
         status.textContent='교체 범위: '+sets.map(x=>x.kind+'[1–'+x.rows.length+']').join(' · ');
         preview.hidden=false;
         draw();

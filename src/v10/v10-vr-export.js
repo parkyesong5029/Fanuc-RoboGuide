@@ -103,6 +103,22 @@ const RegisterVrExport = (() => {
     throw Error('NUMREG.VR 또는 POSREG.VR 레지스터 백업이 아닙니다.');
   }
 
+  // Non-extended POSREG backups can encode unused axis fields as all zero.
+  // Require the complete observed single-group record pattern, never accept
+  // mixed padding or discard a nonzero external-axis value.
+  function prLayout(d,o,compact) {
+    const tag=d.getUint32(o+20), meta=d.getUint16(o+26);
+    const cart=tag===0x24010200, joint=tag===0x20010906;
+    if ((!cart&&!joint)||(joint&&meta!==0)||
+        (cart&&meta!==0&&meta!==0x81c0&&!(compact&&meta===1)))
+      throw Error('지원하는 단일 그룹 6축 직교/관절 형식이 아닙니다.');
+    const extra=[56,60,64].map(k=>d.getUint32(o+k));
+    if (d.getUint16(o+24)!==0xffff ||
+        !(extra.every(v=>v===0x7fffffff)||(compact&&meta===0&&extra.every(v=>v===0))))
+      throw Error('외부축 또는 확인되지 않은 모션 그룹 형식입니다.');
+    return {cart,joint,meta};
+  }
+
   function build(kind,template,snapshot,ids) {
     // Keep the original wrapper and every unedited byte.
     if (!(template instanceof Uint8Array)||template.length<9||!formats[kind]) bad();
@@ -141,8 +157,12 @@ const RegisterVrExport = (() => {
         // Observed Cartesian-form family only: 6 active components, no
         // extended axes. Do not rewrite orientation, config or frames.
         if (!row.init || row.rep!=='C') fail('시뮬레이터에서 기록된 직교 PR만 가능합니다.');
-        if (d.getUint32(p+20)!==0x24010200||d.getUint16(p+24)!==0xffff||
-            ![56,60,64].every(k=>d.getUint32(p+k)===0x7fffffff)) fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');
+        let layout;
+        try {layout=prLayout(d,p,parsed.extendedAt===null);}
+        catch {fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');}
+        if (!layout.cart) fail('백업에 지원하는 단일 그룹 직교 PR이 없습니다.');
+        if (row.vrConfigRaw != null||![0,0x30].includes(d.getUint32(p+52)))
+          fail('CONFIG가 확인되지 않아 백업 좌표를 바꿀 수 없습니다.');
         if (![28,32,36,40,44,48].every(k=>Number.isFinite(d.getFloat32(p+k)))) fail('백업의 이 슬롯이 미기록이거나 지원되지 않습니다.');
         const input=[row.x,row.y,row.z], before=input.map((_,i)=>d.getFloat32(p+28+i*4));
         if (!input.every(x=>Number.isFinite(x)&&Number.isFinite(Math.fround(x))&&(x===0||Math.fround(x)!==0))) fail('표현할 수 없는 XYZ 좌표입니다.');
@@ -225,5 +245,5 @@ const RegisterVrExport = (() => {
       setTimeout(()=>URL.revokeObjectURL(url),4000);
     };
   }
-  return { unpack, inspect, decodeBackup, build, open };
+  return { unpack, inspect, decodeBackup, prLayout, build, open };
 })();
