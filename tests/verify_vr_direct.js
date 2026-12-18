@@ -7,27 +7,50 @@ const compress=new Function('Buffer',core.slice(start,core.indexOf('function rea
 const [original,direct]=vm.runInNewContext(read('src/v10/v10-vr-export.js')+'\n'+read('src/v10/v10-vr-direct.js')+'\n[RegisterVrExport,RegisterVrDirect]',{Uint8Array,DataView,FanucTpCodec:{compressVrPayload:compress}});
 const rads=Math.PI/180, unpack=x=>Buffer.from(original.unpack(x));
 const map=(n,make)=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,make(i+1)]));
-const blank=()=>({banks:{R:map(200,()=>({v:0,c:'ignored'})),PR:map(100,()=>({init:false,c:'ignored'}))}});
+const blank=()=>({banks:{R:map(200,()=>({v:0,c:''})),PR:map(100,()=>({init:false,c:''}))}});
+const field=(buf,off,n)=>buf.subarray(off,off+n).toString('latin1').split('\0',1)[0];
 const state=blank();
-state.banks.R[1].v=-123;
+state.banks.R[1]={v:-123,c:'1234567890abcdef'};
+state.banks.R[100]={v:5,c:'CELL_100'};
+state.banks.R[101]={v:5,c:'FEED HOLD'};
+state.banks.R[104]={v:5,c:'CHECK-104'};
 state.banks.R[2].v=1.25;
-state.banks.PR[1]={init:true,rep:'C',cfg:'N U T, 0, 0, 0',x:100,y:-25,z:55,w:180,p:22,r:-90,c:'ignored'};
-state.banks.PR[2]={init:true,rep:'J',j:[-10,35,90,0,5,0],c:'ignored'};
+state.banks.PR[1]={init:true,rep:'C',cfg:'N U T, 0, 0, 0',x:100,y:-25,z:55,w:180,p:22,r:-90,c:'CART TARGET'.slice(0,10)};
+state.banks.PR[2]={init:true,rep:'J',j:[-10,35,90,0,5,0],c:'JOINT POS'};
+state.banks.PR[3].c='SET LATER';
 const r=unpack(direct.encode('R',state).bytes),p=unpack(direct.encode('PR',state).bytes);
 assert.equal(r.readInt32BE(77),-123);
 assert.equal(r.readFloatBE(105),1.25);
-assert(r.subarray(57,74).every(x=>x===0));
-assert(p.subarray(61,71).every(x=>x===0));
+assert.equal(field(r,57,17),state.banks.R[1].c);
+assert.equal(r[73],0);
+for (const i of [99,100,101,104]) {
+  const o=57+28*(i-1);
+  assert.equal(field(r,o,17),state.banks.R[i].c);
+  assert.equal(r.readInt32BE(o+20),state.banks.R[i].v);
+}
+assert.equal(field(p,61,10),state.banks.PR[1].c);
+assert.equal(field(p,153,10),state.banks.PR[2].c);
+assert.equal(field(p,245,10),state.banks.PR[3].c);
 assert.equal(p[61+22],2);assert.equal(p[61+55],0x30);
 assert.deepEqual(Array.from({length:6},(_,k)=>p.readFloatBE(89+4*k)),[100,-25,55,180,22,-90]);
 assert.equal(p[153+22],9);assert.deepEqual(Array.from({length:6},(_,k)=>p.readFloatBE(181+4*k)),state.banks.PR[2].j.map(x=>Math.fround(x*rads)));
 assert.equal(p.readUInt32BE(273),0x7fffffff);
-assert(!r.includes(Buffer.from('ignored'))&&!p.includes(Buffer.from('ignored')));
+const noComments=structuredClone(state);
+for(const bank of Object.values(noComments.banks))for(const slot of Object.values(bank))slot.c='';
+for(const [kind,made,start,stride,count,fieldSize] of [['R',r,57,28,200,17],['PR',p,61,92,100,10]]){
+  const without=unpack(direct.encode(kind,noComments).bytes), masked=Buffer.from(made);
+  for(let i=0;i<count;i++)masked.fill(0,start+i*stride,start+i*stride+fieldSize);
+  assert.deepEqual(masked,without,'comments must not alter any other record bytes');
+}
+for(const [kind,value] of [['R','X'.repeat(17)],['PR','X'.repeat(11)],['R','한글'],['PR','bad\n'],['R','NUL\0x']]){
+ const invalid=blank();invalid.banks[kind][1].c=value;
+ assert.throws(()=>direct.encode(kind,invalid),/코멘트/);
+}
 const bad=blank();bad.banks.PR[1]={...state.banks.PR[1],cfg:'F U T, 0, 0, 0'};
 assert.throws(()=>direct.encode('PR',bad),/CONFIG/);
 bad.banks.R[1].v=2**32+1;assert.throws(()=>direct.encode('R',bad),/정밀도/);
 delete bad.banks.R[2];assert.throws(()=>direct.encode('R',bad),/전체/);
-console.log('PASS direct VR: full tables, R types, Cartesian XYZ/WPR/config, joint radians, empty PR and private-field omission');
+console.log('PASS direct VR: full tables, R types, Cartesian XYZ/WPR/config, joint radians, empty PR, byte-exact comments and unsupported comment rejection');
 
 if(process.argv.includes('--private-samples')){
   const args=process.argv.slice(process.argv.indexOf('--private-samples')+1);
@@ -37,17 +60,19 @@ if(process.argv.includes('--private-samples')){
     const o=57+28*(i-1), b=samples.R;
     const tag=b[o+17];assert([1,3].includes(tag));
     fixture.banks.R[i].v=tag===1?b.readInt32BE(o+20):b.readFloatBE(o+20);
+    fixture.banks.R[i].c=field(b,o,17);
   }
   for(let i=1;i<=100;i++){
     const o=61+92*(i-1), b=samples.PR;
+    fixture.banks.PR[i].c=field(b,o,10);
     if(b.readUInt32BE(o+28)===0x7fffffff)continue;
     const v=Array.from({length:6},(_,k)=>b.readFloatBE(o+28+k*4));
     if(b[o+22]===2){
       assert.equal(b.readUIntBE(o+52,3),0);assert([0,0x30].includes(b[o+55]));
-      const [x,y,z,w,p,r]=v;fixture.banks.PR[i]={init:true,rep:'C',cfg:b[o+55]?'N U T, 0, 0, 0':'N D B, 0, 0, 0',x,y,z,w,p,r};
+      const [x,y,z,w,p,r]=v;Object.assign(fixture.banks.PR[i],{init:true,rep:'C',cfg:b[o+55]?'N U T, 0, 0, 0':'N D B, 0, 0, 0',x,y,z,w,p,r});
     }else{
       assert.equal(b[o+22],9);
-      fixture.banks.PR[i]={init:true,rep:'J',j:v.map(x=>x/rads)};
+      Object.assign(fixture.banks.PR[i],{init:true,rep:'J',j:v.map(x=>x/rads)});
     }
   }
   const tR=unpack(direct.encode('R',fixture).bytes),tPR=unpack(direct.encode('PR',fixture).bytes);
@@ -58,14 +83,15 @@ if(process.argv.includes('--private-samples')){
   for(let i=0;i<100;i++){
     const o=61+i*92;
     assert.deepEqual(tPR.subarray(o+28,o+92),samples.PR.subarray(o+28,o+92));
-    assert(tPR.subarray(o,o+10).every(x=>x===0));
+    assert(field(tPR,o,10)===field(samples.PR,o,10),'private PR comment mismatch');
   }
   for(let i=0;i<200;i++){
     const o=57+i*28;
     const t=tR[o+17]===1?tR.readInt32BE(o+20):tR.readFloatBE(o+20);
     assert(Object.is(t,fixture.banks.R[i+1].v));
+    assert(field(tR,o,17)===field(samples.R,o,17),'private R comment mismatch');
   }
-  console.log('PASS supplied private files: header/footer structure, numeric values, and position/representation data at all slots; no original comments included');
+  console.log('PASS supplied private files: header/footer structure, numeric values, and position/representation data and R/PR comments at all slots');
 }
 
 if(process.argv.includes('--browser'))(async()=>{
@@ -87,7 +113,9 @@ if(process.argv.includes('--browser'))(async()=>{
       await pg.locator('[data-direct-kind]').selectOption(kind);
       const save=pg.locator('#direct-vr-save');
       await pg.locator('#direct-vr-preview').click();
-      await pg.locator('[data-direct-values]').waitFor({state:'visible'});
+      const preview=pg.locator('[data-direct-values]');
+      await preview.waitFor({state:'visible'});
+      assert((await preview.inputValue()).includes(kind==='R'?'R[100] : CELL_100 = 5':'PR[3] : SET LATER · 미기록'));
       assert(await save.isDisabled());
       await pg.locator('[data-direct-ack]').check();
       assert(await save.isDisabled());

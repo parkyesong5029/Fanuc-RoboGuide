@@ -19167,6 +19167,28 @@ const RegisterVrDirect = (() => {
   const qnan=0x7fffffff;
   const radians=Math.PI/180;
   const cAxes=['x','y','z','w','p','r'];
+  const commentWidths={R:17,PR:10};
+  const commentLimits={R:16,PR:10};
+
+  function writeComment(kind,b,o,comment,fail){
+    const value=comment??'';
+    if(typeof value!=='string'||/[\x00-\x1f\x7f-\uffff]/.test(value)){
+      fail('코멘트는 영문·숫자·ASCII 기호만 저장할 수 있어요. 글자를 바꾸거나 생략하지 않았습니다.');
+    }
+    if(value.length>commentLimits[kind]){
+      fail('코멘트가 '+commentLimits[kind]+'자보다 길어요. 잘라서 저장하지 않습니다.');
+    }
+    // New bank bytes are zero initialized. R reserves a terminator; the
+    // observed legacy PR field also permits an exact 10-byte record.
+    str(b,o,value);
+    return value;
+  }
+
+  function readComment(kind,b,o){
+    let end=o;
+    while(end<o+commentWidths[kind]&&b[end]!==0)end++;
+    return String.fromCharCode(...b.subarray(o,end));
+  }
 
   function layout(kind) {
     const f=formats[kind];
@@ -19215,6 +19237,7 @@ const RegisterVrDirect = (() => {
       const row=bank[i], o=f.start+(i-1)*f.stride, id=kind+'['+i+']';
       const fail=msg=>{throw Error(id+' '+msg);};
       if(!row||typeof row!=='object')fail('현재 값이 없습니다.');
+      const comment=writeComment(kind,b,o,row.c,fail);
       if(kind==='R'){
         const x=row.v;
         if(!Number.isFinite(x))fail('현재 값이 숫자가 아니에요.');
@@ -19222,7 +19245,7 @@ const RegisterVrDirect = (() => {
         if(Number.isInteger(x)&&!int&&x!==0&&!Object.is(Math.fround(x),x))fail('정수 정밀도를 유지할 수 없습니다.');
         b[o+17]=int?1:3;
         if(int)d.setInt32(o+20,x);else d.setFloat32(o+20,requireFloat(x,fail));
-        rows.push({id,tag:int?1:3,input:[x],stored:[int?d.getInt32(o+20):d.getFloat32(o+20)]});
+        rows.push({id,comment,tag:int?1:3,input:[x],stored:[int?d.getInt32(o+20):d.getFloat32(o+20)]});
         continue;
       }
 
@@ -19235,7 +19258,7 @@ const RegisterVrDirect = (() => {
       if(row.init===false){
         d.setUint32(o+20,0x24010200);d.setUint16(o+26,0x81c0);
         for(let k=0;k<6;k++)d.setUint32(o+28+k*4,qnan);
-        rows.push({id,tag:0,input:[],stored:[]});
+        rows.push({id,comment,tag:0,input:[],stored:[]});
         continue;
       }
       if(row.init!==true)fail('기록 여부를 확인할 수 없어요.');
@@ -19252,7 +19275,7 @@ const RegisterVrDirect = (() => {
       }else fail('지원하지 않는 PR 표현이에요.');
       for(let k=0;k<6;k++)d.setFloat32(o+28+4*k,requireFloat(native[k],fail));
       b[o+55]=cfg;
-      rows.push({id,tag,cfg,input,stored:input.map((_,k)=>d.getFloat32(o+28+4*k)/(tag===9?radians:1))});
+      rows.push({id,comment,tag,cfg,input,stored:input.map((_,k)=>d.getFloat32(o+28+4*k)/(tag===9?radians:1))});
     }
     const bytes=FanucTpCodec.compressVrPayload(b), read=RegisterVrExport.unpack(bytes);
     RegisterVrExport.inspect(kind,read);
@@ -19260,6 +19283,7 @@ const RegisterVrDirect = (() => {
     const rd=view(read);
     for(let i=0;i<rows.length;i++){
       const entry=rows[i],o=f.start+i*f.stride;
+      if(readComment(kind,read,o)!==entry.comment)throw Error('코멘트 재검사 실패: '+entry.id);
       if(kind==='R'){
         if(read[o+17]!==entry.tag||!Object.is(entry.stored[0],entry.tag===1?rd.getInt32(o+20):rd.getFloat32(o+20)))throw Error('R 재검사 실패');
       }else if(!entry.tag){
@@ -19278,13 +19302,13 @@ const RegisterVrDirect = (() => {
         <p><strong>FANUC 펜던트 로드 미검증 · 생산 설비 사용 금지</strong><br>
         백업 파일을 고르지 않고 시뮬레이터의 R 200개 또는 PR 100개 전체를 저장합니다.
         파일을 로드하면 실제 장비의 해당 레지스터 <b>전체</b>가 교체됩니다. 시뮬레이터의 빈 PR도 파일에서는 빈 상태입니다.</p>
-        <p>관절 PR은 J1–J6, 직교 PR은 XYZWPR를 저장합니다. 직교 CONFIG는 N D B 또는 N U T, 회전수 0만 허용합니다. 설명은 포함하지 않습니다.</p>
+        <p>관절 PR은 J1–J6, 직교 PR은 XYZWPR를 저장합니다. 직교 CONFIG는 N D B 또는 N U T, 회전수 0만 허용합니다. 코멘트도 저장합니다. R은 16자, PR은 10자까지 영문·숫자·ASCII 기호를 지원합니다. 제한을 벗어나면 잘라내지 않고 저장을 중단합니다.</p>
         <label class="reg-export-inline">저장할 파일 <select data-direct-kind><option value="R">NUMREG.VR · R 200개</option><option value="PR">POSREG.VR · PR 100개</option></select></label>
         <p data-direct-error role="alert" hidden></p>
         <div data-direct-result hidden>
           <p data-direct-count></p>
           <textarea class="modal-code" data-direct-values readonly aria-label="출력 값 미리보기"></textarea>
-          <label class="reg-export-ack"><input type="checkbox" data-direct-ack><span>검증용 장비에만 사용합니다. 해당 레지스터 전체가 바뀌고 기존 설명은 유지되지 않는다는 점을 확인했습니다.</span></label>
+          <label class="reg-export-ack"><input type="checkbox" data-direct-ack><span>검증용 장비에만 사용합니다. 해당 종류의 레지스터 전체가 시뮬레이터의 값과 코멘트로 대체되는 점을 확인했습니다.</span></label>
           <label>저장하려면 TEST 입력 <input data-direct-confirm autocomplete="off" spellcheck="false"></label>
         </div>
       </div>`, `
@@ -19307,9 +19331,10 @@ const RegisterVrDirect = (() => {
         const fmt=x=>Object.is(x,-0)?'-0':String(x);
         get('count').textContent=file.name+' · '+file.rows.length+'개 전체 복원';
         get('values').value=file.rows.map(x=>{
-          if(!x.tag)return x.id+' 미기록';
+          const label=x.id+(x.comment?' : '+x.comment:'');
+          if(!x.tag)return label+' · 미기록';
           const typed=kind==='PR'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.cfg?'N U T':'N D B')+', 0, 0, 0'):'';
-          return x.id+typed+': '+x.stored.map(fmt).join(', ')+(x.input.every((v,i)=>Object.is(v,x.stored[i]))?'':' (원래 값: '+x.input.map(fmt).join(', ')+')');
+          return label+typed+' = '+x.stored.map(fmt).join(', ')+(x.input.every((v,i)=>Object.is(v,x.stored[i]))?'':' (원래 값: '+x.input.map(fmt).join(', ')+')');
         }).join('\n');
         prepared=file;get('result').hidden=false;get('result').scrollIntoView({block:'nearest'});
       }catch(e){get('error').textContent=e.message;get('error').hidden=false;}
