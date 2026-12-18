@@ -144,6 +144,29 @@ const RegisterVrDirect = (() => {
     return {name:f.name,bytes,rows};
   }
 
+  // Teaching workflow: keep only actual J1–J6 records and slot comments.
+  // Neither use Cartesian coordinates as angles nor derive joints from IK.
+  function encodeJointOnly(snapshot){
+    const source=snapshot?.banks?.PR,count=formats.PR.count;
+    if(!source||Object.keys(source).length!==count)throw Error('전체 '+count+'개 PR이 있어야 저장할 수 있어요.');
+    const bank={}, omitted=new Set();
+    let jointCount=0;
+    for(let i=1;i<=count;i++){
+      const row=source[i];
+      if(row?.init===false)bank[i]={init:false,c:row.c};
+      else if(row?.init===true&&row.rep==='J'){
+        bank[i]={init:true,rep:'J',j:row.j,c:row.c};
+        jointCount++;
+      }else if(row?.init===true&&row.rep==='C'){
+        bank[i]={init:false,c:row.c};
+        omitted.add(i);
+      }else throw Error('PR['+i+'] 위치의 기록 여부 또는 형식을 확인할 수 없습니다.');
+    }
+    const file=encode('PR',{banks:{PR:bank}});
+    for(const n of omitted)file.rows[n-1].teachRequired=true;
+    return {...file,jointOnly:true,jointCount,omittedCount:omitted.size};
+  }
+
   // Associate the original solely with the current in-memory workcell.
   // Never persist it to local storage, attach it to JSON backups, or send it.
   let importedPr=null;
@@ -224,7 +247,7 @@ const RegisterVrDirect = (() => {
   function open(){
     App.openModal('VR 바로 내보내기', `
       <div class="reg-export" id="direct-vr-export">
-        <label class="reg-export-inline">저장할 파일 <select data-direct-kind><option value="R">NUMREG.VR · R 200개</option><option value="PR">POSREG.VR · PR 100개</option></select></label>
+        <label class="reg-export-inline">저장할 파일 <select data-direct-kind><option value="R">NUMREG.VR · R 200개</option><option value="PR">POSREG.VR · PR 전체</option><option value="PR_JOINT">POSREG.VR · 조인트+코멘트만</option></select></label>
         <div data-direct-source-row hidden>
           <p data-direct-source-note></p>
           <label class="reg-export-inline">원본 POSREG 선택 <input type="file" data-direct-source accept=".vr,.VR,application/octet-stream"></label>
@@ -240,6 +263,7 @@ const RegisterVrDirect = (() => {
         </div>
         <details>
           <summary>VR 저장 형식과 제한</summary>
+          <p><strong>조인트+코멘트만</strong>은 백업 파일이나 직교 CONFIG를 쓰지 않습니다. 기록된 조인트 PR은 J1–J6, 직교 PR은 코멘트만 저장하고 위치는 미기록 상태로 둡니다. 다른 형식의 저장 방식은 아래와 같습니다.</p>
           <p>백업 파일 없이 R 200개 또는 PR 100개 전체를 저장합니다. 관절 PR은 J1–J6, 직교 PR은 XYZWPR로 저장합니다. 직교 CONFIG는 N D B 또는 N U T, 회전수 0만 허용합니다. 코멘트는 R 16자, PR 10자까지 영문·숫자·ASCII 기호를 지원합니다. 제한을 벗어나면 저장하지 않습니다. 모든 펜던트 구성과의 호환을 보장하지 않으며 생산 설비에 사용하지 마세요.</p>
         </details>
       </div>`, `
@@ -265,18 +289,24 @@ const RegisterVrDirect = (() => {
       try{
         if(reading)return;
         const snapshot=RegisterExport.capture(RobotCtrl,Kinematics.getModel());
-        const file=kind==='PR'&&template ? encodePreservedPr(template,snapshot) : encode(kind,snapshot);
+        const jointOnly=kind==='PR_JOINT';
+        const file=jointOnly ? encodeJointOnly(snapshot) :
+          kind==='PR'&&template ? encodePreservedPr(template,snapshot) : encode(kind,snapshot);
         const fmt=x=>Object.is(x,-0)?'-0':String(x);
         get('count').textContent='출력값 미리보기 · '+file.name+' · '+file.rows.length+'개 전체 복원';
-        get('keep').hidden=!file.original;
-        get('keep').textContent=file.original?'원본 보존 · 변경된 PR '+file.changed+'개 · 미확인 CONFIG '+file.preserved+'개 그대로 유지. 이 원본을 백업한 동일 제어기에서만 검토하세요.':'';
-        get('ack').nextElementSibling.textContent=file.original
+        get('keep').hidden=!file.original&&!jointOnly;
+        get('keep').textContent=jointOnly
+          ?'조인트 '+file.jointCount+'개 저장 · 직교 '+file.omittedCount+'개는 코멘트만 저장(위치 미기록) · 기존 미기록 '+(file.rows.length-file.jointCount-file.omittedCount)+'개'
+          :file.original?'원본 보존 · 변경된 PR '+file.changed+'개 · 미확인 CONFIG '+file.preserved+'개 그대로 유지. 이 원본을 백업한 동일 제어기에서만 검토하세요.':'';
+        get('ack').nextElementSibling.textContent=jointOnly
+          ?'이 파일을 로드하면 기존 PR 100개 전체가 교체되며, 직교 PR 위치는 사라져 다시 티칭해야 함을 확인했습니다. 검증용 장비에만 사용합니다.'
+          :file.original
           ?'같은 제어기의 원본을 사용했고, 검증용 장비에서 해당 종류의 레지스터 전체가 교체되는 점을 확인했습니다.'
           :'검증용 장비에만 사용하며, 해당 종류의 레지스터 전체가 교체되는 점을 확인했습니다.';
         get('values').value=file.rows.map(x=>{
           const label=x.id+(x.comment?' : '+x.comment:'');
-          if(!x.tag)return label+' · 미기록';
-          const typed=kind==='PR'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.configLabel||(x.cfg?'N U T':'N D B')+', 0, 0, 0')):'';
+          if(!x.tag)return label+(x.teachRequired?' · 위치 미기록 (직교 제외, 다시 티칭)':' · 미기록');
+          const typed=kind!=='R'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.configLabel||(x.cfg?'N U T':'N D B')+', 0, 0, 0')):'';
           return label+typed+' = '+x.stored.map(fmt).join(', ')+(x.input.every((v,i)=>Object.is(v,x.stored[i]))?'':' (원래 값: '+x.input.map(fmt).join(', ')+')');
         }).join('\n');
         get('values').scrollTop=0;
@@ -315,5 +345,5 @@ const RegisterVrDirect = (() => {
     };
   }
 
-  return {layout,encode,encodePreservedPr,getPrSource,setPrSource,open};
+  return {layout,encode,encodeJointOnly,encodePreservedPr,getPrSource,setPrSource,open};
 })();
