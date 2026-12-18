@@ -98,33 +98,82 @@ if(process.argv.includes('--browser'))(async()=>{
   const {chromium}=require('playwright');
   const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
   try{
-    for(const [file,mobile,kind] of [['dist/fanuc-roboguide.html',false,'R'],['mobile/index.html',true,'PR']]){
-      const pg=await b.newPage({viewport:mobile?{width:844,height:390}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,acceptDownloads:true});
+    for(const [file,width,height,theme] of [
+      ['dist/fanuc-roboguide.html',1280,800,'light'],
+      ['dist/fanuc-roboguide.html',1280,800,'dark'],
+      ['mobile/index.html',844,390,'light'],
+      ['mobile/index.html',390,844,'light'],
+      ['mobile/touch.html',568,320,'light']
+    ]){
+      const mobile=file.startsWith('mobile/');
+      const pg=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,acceptDownloads:true});
       pg.setDefaultTimeout(20000);
       const errors=[];pg.on('pageerror',e=>errors.push(e.message));pg.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('network');});
       await pg.goto(pathToFileURL(path.join(__dirname,'..',file)).href,{waitUntil:'domcontentloaded'});
-      await pg.evaluate(data=>{
-        for(const [i,row] of Object.entries(data.R))RobotCtrl.regs[i]={...row};
-        for(const [i,row] of Object.entries(data.PR))RobotCtrl.pregs[i]={...row};
-        RegisterExport.open();
-      },state.banks);
+      await pg.waitForFunction(()=>window.RobotCtrl?.regs[1]&&(!document.querySelector('#rg-start')||document.querySelector('#rg-start').hidden));
+      await pg.evaluate(({banks,theme})=>{
+        document.body.classList.toggle('theme-light',theme==='light');
+        for(const [i,row] of Object.entries(banks.R))RobotCtrl.regs[i]={...row};
+        for(const [i,row] of Object.entries(banks.PR))RobotCtrl.pregs[i]={...row};
+      },{banks:state.banks,theme});
+      if(file.endsWith('/touch.html')){
+        await pg.locator('#rg-nav [data-page="tools"]').click();
+        await pg.locator('#rg-tools button:has-text("레지스터 내보내기")').click();
+      }else{
+        await pg.locator('#menubar .menu-item').first().click();
+        await pg.locator('#menubar [onclick="RegisterExport.open()"]').click();
+      }
+      async function checkFooter(expectCount){
+        const stats=await pg.locator('#modal-ftr button:visible').evaluateAll(buttons=>buttons.map(el=>{
+          const style=getComputedStyle(el);
+          const contrast=(a,b)=>{
+            const l=c=>c.match(/\d+/g).slice(0,3).map(v=>Number(v)/255)
+              .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],.05);
+            return Math.max(l(a),l(b))/Math.min(l(a),l(b));
+          };
+          const r=el.getBoundingClientRect();
+          return {label:el.textContent,contrast:contrast(style.color,style.backgroundColor),
+            hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),
+            inBounds:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};
+        }));
+        assert.equal(stats.length,expectCount);
+        for(const btn of stats)assert(btn.hit&&btn.inBounds&&btn.contrast>=4.5,JSON.stringify(btn));
+      }
+      await checkFooter(3);
+      assert(await pg.locator('#reg-export-save').isDisabled());
       await pg.locator('[data-open-vr-direct]').click();
-      assert.equal(await pg.locator('#direct-vr-export input[type=file]').count(),0);
-      await pg.locator('[data-direct-kind]').selectOption(kind);
-      const save=pg.locator('#direct-vr-save');
-      await pg.locator('#direct-vr-preview').click();
+      assert.equal(await pg.locator('#direct-vr-export input[type=file], [data-direct-confirm], #direct-vr-preview').count(),0);
+      const kind=pg.locator('[data-direct-kind]'),save=pg.locator('#direct-vr-save'),ack=pg.locator('[data-direct-ack]');
       const preview=pg.locator('[data-direct-values]');
       await preview.waitFor({state:'visible'});
-      assert((await preview.inputValue()).includes(kind==='R'?'R[100] : CELL_100 = 5':'PR[3] : SET LATER · 미기록'));
+      assert.match(await preview.inputValue(),/R\[100\] : CELL_100 = 5/);
       assert(await save.isDisabled());
-      await pg.locator('[data-direct-ack]').check();
+      await checkFooter(2);
+      async function download(expected,bytes){
+        assert(await ack.isChecked());
+        assert(!await save.isDisabled());
+        const [d]=await Promise.all([pg.waitForEvent('download'),save.click()]);
+        assert.equal(d.suggestedFilename(),expected);
+        assert.deepEqual(unpack(fs.readFileSync(await d.path())),bytes);
+      }
+      await ack.check();
+      await download('NUMREG.VR',r);
+      await kind.selectOption('PR');
+      assert.match(await preview.inputValue(),/PR\[3\] : SET LATER · 미기록/);
+      assert(!await ack.isChecked());
       assert(await save.isDisabled());
-      await pg.locator('[data-direct-confirm]').fill('TEST');
-      const [download]=await Promise.all([pg.waitForEvent('download'),save.click()]);
-      assert.equal(download.suggestedFilename(),kind==='R'?'NUMREG.VR':'POSREG.VR');
-      assert.deepEqual(unpack(fs.readFileSync(await download.path())),kind==='R'?r:p);
+      await ack.check();
+      await download('POSREG.VR',p);
+      await pg.evaluate(()=>{RobotCtrl.regs[100].c='한글';});
+      await kind.selectOption('R');
+      assert(await pg.locator('[data-direct-error]').isVisible());
+      assert(!await preview.isVisible()&&!await save.isVisible());
+      assert(!await ack.isChecked());
+      await checkFooter(1);
+      await pg.locator('#modal-ftr button:has-text("닫기")').click();
+      assert(!await pg.locator('#modal-backdrop').isVisible());
       assert.deepEqual(errors,[]);
-      await pg.close();console.log('PASS '+file+' direct preview and downloaded bytes without a backup picker');
+      await pg.close();console.log('PASS '+file+' '+width+'×'+height+' '+theme+' contrast, automatic preview, confirmation and exact download bytes');
     }
   }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

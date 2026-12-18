@@ -565,28 +565,42 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 .reg-export [data-ls-options] { display: grid; gap: 8px; }
 .reg-export [data-ls-options][hidden] { display: none; }
 .reg-export-error { color: var(--v10-red); }
-.reg-export [data-code] { display: block; width: 100%; height: 130px; margin: 5px 0; }
+.reg-export :is([data-code],[data-direct-values]) { display: block; width: 100%; height: 130px; margin: 5px 0; }
 .reg-export-ack { display: flex; align-items: baseline; gap: 6px; }
-#reg-export-save:not(:disabled) { background: var(--v10-accent); color: var(--v10-accent-fg); }
-#reg-export-save:disabled { opacity: .5; cursor: not-allowed; }
 
 .reg-export-quick { display:flex; flex-wrap:wrap; gap:6px; }
 .reg-export .reg-export-inline select { max-width:100%; }
 .reg-export-quick .tb-btn { padding:5px 9px; }
 .reg-export [data-preview], .reg-export details { min-width:0; }
-.modal-box:has(#reg-export) { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 22px); }
-.modal-box:has(#reg-export) :is(.modal-hdr,.modal-ftr) { flex-shrink:0; }
-.modal-box:has(#reg-export) .modal-body { min-height:0; overscroll-behavior:contain; }
+.modal-box:has(.reg-export) { max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 22px); }
+.modal-box:has(.reg-export) :is(.modal-hdr,.modal-ftr) { flex-shrink:0; }
+.modal-box:has(.reg-export) .modal-body { min-height:0; overscroll-behavior:contain; }
+/* Keep the action bar and its controls on the same palette in both themes. */
+.modal-box:has(.reg-export) .modal-ftr {
+  background:var(--v10-surface-2); border-color:var(--v10-border); flex-wrap:wrap;
+}
+.modal-box:has(.reg-export) .modal-ftr .tb-btn {
+  color:var(--v10-text); background:var(--v10-surface); border-color:var(--v10-border-strong);
+}
+.modal-box:has(.reg-export) .modal-ftr .tb-btn[hidden] { display:none; }
+.modal-box:has(.reg-export) .modal-ftr .tb-btn:hover:not(:disabled) { background:var(--v10-surface-3); }
+.modal-box:has(.reg-export) .modal-ftr .accent-btn:not(:disabled) {
+  color:var(--v10-accent-fg); background:var(--v10-accent); border-color:var(--v10-mark);
+}
+.modal-box:has(.reg-export) .modal-ftr .accent-btn:hover:not(:disabled) { background:#ffdb58; }
+.modal-box:has(.reg-export) .modal-ftr .tb-btn:disabled {
+  opacity:1; color:var(--v10-text-muted); background:var(--v10-surface-2); cursor:not-allowed;
+}
 @media (pointer:coarse), (max-width:780px) {
   .reg-export { font-size:14px; }
-  .reg-export :is(input:not([type=checkbox]),select,summary), .modal-box:has(#reg-export) .tb-btn {
+  .reg-export :is(input:not([type=checkbox]),select,summary), .modal-box:has(.reg-export) .tb-btn {
     min-height:42px; font-size:16px; touch-action:manipulation;
   }
   .reg-export .reg-export-quick .tb-btn { font-size:14px; }
   .reg-export summary { line-height:42px; }
-  .reg-export [data-code], .reg-export-catalog { font-size:14px; }
-  .modal-box:has(#reg-export) .modal-ftr { gap:5px; padding:5px 7px; }
-  .modal-box:has(#reg-export) .modal-ftr .tb-btn { padding:5px 9px; }
+  .reg-export :is([data-code],[data-direct-values]), .reg-export-catalog { font-size:14px; }
+  .modal-box:has(.reg-export) .modal-ftr { gap:5px; padding:5px 7px; }
+  .modal-box:has(.reg-export) .modal-ftr .tb-btn { padding:5px 9px; }
 }
 @media (max-width:440px) {
   .reg-export-grid { grid-template-columns:minmax(0,1fr); }

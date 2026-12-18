@@ -146,46 +146,51 @@ const RegisterVrDirect = (() => {
   function open(){
     App.openModal('VR 바로 내보내기', `
       <div class="reg-export" id="direct-vr-export">
-        <p><strong>FANUC 펜던트 로드 미검증 · 생산 설비 사용 금지</strong><br>
-        백업 파일을 고르지 않고 시뮬레이터의 R 200개 또는 PR 100개 전체를 저장합니다.
-        파일을 로드하면 실제 장비의 해당 레지스터 <b>전체</b>가 교체됩니다. 시뮬레이터의 빈 PR도 파일에서는 빈 상태입니다.</p>
-        <p>관절 PR은 J1–J6, 직교 PR은 XYZWPR를 저장합니다. 직교 CONFIG는 N D B 또는 N U T, 회전수 0만 허용합니다. 코멘트도 저장합니다. R은 16자, PR은 10자까지 영문·숫자·ASCII 기호를 지원합니다. 제한을 벗어나면 잘라내지 않고 저장을 중단합니다.</p>
         <label class="reg-export-inline">저장할 파일 <select data-direct-kind><option value="R">NUMREG.VR · R 200개</option><option value="PR">POSREG.VR · PR 100개</option></select></label>
-        <p data-direct-error role="alert" hidden></p>
+        <p class="reg-export-error" data-direct-error role="alert" hidden></p>
         <div data-direct-result hidden>
           <p data-direct-count></p>
-          <textarea class="modal-code" data-direct-values readonly aria-label="출력 값 미리보기"></textarea>
-          <label class="reg-export-ack"><input type="checkbox" data-direct-ack><span>검증용 장비에만 사용합니다. 해당 종류의 레지스터 전체가 시뮬레이터의 값과 코멘트로 대체되는 점을 확인했습니다.</span></label>
-          <label>저장하려면 TEST 입력 <input data-direct-confirm autocomplete="off" spellcheck="false"></label>
+          <textarea class="modal-code" data-direct-values readonly aria-label="출력값 미리보기"></textarea>
+          <p><strong>로드하면 실제 장비의 해당 레지스터 전체가 교체됩니다.</strong> 기존 값과 코멘트가 바뀌며, 미기록 PR도 빈 상태로 덮어씁니다.</p>
+          <label class="reg-export-ack"><input type="checkbox" data-direct-ack><span>검증용 장비에만 사용하며, 해당 레지스터 전체가 교체된다는 점을 확인했습니다.</span></label>
         </div>
+        <details>
+          <summary>VR 저장 형식과 제한</summary>
+          <p>백업 파일 없이 R 200개 또는 PR 100개 전체를 저장합니다. 관절 PR은 J1–J6, 직교 PR은 XYZWPR로 저장합니다. 직교 CONFIG는 N D B 또는 N U T, 회전수 0만 허용합니다. 코멘트는 R 16자, PR 10자까지 영문·숫자·ASCII 기호를 지원합니다. 제한을 벗어나면 저장하지 않습니다. 모든 펜던트 구성과의 호환을 보장하지 않으며 생산 설비에 사용하지 마세요.</p>
+        </details>
       </div>`, `
-        <button class="tb-btn" id="direct-vr-preview">출력값 미리보기</button>
-        <button class="tb-btn accent-btn" id="direct-vr-save" disabled>VR 저장</button>
-        <button class="tb-btn" onclick="App.closeModal()">닫기</button>`);
+        <button type="button" class="tb-btn accent-btn" id="direct-vr-save" disabled hidden>VR 저장</button>
+        <button type="button" class="tb-btn" onclick="App.closeModal()">닫기</button>`);
     const root=document.getElementById('direct-vr-export'),get=k=>root.querySelector('[data-direct-'+k+']');
     const save=document.getElementById('direct-vr-save');
     let prepared=null;
-    function allowed(){return !!prepared&&get('ack').checked&&get('confirm').value==='TEST';}
-    function reset(){prepared=null;get('ack').checked=false;get('confirm').value='';get('error').hidden=get('result').hidden=true;save.disabled=true;}
-    get('kind').addEventListener('change',reset);
-    for(const k of ['ack','confirm'])get(k).addEventListener('input',()=>{save.disabled=!allowed();});
-    document.getElementById('direct-vr-preview').onclick=()=>{
-      reset();
+    function allowed(){return !!prepared&&get('ack').checked;}
+    function preview(){
+      prepared=null;
+      get('ack').checked=false;
+      get('error').hidden=get('result').hidden=save.hidden=save.disabled=true;
       try{
         const kind=get('kind').value;
         const snapshot=RegisterExport.capture(RobotCtrl,Kinematics.getModel());
         const file=encode(kind,snapshot);
         const fmt=x=>Object.is(x,-0)?'-0':String(x);
-        get('count').textContent=file.name+' · '+file.rows.length+'개 전체 복원';
+        get('count').textContent='출력값 미리보기 · '+file.name+' · '+file.rows.length+'개 전체 복원';
         get('values').value=file.rows.map(x=>{
           const label=x.id+(x.comment?' : '+x.comment:'');
           if(!x.tag)return label+' · 미기록';
           const typed=kind==='PR'?(x.tag===9?' J1–J6 (°)':' XYZWPR '+(x.cfg?'N U T':'N D B')+', 0, 0, 0'):'';
           return label+typed+' = '+x.stored.map(fmt).join(', ')+(x.input.every((v,i)=>Object.is(v,x.stored[i]))?'':' (원래 값: '+x.input.map(fmt).join(', ')+')');
         }).join('\n');
-        prepared=file;get('result').hidden=false;get('result').scrollIntoView({block:'nearest'});
+        get('values').scrollTop=0;
+        get('values').scrollLeft=0;
+        prepared=file;
+        get('result').hidden=save.hidden=false;
       }catch(e){get('error').textContent=e.message;get('error').hidden=false;}
-    };
+    }
+    get('kind').addEventListener('change',preview);
+    get('ack').addEventListener('change',()=>{save.disabled=!allowed();});
+    root.closest('.modal-body').scrollTop=0;
+    preview();
     save.onclick=()=>{
       if(!allowed())return;
       const url=URL.createObjectURL(new Blob([prepared.bytes],{type:'application/octet-stream'}));
