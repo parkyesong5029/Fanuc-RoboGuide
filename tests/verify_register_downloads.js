@@ -1,6 +1,5 @@
 'use strict';
-// Exercise menu entry, preview invalidation, saved bytes and two separate
-// experimental-TP acknowledgements. Never connect to a robot or a network.
+// Exercise the simplified register-only UI, preview and saved bytes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -79,33 +78,16 @@ async function check(browser, entry, width, height) {
     await select('json'); assert(await blocked());
     await preview();
     assert.equal(JSON.parse(await save('.json')).registers.SR[0].value,'=A1+1');
-    await fill('SR',''); await fill('PR','5');
-    await select('ls');
-    await loc('[data-uf]').fill('2'); await loc('[data-ut]').fill('1');
-    await preview(); assert(await blocked());
-    await press('[data-ack]');
-    const ls=(await save('.LS')).toString();
-    assert(ls.includes('PR[5]=P[1]') && ls.includes('R[1]=-0.125'));
-    await select('tp');
+    assert.deepEqual(await loc('[data-format]').locator('option').evaluateAll(opts=>opts.map(o=>o.value)),['csv','json']);
+    await fill('R','201');
     assert(await blocked());
-    const text = await preview();
-    assert.match(text,/PR\[5\]=P\[1\]/);
-    assert.equal(await loc('[data-targets]').innerText(),'R[1], R[2], PR[5]');
-    await press('[data-ack]'); assert(await blocked());
-    await press('[data-target-check]'); assert(!await blocked());
-    const tp = await save('.TP');
-    const decoded = await p.evaluate(a=>FanucTpCodec.tpToLs(new Uint8Array(a)).ls,Array.from(tp));
-    assert.equal(decoded.replace(/\r/g,''),text);
-    await fill('R','3'); assert(await blocked());
     await press('#reg-export-preview');
     await loc('[data-error]').waitFor();
-    assert.match(await loc('[data-error]').textContent(),/정밀도/);
+    assert.match(await loc('[data-error]').textContent(),/범위/);
     assert(await blocked());
-    assert(!(await loc('[data-ack]').isChecked()));
-    assert(!(await loc('[data-target-check]').isChecked()));
     assert.equal(await state(),before);
     assert.deepEqual(faults,[]);
-    console.log('PASS',browser.version(),entry,width+'×'+height,'CSV, JSON, LS, experimental TP, blocked precision loss, readonly state');
+    console.log('PASS',browser.version(),entry,width+'×'+height,'CSV and JSON only, invalid index blocked, readonly state');
   } finally { await p.close(); }
 }
 (async()=>{

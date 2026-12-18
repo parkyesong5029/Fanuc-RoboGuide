@@ -1555,11 +1555,10 @@
       <div id="menubar">
         <div class="menu-item"><span class="v10-ico" data-ico="folder"></span><span>파일</span>
           <div class="menu-dropdown">
-            <div class="menu-action" onclick="App.openExportLS()"><span>선택 프로그램 .LS 보기/저장</span></div>
+            <div class="menu-action" onclick="ExportCenter.open()"><span>내보내기 (TP·LS·VR)</span></div>
             <div class="menu-action" onclick="App.openImportLS()"><span>.LS 프로그램 가져오기</span></div>
             <div class="menu-action" onclick="App.backupLS()"><span>전체 프로그램 .LS 백업</span></div>
             <div class="menu-sep"></div>
-            <div class="menu-action" onclick="App.exportTP()"><span>선택 프로그램 .TP 변환/저장 (실기용)</span></div>
             <div class="menu-action" onclick="App.exportAllTP()"><span>전체 프로그램 .TP 폴더 저장 (USB)</span></div>
             <div class="menu-action" onclick="RegisterVrImport.open()"><span>R·PR VR 가져오기 (USB 백업)</span></div>
             <div class="menu-action" onclick="RegisterExport.open()"><span>R·PR·SR 레지스터 내보내기</span></div>
@@ -2047,7 +2046,7 @@
           <button class="mt-btn primary" onclick="App.restoreBackup()">백업 복원 (.json)</button>
           <button class="mt-btn accent" onclick="App.backupAll()">전체 백업 (.json)</button>
           <button class="mt-btn" onclick="App.openImportLS()">.LS 가져오기</button>
-          <button class="mt-btn" onclick="App.openExportLS()">.LS 내보내기</button>
+          <button class="mt-btn" onclick="ExportCenter.open()">내보내기 (TP·LS·VR)</button>
           <button class="mt-btn" onclick="App.backupLS()">전체 .LS 백업</button>
           <button class="mt-btn" onclick="RegisterVrImport.open()">R·PR VR 가져오기 (USB 백업)</button>
           <button class="mt-btn" onclick="RegisterExport.open()">R·PR·SR 레지스터 내보내기</button>
@@ -12279,7 +12278,7 @@ const App = (() => {
 
   return {
     init, logEvent, hint, keyFeedback, updateChrome, renderCellBrowser, selectProgram, switchInspTab, renderInspector, toggleIO, addWatch, removeWatch, setWatchVal, getWatchList, setWatchList, updateLiveHUD,
-    openModal, closeModal, openExportLS, downloadLS, exportTP, exportAllTP, importTP, openImportLS, doImportLS, backupAll, doBackupAll, backupLS, restoreBackup, doRestoreFromText, printScreen, cyclePower, reloadApp, openHelpModal,
+    openModal, closeModal, openExportLS, exportLS, downloadLS, exportTP, exportAllTP, importTP, openImportLS, doImportLS, backupAll, doBackupAll, backupLS, restoreBackup, doRestoreFromText, printScreen, cyclePower, reloadApp, openHelpModal,
     toggleZoom, toggleOnly, toggleFullscreen, setView, autoScalePendant, scalePendant, toggleCellBrowser, toggleTeachPendant, toggleTPFloat, toggleLabPanel,
     setDeviceMode, setMobileTab, toggleMobileJog, cycleMobileSpeed, applyDeviceLayout, syncMobileAlpha, commitMobileAlpha, cancelMobileAlpha,
     simPlay, simHome, simPause, simStop, resetWorkcell, resetDefaultPrograms, loadSamplePrograms, exportLS, fitLcd, setRobotModel,

@@ -344,7 +344,7 @@ const MobileEdition = (() => {
         ['위치·이벤트','clock',()=>monitor('pos')], ['원점 복귀','home',home]
       ]],
       ['파일 · 시뮬레이션용',[
-        ['LS 가져오기','upload',stopped(()=>App.openImportLS())], ['LS 내보내기','download',()=>App.openExportLS()],
+        ['LS 가져오기','upload',stopped(()=>App.openImportLS())], ['내보내기 (TP·LS·VR)','download',()=>ExportCenter.open()],
         ['TP 가져오기','upload',stopped(()=>App.importTP())], ['TP 내보내기','download',()=>App.exportTP()],
         ['R·PR VR 가져오기 (USB 백업)','upload',()=>RegisterVrImport.open()],
         ['R·PR·SR 레지스터 내보내기','download',()=>RegisterExport.open()],

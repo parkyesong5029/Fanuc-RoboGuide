@@ -611,3 +611,16 @@ body.ui-mobile #mt-op-estop.active { background: #ed342a; }
 .reg-export .reg-export-ack { align-items:flex-start; padding:5px 0; }
 .reg-export .reg-export-ack input { flex-shrink:0; width:20px; height:20px; margin:0 4px 0 0; }
 .reg-export [data-tp-note] strong { color:var(--v10-red); }
+
+
+/* Shared program-and-register export layout, including narrow touch screens. */
+.export-center-formats .reg-export-ack {
+  padding:8px; min-height:36px; align-items:center; cursor:pointer;
+  border:1px solid var(--v10-border); border-radius:4px;
+  background:var(--v10-surface-2);
+}
+.export-center-formats .reg-export-ack:has(input:checked) { border-color:var(--v10-mark); background:var(--v10-selection); }
+.export-center-vr { border:1px solid var(--v10-border); padding:8px; border-radius:4px; }
+.export-center-vr .reg-export-inline { margin-top:6px; }
+#rg-export-center ul { margin:5px 0; padding-inline-start:22px; }
+#rg-export-center textarea { box-sizing:border-box; }

@@ -303,33 +303,14 @@ const RegisterExport = (() => {
           <select data-format>
             <option value="csv">대조표 .csv (R·PR·SR)</option>
             <option value="json">값·설명 보관 .json (R·PR·SR)</option>
-            <option value="ls">검증용 .LS (R·PR)</option>
-            <option value="tp">실험용 .TP · 실기 미검증 (R·PR)</option>
           </select>
         </label>
-        <p data-csv-note>정품 ROBOGUIDE나 R796 없이 표로 확인할 수 있습니다. 펜던트에 로드하는 파일이 아닙니다. UF·UT는 캡처 시점의 설정이며 PR에 고정된 값이 아닙니다. 원문 보관에는 JSON을 사용하세요.</p>
-        <div data-ls-options>
-          <label class="reg-export-inline">프로그램 이름 <input data-name value="RG_DATA" maxlength="8" autocomplete="off" spellcheck="false"></label>
-          <div class="reg-export-grid" data-frames hidden>
-            <label>임시 P의 UF (0–9)<input data-uf inputmode="numeric" maxlength="2" autocomplete="off"></label>
-            <label>임시 P의 UT (1–10)<input data-ut inputmode="numeric" maxlength="2" autocomplete="off"></label>
-          </div>
-          <p data-frame-note hidden>PR은 고정 UF/UT를 저장하지 않습니다. 선택한 PR 모두에 사용할 임시 P의 프레임을 직접 지정하세요. 원본 프레임을 모르면 .json으로 저장하세요. 프레임이 서로 다르면 나눠서 내보내세요. .LS는 실제 컨트롤러의 프레임 설정을 바꾸지 않습니다.</p>
-          <p data-ls-note><strong>실기 호환성 미검증.</strong> .LS 직접 로드에는 R796이 필요합니다. 없으면 같은 구성의 FANUC 정식 컴파일러가 필요합니다.</p>
-          <p data-tp-note hidden><strong>실험용 .TP · 생산 설비 사용 금지</strong><br>정품 컴파일러가 아닌 앱 내장 변환기를 사용합니다. 앱에서 다시 읽어 대조해도 실제 펜던트의 로드·실행 호환성은 보장되지 않습니다. 정밀도 손실이나 변환 경고가 있으면 파일 전체를 차단합니다.</p>
-          <p>값만 변경하는 별도 프로그램이며 설명은 바꾸지 않습니다. PR은 같은 기종·GP1 6축·외부축 없음 조건에서만 검토하세요.</p>
-        </div>
+        <p data-csv-note>레지스터 값과 코멘트를 표로 확인합니다. 펜던트에 로드하는 파일이 아닙니다. UF·UT는 캡처 시점의 설정이며 PR에 고정된 값이 아닙니다. 원문 보관에는 JSON을 사용하세요.</p>
         <p data-json-note hidden>기록용 파일입니다. 펜던트에서 불러오는 .VR 백업이 아니며 기존 .TP 저장과 별개입니다.</p>
         <p class="reg-export-error" data-error role="alert" hidden></p>
         <div data-preview hidden>
           <p data-filename></p>
           <textarea class="modal-code" data-code readonly aria-label="내보낼 파일 미리보기"></textarea>
-          <label class="reg-export-ack" data-target-row hidden><input type="checkbox" data-target-check>
-            <span>생산 설비에서 사용하지 않고 검증에만 쓰며, 덮어쓸 대상이 정확히 다음 번호임을 확인했습니다: <strong data-targets></strong></span>
-          </label>
-          <label class="reg-export-ack" data-ack-row hidden><input type="checkbox" data-ack>
-            <span>실행하면 선택한 번호의 기존 값이 덮어써집니다. 해당 슬롯을 쓰는 태스크가 없는 검증용 제어기에서 백업한 뒤 적용하고, 값과 PR 형식·CONFIG·UF/UT를 대조하기 전에는 운전에 사용하지 않겠습니다.</span>
-          </label>
         </div>
       </div>`, `
       <button class="tb-btn" id="reg-export-preview">미리보기</button>
@@ -341,30 +322,16 @@ const RegisterExport = (() => {
     get('[data-open-vr-direct]').onclick = RegisterVrDirect.open;
     get('[data-open-vr]').onclick = () => RegisterVrExport.open(snapshot);
     const btn = document.getElementById('reg-export-save');
-    const format = get('[data-format]'), ack = get('[data-ack]');
-    const targetCheck = get('[data-target-check]');
+    const format = get('[data-format]');
     let prepared = null;
-
-    function allowed() {
-      return !!prepared && (!prepared.hardware || ack.checked) && (!prepared.targets || targetCheck.checked);
-    }
 
     function fields() { return Object.fromEntries(kinds.map(k => [k, get('[data-bank="' + k + '"]').value])); }
     function setVisibility() {
-      const hardware = format.value === 'ls' || format.value === 'tp';
-      get('[data-ls-note]').hidden = format.value !== 'ls';
-      get('[data-tp-note]').hidden = format.value !== 'tp';
-      const frames = hardware && fields().PR.trim() !== '';
-      get('[data-ls-options]').hidden = !hardware;
       get('[data-json-note]').hidden = format.value !== 'json';
       get('[data-csv-note]').hidden = format.value !== 'csv';
-      get('[data-quick]').hidden = hardware;
-      get('[data-frames]').hidden = !frames;
-      get('[data-frame-note]').hidden = !frames;
     }
     function invalidate() {
       prepared = null;
-      ack.checked = targetCheck.checked = false;
       btn.disabled = true;
       get('[data-preview]').hidden = true;
       get('[data-error]').hidden = true;
@@ -380,8 +347,7 @@ const RegisterExport = (() => {
       get('[data-values]').textContent = lines.join('\n') || '데이터 없음';
     }
     root.addEventListener('input', event => {
-      if (event.target === ack || event.target === targetCheck) { btn.disabled = !allowed(); return; }
-      if (event.target.matches('[data-bank],[data-name],[data-uf],[data-ut],[data-format]')) invalidate();
+      if (event.target.matches('[data-bank],[data-format]')) invalidate();
     });
     get('[data-quick]').addEventListener('click', event => {
       const key = event.target.dataset.all;
@@ -405,21 +371,12 @@ const RegisterExport = (() => {
     document.getElementById('reg-export-preview').onclick = () => {
       invalidate();
       try {
-        const f = fields();
-        const file = ({csv, json, ls, tp: experimentalTp})[format.value](snapshot, f, get('[data-name]').value, {
-          uf: get('[data-uf]').value, ut: get('[data-ut]').value
-        });
-        const hardware = format.value === 'ls' || format.value === 'tp';
-        get('[data-filename]').textContent = file.name + (file.count ? ' · ' + file.count + (hardware ? '개 수정 명령' : '개 대조') : '') +
-          (file.targets ? ' · 실험용 TP를 앱에서 다시 읽은 내용 (실기 미검증)' : '') +
-          (file.hasC ? ' · 직교 PR: 대상에서 UF:F / UT:F 및 CONFIG 대조 필수' : '');
+        const file = ({csv,json})[format.value](snapshot,fields());
+        get('[data-filename]').textContent = file.name + (file.count ? ' · ' + file.count + '개 대조' : '');
         get('[data-code]').value = file.preview || file.content;
         get('[data-preview]').hidden = false;
-        get('[data-ack-row]').hidden = !hardware;
-        get('[data-target-row]').hidden = !file.targets;
-        get('[data-targets]').textContent = file.targets?.join(', ') || '';
-        prepared = { ...file, hardware };
-        btn.disabled = prepared.hardware;
+        prepared = file;
+        btn.disabled = false;
         get('[data-preview]').scrollIntoView({ block: 'nearest' });
       } catch (error) {
         const tip = get('[data-error]');
@@ -429,7 +386,7 @@ const RegisterExport = (() => {
       }
     };
     btn.onclick = () => {
-      if (!allowed()) return;
+      if (!prepared) return;
       const url = URL.createObjectURL(new Blob([prepared.content], { type: prepared.mime }));
       const link = document.createElement('a');
       link.href = url; link.download = prepared.name;
