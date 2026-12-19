@@ -16,6 +16,7 @@ function createWindow() {
     icon: path.join(__dirname, 'assets', 'icon.png'),
     backgroundColor: '#0f141b',
     webPreferences: {
+      ...(isSmoke ? { partition: 'roboguide-smoke' } : {}),
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -43,18 +44,25 @@ function createWindow() {
           (function() {
             const report = {};
             report.hasThree = typeof THREE !== 'undefined' && THREE.REVISION;
-            report.hasV10 = !!(window.V10Shell && window.ProcessPlugins && window.VisionSim && window.PathTools && window.ZdtMonitor && window.DeployWizard);
+            report.hasV10 = !!(window.V10Shell && window.PathTools && window.PlcSim && window.TP);
             report.hasBridge = !!(window.ElectronBridge && window.ElectronBridge.isDesktop);
             report.canvasCount = document.querySelectorAll('#canvas-container canvas').length;
-            // Exercise all 6 ribbon tabs + drawers + dark/light theme
-            ['home','plugins','vision','path','zdt','deploy'].forEach(t => V10Shell.switchTab(t));
-            ProcessPlugins.open('weld');
-            ProcessPlugins.generateProgram('weld');
-            VisionSim.open('2d');
-            VisionSim.snap2D();
-            PathTools.open('motionpro');
-            ZdtMonitor.open('dcs');
-            DeployWizard.open(2);
+            V10Shell.switchTab('path');
+            PathTools.open();
+            report.path = V10Shell.getActiveDrawer() === 'path';
+            V10Shell.closeAllDrawers();
+            V10Shell.switchTab('home');
+            V10Shell.openQuickDrop();
+            report.assets = document.querySelectorAll('[data-qasset]').length;
+            V10Shell.openWorkcellEditor();
+            report.workcell = App.isWorkcellEditorOpen();
+            V10Shell.openPlc();
+            report.plc = PlcSim.isOpen();
+            V10Shell.closeAllDrawers();
+            TP.handleKey('DISP');
+            TP.handleNum('3');
+            report.panes = document.querySelectorAll('#ls-main .pn').length;
+            report.renderCalls = Scene3D.getInternals().renderer.info.render.calls;
             V10Shell.toggleTheme();
             report.lightThemeActive = document.body.classList.contains('theme-light');
             V10Shell.toggleTheme();
@@ -68,7 +76,9 @@ function createWindow() {
           app.exit(1);
           return;
         }
-        if (!res.hasThree || !res.hasV10 || !res.hasBridge || !res.lightThemeActive || res.svgIconCount < 15) {
+        if (!res.hasThree || !res.hasV10 || !res.hasBridge || !res.lightThemeActive || res.svgIconCount < 15 ||
+            !res.path || !res.workcell || !res.plc || res.assets < 6 || res.panes !== 3 ||
+            res.canvasCount !== 1 || !res.renderCalls) {
           console.error('SMOKE_ASSERT_FAIL:', JSON.stringify(res));
           app.exit(1);
           return;

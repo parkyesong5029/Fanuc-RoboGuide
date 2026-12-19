@@ -72,12 +72,20 @@ async function verifyBottom(page,mode,cdp) {
     }
   } else if (mode==='mouse') {
     await page.mouse.move(x,port.y+port.height/2);
-    // Each wheel is asynchronous; let the browser commit the scroll before
-    // inspecting its position, especially while entering TP fullscreen.
+    // Let Chromium update the fullscreen input surface after the mouse move.
+    // Confirm the wheel will land on the keypad before testing native scroll.
+    await settle(page);
+    assert(await page.evaluate(([x,y]) => document.getElementById('tp-scroll')
+      .contains(document.elementFromPoint(x,y)), [x,port.y+port.height/2]));
+    // Distinguish native wheel delivery from automatic scrolling on focus.
+    const wheelCount = () => page.evaluate(() => window.keypadWheels);
+    const prior = await wheelCount();
+    const needsWheel = !await end();
     for (let i=0;i<5 && !await end();i++) {
       await page.mouse.wheel(0,400);
       await settle(page);
     }
+    if (needsWheel) await page.waitForFunction(n => window.keypadWheels > n, prior);
   } else {
     for (let i=0;i<2 && !await end();i++) {
       await page.locator('#tp-jump').tap();
@@ -152,9 +160,29 @@ async function touchFlows(page,cdp) {
   }
 }
 async function mouseFlows(page) {
+  await page.addInitScript(() => {
+    window.keypadWheels = 0;
+    window.addEventListener('wheel', event => {
+      if (event.isTrusted && event.target.closest('#tp-scroll')) window.keypadWheels++;
+    }, {passive:true, capture:true});
+  });
   await page.goto(pathToFileURL(desktop).href);
   await waitReady(page);
   await geometry(page);
+  for (const [button, state, initial] of [['#hw-tp-switch','tpEnabled',true], ['#hw-estop','eStop',false]]) {
+    for (const expected of [!initial, initial]) {
+      await page.locator(button).click();
+      assert.equal(await page.evaluate(key => RobotCtrl.state[key], state),expected);
+      assert.equal(await page.locator(button).getAttribute('aria-pressed'),String(expected));
+    }
+  }
+  await page.locator('#chk-auto-deadman').uncheck();
+  for (const position of ['MID','FULL','OFF']) {
+    await page.locator('#hw-deadman').click();
+    assert.equal(await page.evaluate(() => RobotCtrl.state.deadman),position);
+  }
+  await page.locator('#chk-auto-deadman').check();
+  await page.locator('[data-key="RESET"]').click();
   const divider = page.locator('#tp-splitter');
   const first = await percent(page);
   await resize(page,'#tp-splitter',-150);

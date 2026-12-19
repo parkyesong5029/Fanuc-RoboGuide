@@ -157,6 +157,7 @@ const V10Shell = (() => {
     drawerRenderer = null;
     const drw = document.getElementById('v10-drawer');
     if (drw) drw.classList.remove('open');
+    document.getElementById('tb-quickdrop')?.classList.remove('active');
     if (typeof App !== 'undefined' && App.isWorkcellEditorOpen && App.isWorkcellEditorOpen()) App.toggleWorkcellEditor(false);
     if (typeof PlcSim !== 'undefined' && PlcSim.isOpen && PlcSim.isOpen()) PlcSim.toggle(false);
     if (typeof Scene3D !== 'undefined' && Scene3D.setSurfacePickCallback) Scene3D.setSurfacePickCallback(null);
@@ -187,7 +188,9 @@ const V10Shell = (() => {
     const bEl = document.getElementById('v10-drw-badge');
     const iEl = document.getElementById('v10-drw-ico');
     if (tEl && title) tEl.textContent = title;
-    if (bEl && badge) bEl.textContent = badge;
+    if (bEl) bEl.textContent = badge || '';
+    drw.dataset.drawer = id;
+    document.getElementById('tb-quickdrop')?.classList.toggle('active', id === 'quickdrop');
     if (iEl && icoName) iEl.innerHTML = V10Icons.svg(icoName, 16);
     if (activeDrawer === id && drw.classList.contains('open')) {
       if (typeof renderFn === 'function') { drawerRenderer = renderFn; renderDrawer(); }
@@ -309,12 +312,13 @@ const V10Shell = (() => {
       RobotCtrl.save();
       App.renderCellBrowser();
       App.logEvent(`빠른 배치 — 워크 추가: ${p.id} (${x}, ${y})`);
+      showPlacement(p, true);
       App.hint(`${p.id} 워크피스를 (${x}, ${y})에 배치했습니다.`);
       return;
     }
     const obj = Object.assign({
       id: 'obj_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-      name: `${a.name}_${RobotCtrl.workcell.objects.length + 1}`,
+      asset: a.kind, name: `${a.name}_${RobotCtrl.workcell.objects.length + 1}`,
       x, y, zBase: fz, w: 200, d: 200, h: 400, dia: 160, rx: 0, ry: 0, rz: 0, opacity: 1, visible: true
     }, a.spec);
     RobotCtrl.workcell.objects.push(obj);
@@ -323,33 +327,71 @@ const V10Shell = (() => {
     RobotCtrl.save();
     App.renderCellBrowser();
     App.logEvent(`빠른 배치 — 설비 추가: ${obj.name} (${x}, ${y})`);
+    showPlacement(obj, false);
     App.hint(`${obj.name} 배치 완료 — 더블클릭하면 치수/위치를 정밀 편집할 수 있습니다.`);
   }
 
+  // Compact isometric silhouettes keep the shelf legible without extra WebGL scenes.
+  const ASSET_ICONS = {
+    table: `<path fill="#637685" d="M8 17v17l3 1V18m16 5v18l3-1V23m16-9v18l3-1V12M11 29l16 6v-3l-16-6m19 9 16-8v-3l-16 8"/>
+      <path fill="#b5c4d0" d="m4 14 22-9 26 8-23 10z"/><path fill="#688199" d="m4 14 25 9 23-10v4L29 27 4 18z"/>`,
+    conveyor: `<path fill="#7590a8" d="M8 21v11l3 1V22m11 4v14l3-1V25m21-11v14l3-1V12"/>
+      <path fill="#576773" d="M3 20 34 5l18 6-31 16z"/><path stroke="#a5b5c2" d="M6 20 35 6m-15 19 29-14"/>
+      <path fill="#95aabd" d="m3 20 18 7 31-16v5L21 32 3 25z"/><path fill="#405163" d="m3 20 18 7v5L3 25z"/><circle cx="25" cy="28" r="1.5" fill="#2d3843"/>`,
+    fence: `<path d="M8 12 48 5v26L8 38z" fill="#374551"/><path d="m9 18 39-7M9 24l39-7M9 30l39-7M15 11v26m6-27v26m6-27v26m6-27v26m6-27v26" stroke="#9ca9b4" stroke-width=".7"/>
+      <path stroke="#e6ac2e" stroke-width="2.8" d="M8 40V8m40 25V2M8 12l40-7M8 37l40-7"/>`,
+    pallet: `<path fill="#946540" d="m4 20 26-11 22 8v10L26 38 4 30z"/>
+      <path fill="#443127" d="m8 25 5 2v4l-5-2zm9 3 5 2v4l-5-2zm13 2 6-3v4l-6 3zm11-5 7-3v4l-7 3z"/>
+      <path fill="#d6a577" d="m4 20 26-11 22 8-26 11z"/><path d="m10 22 26-11m-20 13 26-11m-20 13 26-11"/>`,
+    pillar: `<path d="m14 34 14-6 14 6-14 6z" fill="#8799a7"/><path fill="#e99c39" d="M19 8v25c0 6 18 6 18 0V8z"/>
+      <path fill="#31383e" d="M19 15c0 6 18 6 18 0v6c0 6-18 6-18 0z"/><ellipse cx="28" cy="8" rx="9" ry="4" fill="#fac570"/>`,
+    workbox: `<path fill="#e99b34" d="m11 13 17 7 17-7v18l-17 7-17-7z"/><path fill="#b77020" d="m28 20 17-7v18l-17 7z"/><path fill="#ffd580" d="m11 13 17-7 17 7-17 7z"/>`
+  };
+
+  function showPlacement(item, isPart) {
+    const status = document.getElementById('quick-result');
+    if (!status || activeDrawer !== 'quickdrop') return;
+    status.hidden = false;
+    status.parentElement.scrollTop = 0;
+    status.querySelector('strong').textContent = (isPart ? item.id : item.name) + ' 배치 완료';
+    status.querySelector('samp').textContent = `X ${item.x}   Y ${item.y}   Z ${item.zBase} mm`;
+    status.querySelector('button').onclick = () => {
+      closeAllDrawers();
+      if (isPart) {
+        App.openWorkcellTab('parts');
+        App.wcSelectPart(RobotCtrl.workcell.parts.indexOf(item));
+      } else App.onSelect3DObject(item.id, true);
+    };
+  }
+
   function openQuickDrop() {
-    openDrawer('quickdrop', '빠른 셀 배치 라이브러리', 'DRAG & DROP', 'plus', (body) => {
+    if (activeDrawer === 'quickdrop') { closeAllDrawers(); return; }
+    openDrawer('quickdrop', '빠른 배치', '', 'plus', body => {
       body.innerHTML = `
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>설비 · 장애물 · 워크 즉시 배치</span></div>
-          <div class="v10-muted">항목을 클릭하거나 3D 화면으로 드래그앤드롭하면 즉시 워크셀에 배치됩니다. 배치된 설비를 3D 화면에서 더블클릭하면 mm 단위 정밀 편집이 열립니다.</div>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            ${QUICK_ASSETS.map(a => `
-              <div class="v10-check-item" draggable="true" data-qasset="${a.kind}" style="align-items:center;justify-content:space-between;cursor:grab;">
-                <div>
-                  <div style="font-weight:700;">${a.name}</div>
-                  <div class="v10-muted">${a.desc}</div>
-                </div>
-                <button class="v10-btn primary" onclick="V10Shell.quickDropAsset('${a.kind}')">배치</button>
-              </div>
-            `).join('')}
-          </div>
+        <div id="quick-result" role="status" hidden>
+          <div><strong></strong><samp></samp></div>
+          <button class="wc-mini-btn">위치 편집</button>
         </div>
-        <div class="v10-card">
-          <div class="v10-card-hdr"><span>고급 치수 · 3D CAD 임포트</span></div>
-          <button class="v10-btn" onclick="V10Shell.openWorkcellEditor()">워크셀 · 3D CAD 편집기 열기</button>
+        <p class="panel-help">항목을 누르면 로봇 앞에 추가합니다.<span class="quick-drag"> 원하는 위치에 놓으려면 3D 화면으로 끌어다 놓으세요.</span></p>
+        <div class="quick-heading">설비와 워크 <span>가로 × 세로 × 높이 (mm)</span></div>
+        <div class="quick-list">
+          ${QUICK_ASSETS.map(a => {
+            const spec = a.spec;
+            const size = spec ? (spec.dia ? `Ø${spec.dia} × ${spec.h}` : `${spec.w} × ${spec.d} × ${spec.h}`) : '60 × 60 × 60';
+            return `<button type="button" draggable="true" data-qasset="${a.kind}" title="${a.desc}">
+              <svg width="50" height="41" viewBox="0 0 56 44" stroke="#34414d" stroke-width="1" stroke-linejoin="round" aria-hidden="true">${ASSET_ICONS[a.kind]}</svg>
+              <span><strong>${a.name}</strong><samp>${size}${a.isPart ? ' · 파지 가능' : ''}</samp></span>
+              <span class="quick-add">${V10Icons.svg('plus',13)}배치</span>
+            </button>`;
+          }).join('')}
         </div>
-      `;
+        <div class="quick-links">
+          <button class="wc-mini-btn" onclick="V10Shell.closeAllDrawers();App.openWorkcellTab('objects')">${V10Icons.svg('pen')} 설비 편집</button>
+          <button class="wc-mini-btn" onclick="V10Shell.closeAllDrawers();App.openWorkcellTab('cad');App.wcStartNew()">${V10Icons.svg('upload')} CAD 가져오기</button>
+        </div>`;
+      body.scrollTop = 0;
       body.querySelectorAll('[data-qasset]').forEach(el => {
+        el.addEventListener('click', () => quickDropAsset(el.dataset.qasset));
         el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/v10-asset', el.dataset.qasset); });
       });
     });
@@ -445,7 +487,7 @@ const V10Shell = (() => {
           const rc = new THREE.Raycaster();
           rc.setFromCamera(ndc, internals.camera);
           const hit = new THREE.Vector3();
-          const fz = (RobotCtrl.workcell && RobotCtrl.workcell.floorZ != null) ? RobotCtrl.workcell.floorZ : -400;
+          const fz = kind === 'workbox' ? 106 : (RobotCtrl.workcell.floorZ ?? Kinematics.getModel().floorZ ?? -400);
           if (rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(fz / 1000)), hit)) {
             const loc = internals.worldGroup.worldToLocal(hit.clone());
             dropXY = { x: Math.max(-1800, Math.min(1800, loc.x * 1000)), y: Math.max(-1800, Math.min(1800, loc.y * 1000)) };

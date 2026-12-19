@@ -10,7 +10,11 @@ const html = fs.readFileSync(HTML_PATH, 'utf8');
 // 1. Offline & structural checks
 assert(!/<script[^>]+src\s*=\s*["']https?:/i.test(html), 'External HTTP script found');
 assert(html.includes('FANUC ROBOGUIDE V10 Studio'), 'Missing V10 title');
-assert(html.includes('V10Shell') && html.includes('ProcessPlugins') && html.includes('VisionSim') && html.includes('PathTools') && html.includes('ZdtMonitor') && html.includes('DeployWizard'), 'Missing V10 modules');
+const modules = [
+  'Kinematics', 'Scene3D', 'RobotCtrl', 'TP', 'App', 'PlcSim', 'FanucTpCodec', 'LSParser',
+  'V10Icons', 'V10Shell', 'PathTools', 'PendantLayout', 'WorkcellGeometry', 'buildRobotCastings',
+  'RegisterExport', 'RegisterVrDirect', 'RegisterVrImport', 'RegisterVrExport', 'ExportCenter'
+];
 
 // 2. Extract and syntax-check all script blocks
 const scriptRe = /<script[^>]*>([\s\S]*?)<\/script>/gi;
@@ -41,7 +45,7 @@ function makeStubEl(id = '') {
     addEventListener: () => {}, removeEventListener: () => {},
     appendChild: c => { children.push(c); return c; },
     remove: () => {},
-    querySelector: () => null,
+    querySelector: selector => /^#[\w-]+$/.test(selector) ? getEl(selector.slice(1)) : null,
     querySelectorAll: () => [],
     setAttribute: () => {},
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600 }),
@@ -82,7 +86,7 @@ const sandbox = {
     body: makeStubEl('body'),
     documentElement: makeStubEl('html'),
     getElementById: getEl,
-    querySelector: () => makeStubEl('q'),
+    querySelector: selector => selector === '#plc-ladder .plc-ldr' ? getEl('ladderRows') : null,
     querySelectorAll: () => [],
     createElement: tag => makeStubEl(tag),
     addEventListener: () => {}
@@ -104,7 +108,8 @@ vm.runInContext(scripts[0], ctx);
 const mainScript = scripts[1].replace("window.addEventListener('DOMContentLoaded', () => App.init());", '');
 vm.runInContext(mainScript, ctx);
 // Expose const globals inside VM
-vm.runInContext('Object.assign(window, { Kinematics, Scene3D, RobotCtrl, TP, App, Lab, PlcSim, FanucTpCodec, LSParser, V10Icons, V10Shell, ProcessPlugins, VisionSim, PathTools, ZdtMonitor, DeployWizard });', ctx);
+vm.runInContext(`Object.assign(window, { ${modules.join(', ')} });`, ctx);
+for (const name of modules) assert(sandbox[name], `Missing V10 module: ${name}`);
 
 // Stub Scene3D methods that require WebGL so we can test all pure simulation/codegen/codec paths in Node
 vm.runInContext(`
@@ -118,117 +123,159 @@ vm.runInContext(`
   Scene3D.clearTrace = () => {};
   Scene3D.resetParts = () => {};
   Scene3D.selectObject = () => {};
+  Scene3D.selectCad = () => {};
+  Scene3D.showDimGuide = () => {};
   Scene3D.setSurfacePickCallback = () => {};
-  Scene3D.getObjAABB = (o) => ({ minX: o.x - (o.w||100)/2, maxX: o.x + (o.w||100)/2, minY: o.y - (o.d||100)/2, maxY: o.y + (o.d||100)/2, minZ: o.zBase||0, maxZ: (o.zBase||0)+(o.h||100), cx: o.x, cy: o.y, cz: (o.zBase||0)+(o.h||100)/2 });
   const _testWG = new THREE.Group();
   Scene3D.getInternals = () => ({ worldGroup: _testWG, disposeGroup: g => { while (g && g.children && g.children.length) g.remove(g.children[0]); }, makeLabelTexture: () => null, camState: { yaw:0, pitch:0, dist:2, target: new THREE.Vector3() }, updateCamera: () => {} });
   RobotCtrl.factoryReset(true);
 `, ctx);
 
-// TEST A: Record V9 default PR[10] & PR[11] and custom workcell count before V10 operations
-const pr10Before = JSON.stringify(sandbox.RobotCtrl.pregs[10]);
-const pr11Before = JSON.stringify(sandbox.RobotCtrl.pregs[11]);
-const wcCountBefore = sandbox.RobotCtrl.workcell.objects.length;
+// TEST A: changing panels must update the drawer and preserve the workcell.
+const { RobotCtrl: RC, App, Kinematics: K, PathTools, V10Shell: shell, PlcSim: plc, TP,
+  FanucTpCodec, LSParser, Scene3D, THREE } = sandbox;
+const initialCell = JSON.stringify(RC.workcell);
+const initialPositions = JSON.stringify(RC.pregs);
+assert.strictEqual(shell.escHtml('IF R[1]<>0 & "A"'), 'IF R[1]&lt;&gt;0 &amp; &quot;A&quot;');
+shell.openQuickDrop();
+assert.strictEqual(shell.getActiveDrawer(), 'quickdrop');
+assert.strictEqual(getEl('v10-drw-title').textContent, '빠른 배치');
+for (const kind of ['table', 'fence', 'conveyor', 'pillar', 'pallet', 'workbox']) {
+  assert(getEl('v10-drw-body').innerHTML.includes('data-qasset="' + kind + '"'), 'Missing asset ' + kind);
+}
+PathTools.open();
+assert.strictEqual(shell.getActiveDrawer(), 'path');
+assert.match(getEl('v10-drw-title').textContent, /CAD-to-Path/);
+shell.openWorkcellEditor();
+assert.strictEqual(shell.getActiveDrawer(), null);
+assert(App.isWorkcellEditorOpen());
+App.openWorkcellTab('cad');
+assert.match(getEl('wc-body').innerHTML, /wcTriggerCadUpload/);
+shell.openPlc();
+assert(!App.isWorkcellEditorOpen() && plc.isOpen());
+plc.setMonitor(true);
+assert.match(getEl('ladderRows').innerHTML, /MOV K11 D0/);
+plc.setMonitor(false);
+shell.closeAllDrawers();
+assert(!plc.isOpen());
+assert.strictEqual(JSON.stringify(RC.workcell), initialCell, 'Panel switch changed workcell data');
 
-// TEST B: Switching plugins must NOT overwrite workcell
-sandbox.ProcessPlugins.open('weld');
-sandbox.ProcessPlugins.open('pallet');
-sandbox.ProcessPlugins.open('paint');
-assert.strictEqual(sandbox.RobotCtrl.workcell.objects.length, wcCountBefore, 'Plugin open unexpectedly modified workcell objects!');
+// TEST B: generate an edge path using actual Three.js bounds, including standoff.
+const table = RC.workcell.objects.find(o => o.id === 'obj_table');
+const edges = PathTools.autoExtractObjectEdges(table.id);
+assert.strictEqual(edges.length, 5);
+assert.deepStrictEqual(edges[0], edges[4]);
+assert.strictEqual(new Set(edges.map(p => p.x + ',' + p.y)).size, 4);
+assert(edges.every(p => p.z === table.zBase + table.h));
+PathTools.setCadCfg('standoff', 12);
+const cad = PathTools.generateCadPathProg();
+assert.strictEqual(cad.name, 'CAD_PATH');
+assert.strictEqual(cad.points[1].z, edges[0].z + 12 + 110);
+edges.forEach(({x, y, z}, i) => {
+  const p = cad.points[i + 2];
+  assert.deepStrictEqual([p.x, p.y, p.z], [x, y, z + 12]);
+});
+const preview = Scene3D.getInternals().worldGroup.children[0];
+assert.strictEqual(preview.children.filter(line => line.isLine).length, 6);
+PathTools.toggleMotionPreview(false);
+assert.strictEqual(preview.children.length, 0);
+PathTools.toggleMotionPreview(true);
+assert.strictEqual(preview.children.length, 6);
+assert.strictEqual(JSON.stringify(RC.pregs), initialPositions, 'CAD path modified position registers');
 
-// TEST C: Generate ALL 6 Process Plugin TP programs + 2 Vision TP programs + CAD-to-Path TP program
-// and verify 100% pass RobotCtrl.validateProgram() AND FanucTpCodec.lsToTp() -> tpToLs() round-trip!
-const pluginIds = ['handling', 'weld', 'spot', 'pallet', 'paint', 'chamfer'];
-const generatedNames = [];
-for (const pid of pluginIds) {
-  const res = sandbox.ProcessPlugins.generateProgram(pid);
-  assert(res && res.name && res.lineCount > 3, `Failed to generate ${pid} program`);
-  generatedNames.push(res.name);
+// TEST C: validate every sample and generated program before and after LS -> TP -> LS.
+const names = Object.keys(RC.programs);
+for (const name of ['MAIN', 'JOB_HOME', 'JOB_01', 'JOB_02', 'JOB_03', 'GRIPPER_ON', 'GRIPPER_OFF',
+  'CIRCLE_ARC', 'SQUARE_TRACE', 'CAD_PATH']) assert(names.includes(name), 'Missing program ' + name);
+for (const name of names) {
+  const prog = RC.programs[name];
+  assert.strictEqual(RC.validateProgram(prog), null, name + ' failed validation');
+  const { bytes } = FanucTpCodec.lsToTp(App.exportLS(name));
+  assert(bytes.length > (prog.lines.length ? 80 : 64), name + ' produced a truncated TP file');
+  const { ls } = FanucTpCodec.tpToLs(bytes);
+  assert.strictEqual(ls.split(/\r?\n/)[0].replace(/\s+/g, ' '), '/PROG ' + name);
+  const parsed = LSParser.parse(ls);
+  assert(parsed.ok, parsed.error);
+  assert.strictEqual(RC.validateProgram(parsed.prog), null, name + ' failed after round trip');
+  assert.strictEqual(parsed.prog.lines.length, prog.lines.length, name + ' lost instructions');
+  assert.deepStrictEqual(Object.keys(parsed.prog.points), Object.keys(prog.points), name + ' lost positions');
+  if (name === cad.name) {
+    const moves = parsed.prog.lines.filter(l => l.t === 'MOVE');
+    assert.deepStrictEqual(Array.from(moves, l => l.mt + l.pos.i), ['J1','L2','L3','L4','L5','L6','L1']);
+    for (const id of Object.keys(cad.points)) {
+      const p = parsed.prog.points[id], q = cad.points[id];
+      assert.deepStrictEqual([p.x, p.y, p.z], [q.x, q.y, q.z]);
+    }
+  }
 }
 
-// VisionSim 2D & 3DV
-sandbox.VisionSim.snap2D();
-const vr2dProg = sandbox.VisionSim.generate2DPickProg();
-generatedNames.push(vr2dProg.name);
-sandbox.VisionSim.setupBin3DV();
-sandbox.VisionSim.scan3DV();
-const vr3dProg = sandbox.VisionSim.generateBinPickProg();
-generatedNames.push(vr3dProg.name);
+// TEST D: a 35-degree Offset,PR[] rotates the target before translating it.
+const offset = {init:true, rep:'C', x:30, y:-20, z:7, w:0, p:0, r:35};
+const before = RC.pregs[50];
+RC.pregs[50] = offset;
+const target = RC.pointWorldT(cad, {k:'P', i:2}, {opts:[{k:'OFFSET_PR', i:50}]}, false);
+assert(target.T, 'Position register offset could not be resolved');
+const a = offset.r * Math.PI / 180, p = cad.points[2];
+const expected = [p.x * Math.cos(a) - p.y * Math.sin(a) + offset.x,
+  p.x * Math.sin(a) + p.y * Math.cos(a) + offset.y, p.z + offset.z];
+assert(Math.hypot(...expected.map((v,i) => v - target.T.p[i])) < 0.2, 'Rotated offset missed its target');
+RC.pregs[50] = before;
 
-// Verify PR[10] & PR[11] untouched, while PR[50], PR[51] & R[50] written!
-assert.strictEqual(JSON.stringify(sandbox.RobotCtrl.pregs[10]), pr10Before, 'VisionSim clobbered V9 PR[10]!');
-assert.strictEqual(JSON.stringify(sandbox.RobotCtrl.pregs[11]), pr11Before, 'VisionSim clobbered V9 PR[11]!');
-assert.strictEqual(sandbox.RobotCtrl.pregs[50].init, true, 'PR[50] should be initialized by VisionSim 2D');
-assert.strictEqual(sandbox.RobotCtrl.pregs[51].init, true, 'PR[51] should be initialized by VisionSim 3DV');
-assert.strictEqual(sandbox.RobotCtrl.regs[50].v, 1, 'R[50] should be set to 1 by VisionSim 2D');
-
-// CAD-to-Path
-sandbox.PathTools.autoExtractObjectEdges();
-const cadProg = sandbox.PathTools.generateCadPathProg();
-generatedNames.push(cadProg.name);
-
-// Validate + Compile EVERY generated program to real .TP binary and decompile back!
-for (const nm of generatedNames) {
-  const prog = sandbox.RobotCtrl.programs[nm];
-  const vErr = sandbox.RobotCtrl.validateProgram(prog);
-  assert.strictEqual(vErr, null, `validateProgram failed for ${nm}: ${vErr && vErr.msg}`);
-  const ls = sandbox.App.exportLS(nm);
-  const { bytes } = sandbox.FanucTpCodec.lsToTp(ls);
-  assert(bytes && bytes.length > 80, `${nm}.TP compiled size too small`);
-  const { ls: roundTrip } = sandbox.FanucTpCodec.tpToLs(bytes);
-  assert(roundTrip.includes(`/PROG  ${nm}`) || roundTrip.includes(`/PROG ${nm}`), `${nm} round-trip header missing`);
+// TEST E: each casting must attach to all six joints and the fixed base.
+// Check both the home pose and a point well outside each model's workspace.
+const initialModel = K.getModel();
+for (const id of ['M20ID_35', 'M20IB_25', 'LRMATE_200ID_7L', 'LRMATE_200ID_7L_INV',
+  'LRMATE_200ID_7L_WALL', 'ARCMATE_120ID_35']) assert(K.MODELS[id], 'Missing robot model ' + id);
+for (const model of Object.values(K.MODELS)) {
+  K.setModel(model.id);
+  const links = Array.from({length:7}, () => new THREE.Group());
+  sandbox.buildRobotCastings(model, links);
+  for (const [axis, link] of links.entries()) {
+    const bounds = new THREE.Box3().setFromObject(link);
+    assert(!bounds.isEmpty() && [...bounds.min.toArray(), ...bounds.max.toArray()].every(Number.isFinite),
+      model.id + ' missing or invalid link ' + axis);
+  }
+  const pose = K.fk(model.homeJoints);
+  const home = K.ik(pose.pos, pose.wpr, model.homeJoints);
+  assert(home.ok && home.joints.every((j, i) => Math.abs(j - model.homeJoints[i]) < 0.001),
+    model.id + ' FK/IK home mismatch');
+  const far = K.ik({x:5000, y:0, z:0}, pose.wpr, model.homeJoints);
+  assert(!far.ok && far.error.startsWith('MOTN-018'), model.id + ' failed reach check');
 }
+K.setModel(initialModel.id);
 
-// TEST D: MotionPRO reduces estimated cycle time & reverts cleanly
-sandbox.RobotCtrl.setSelProg('HANDLING_DEMO');
-const mpBeforeLines = JSON.stringify(sandbox.RobotCtrl.programs['HANDLING_DEMO'].lines);
-const mpRes = sandbox.PathTools.analyzeMotionPro('standard');
-assert(mpRes && mpRes.afterSec < mpRes.beforeSec && mpRes.pct > 0, `MotionPRO failed to reduce cycle time: ${JSON.stringify(mpRes)}`);
-assert.strictEqual(sandbox.PathTools.applyMotionPro(), true);
-assert.strictEqual(sandbox.PathTools.revertMotionPro(), true);
-assert.strictEqual(JSON.stringify(sandbox.RobotCtrl.programs['HANDLING_DEMO'].lines), mpBeforeLines, 'MotionPRO revert mismatch');
+// TEST F: switching tools replaces the torch dimensions, keeping the original TCP.
+const tool = JSON.stringify(RC.tool());
+App.wcSetGripType('torch');
+assert.strictEqual(RC.workcell.gripper.type, 'torch');
+App.wcSetGripType('parallel2');
+const grip = RC.workcell.gripper;
+assert.deepStrictEqual([grip.type, grip.length, grip.width, grip.depth], ['parallel2',145,84,48]);
+assert.strictEqual(JSON.stringify(RC.tool()), tool, 'Changing visual gripper modified UTOOL');
 
-// TEST E: Reach Check detects unreachable point
-sandbox.RobotCtrl.programs['HANDLING_DEMO'].points[99] = { uf: 0, ut: 1, rep: 'C', x: 5000, y: 0, z: 0, w: 180, p: 0, r: 0, cfg: 'N U T, 0, 0, 0' };
-const reach = sandbox.PathTools.runReachCheck();
-const p99 = reach.find(r => r.id === 99);
-assert(p99 && p99.status === 'FAIL', 'Reach Check failed to flag out-of-reach P[99]');
-delete sandbox.RobotCtrl.programs['HANDLING_DEMO'].points[99];
+// TEST G: PLC command, acknowledgement and stop must reach the robot registers.
+plc.setLink(true);
+plc.toggleM100(true);
+assert.strictEqual(RC.io.DI[1], 1);
+assert.strictEqual(RC.regs[160].v, 11);
+RC.regs[180].v = 11;
+plc.scan();
+plc.scan();
+assert.strictEqual(plc.state.D[10], 11);
+assert.strictEqual(plc.state.D[100], 15);
+assert.strictEqual(RC.regs[160].v, 12);
+plc.toggleM100(false);
+assert.strictEqual(RC.io.DI[1], 0);
+assert.strictEqual(RC.regs[160].v, 0);
+plc.deactivate();
 
-// TEST F: DCS Safety Interlock OFF (default) vs ON (SRVO-402 / SRVO-405)
-assert.strictEqual(sandbox.ZdtMonitor.checkDcsInterlock({ tcp: { x: 9999, y: 0, z: 0 }, speed: 5000 }), null, 'DCS must not trigger when OFF');
-sandbox.ZdtMonitor.setDcsConfig('active', true);
-const dcsPosErr = sandbox.ZdtMonitor.checkDcsInterlock({ tcp: { x: 2500, y: 0, z: 200 }, speed: 200 });
-assert(dcsPosErr && dcsPosErr.startsWith('SRVO-402'), `Expected SRVO-402, got ${dcsPosErr}`);
-const dcsSpdErr = sandbox.ZdtMonitor.checkDcsInterlock({ tcp: { x: 500, y: 0, z: 200 }, speed: 2200 });
-assert(dcsSpdErr && dcsSpdErr.startsWith('SRVO-405'), `Expected SRVO-405, got ${dcsSpdErr}`);
-sandbox.ZdtMonitor.setDcsConfig('active', false);
-
-// TEST G: DeployWizard batch compile succeeds for all programs
-const rep = sandbox.DeployWizard.runBatchCompile();
-assert(rep.length >= generatedNames.length && rep.every(r => r.ok), `DeployWizard compile errors: ${JSON.stringify(rep.filter(r => !r.ok))}`);
-
-// TEST H (Review Regression): iRVision 2D Offset,PR[50] with dR=35deg lands accurately on (target.x, target.y)
-sandbox.RobotCtrl.workcell.parts[0] = { id: 'Part_RotTest', shape: 'box', w: 50, d: 50, h: 50, x: 830, y: 295, zBase: 104, rz: 35, pickable: true };
-sandbox.VisionSim.snap2D();
-const vrProgRot = sandbox.VisionSim.generate2DPickProg();
-const pickLine = vrProgRot.lines.find(l => l && l.t === 'MOVE' && l.pos && l.pos.i === 3);
-const resolved = sandbox.RobotCtrl.pointWorldT(vrProgRot, pickLine.pos, pickLine, false);
-assert(resolved && resolved.T, 'Failed to resolve rotated 2D vision pick point');
-const errMm = Math.hypot(resolved.T.p[0] - 830, resolved.T.p[1] - 295);
-assert(errMm < 0.2, `2D Vision rotated offset missed target by ${errMm.toFixed(2)}mm!`);
-
-// TEST I (Review Regression): loadDemoCell('weld') -> loadDemoCell('handling') resets gripper cleanly
-sandbox.ProcessPlugins.loadDemoCell('weld', true);
-assert.strictEqual(sandbox.RobotCtrl.workcell.gripper.type, 'torch');
-sandbox.ProcessPlugins.loadDemoCell('handling', true);
-assert.strictEqual(sandbox.RobotCtrl.workcell.gripper.type, 'parallel2', 'loadDemoCell(handling) left stale torch gripper!');
-
-// TEST J (Review Regression): HTML escaping & openDrawer header updates
-assert.strictEqual(sandbox.V10Shell.escHtml('IF R[1]<>0 & "A"'), 'IF R[1]&lt;&gt;0 &amp; &quot;A&quot;');
-sandbox.ProcessPlugins.open('weld');
-assert.strictEqual(elCache.get('v10-drw-title').textContent, 'WeldPRO');
-sandbox.ProcessPlugins.open('pallet');
-assert.strictEqual(elCache.get('v10-drw-title').textContent, 'PalletPRO');
-
-console.log(`PASS verify_v10: ALL checks green! Compiled & round-tripped ${generatedNames.length} V10 programs (${generatedNames.join(', ')}), 2D Vision rot error ${errMm.toFixed(3)}mm, PR[10..11] protected, MotionPRO -${mpRes.pct}%, ReachCheck & DCS SRVO-402/405 verified.`);
+// TEST H: fast keyboard smoke check. verify_disp.js covers real DOM interactions.
+TP.handleKey('DISP');
+TP.handleNum('3');
+assert.strictEqual(TP.ui.layout, 'triple');
+for (const index of [1, 2, 0]) {
+  TP.handleKey('DISP');
+  assert.strictEqual(TP.ui.focus, index);
+}
+assert.strictEqual(JSON.stringify(RC.pregs), initialPositions, 'Panel operations modified position registers');
+console.log(`PASS verify_v10: ${names.length} LS/TP round trips, ${Object.keys(K.MODELS).length} models, reach, CAD paths, PR offsets, shell, gripper, PLC and DISP.`);

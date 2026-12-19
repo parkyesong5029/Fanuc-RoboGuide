@@ -1,36 +1,32 @@
 /**
- * Visual skins for the offline workcell. Approximate cast profiles, not collision
- * hulls or vendor CAD. References: FANUC product photographs of the M-20iB/25,
- * M-20iD/35, ARC Mate 120iD/35 and LR Mate 200iD/7L.
- *
- * Each link gets a local drawing space. Dimensions below are in millimetres at
- * M-20 scale; the compact family uses slimmer castings and its own pivot spans.
- * Nothing here changes the parent transforms or the flange/TCP convention.
+ * Visual model in mm, based on FANUC product views (see docs/workcell.md).
+ * J1..J6, FK, the collision samples and tool origin are owned by Scene3D.
+ * Even the wall and inverted installations use the very same local LR casting.
  */
 function buildRobotCastings(model, links) {
   const compact = model.id.startsWith('LRMATE_');
-  const curved = model.id === 'M20ID_35' || model.id === 'ARCMATE_120ID_35';
-  const scale = compact ? 0.56 : 1;
+  const arc = model.id === 'ARCMATE_120ID_35';
+  const curved = model.id === 'M20ID_35' || arc;
   const [base, waist, arm, head, roll, pitch, flange] = links.map(link => {
     const skin = new THREE.Group();
     skin.name = (link.name || 'Base') + ' casting';
-    skin.scale.setScalar(scale / 1000);
+    skin.scale.setScalar(0.001);
     link.add(skin);
     return skin;
   });
-  const { d1, a1, a2, a3, d4, d6 } = model.dim;
-  const mount = model.baseZ0 / scale;
-  const shoulder = a1 / scale, span = a2 / scale;
-  const neck = a3 / scale, reach = d4 / scale, nose = d6 / scale;
+  const { d1, a1: shoulder, a2: span, a3: neck, d4: reach, d6: nose } = model.dim;
+  const mount = model.baseZ0;
+  const sides = [-1, 1];
   const pi = Math.PI;
   const enamel = (color, roughness, metalness = 0.05) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const yellow = enamel(curved ? 0xffae00 : 0xff8d00, 0.29);
-  const edge = enamel(curved ? 0xd78a00 : 0xd87c01, 0.38);
-  const graphite = enamel(0x22262a, 0.42, 0.38);
-  const seal = enamel(0x0b0c0e, 0.55);
-  const steel = enamel(0x9aa2a9, 0.3, 0.56);
-  const darkSteel = enamel(0x35383a, 0.3, 0.46);
+  const yellow = enamel(curved ? 0xffba00 : 0xffaa01, 0.30);
+  const edge = enamel(0x9a5401, 0.46);
+  const graphite = enamel(0x292b2d, 0.46, 0.24);
+  const seal = enamel(0x090a0c, 0.55);
+  const steel = enamel(0x878e91, 0.29, 0.58);
+  const darkSteel = enamel(0x25292d, 0.34, 0.46);
+  const black = enamel(0x101114, 0.33, 0.12);
 
   function part(parent, geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
@@ -42,7 +38,7 @@ function buildRobotCastings(model, links) {
 
   // Revolved housings. Positive end is the top radius, along the named axis.
   function hub(parent, material, axis, x, y, z, radius, depth, top = radius) {
-    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, 48), material, x, y, z);
+    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, radius < 22 ? 16 : 48), material, x, y, z);
     if (axis === 'X') mesh.rotation.z = -pi / 2;
     if (axis === 'Z') mesh.rotation.x = pi / 2;
     return mesh;
@@ -53,7 +49,7 @@ function buildRobotCastings(model, links) {
   function cast(parent, material, shape, width, fillet, x, y, z) {
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: width - 2 * fillet, bevelThickness: fillet, bevelSize: fillet,
-      bevelSegments: 5, curveSegments: 12, steps: 1
+      bevelSegments: 4, curveSegments: 10, steps: 1
     });
     geo.translate(0, 0, fillet - width / 2);
     geo.rotateX(pi / 2);
@@ -101,174 +97,390 @@ function buildRobotCastings(model, links) {
     return mesh;
   }
 
-  // Instancing keeps a complete bolt circle to a single draw call.
-  function screws(parent, axis, x, y, z, radius, count, size = 6, material = darkSteel) {
-    const geo = new THREE.CylinderGeometry(size, size, size * 0.75, 6);
-    const mesh = new THREE.InstancedMesh(geo, material, count);
-    const matrix = new THREE.Matrix4();
-    if (axis === 'X') matrix.makeRotationZ(-pi / 2);
-    if (axis === 'Z') matrix.makeRotationX(pi / 2);
-    for (let i = 0; i < count; i++) {
-      const angle = 2 * pi * (i + 0.5) / count;
-      const a = Math.cos(angle) * radius, b = Math.sin(angle) * radius;
-      if (axis === 'X') matrix.setPosition(0, a, b);
-      if (axis === 'Y') matrix.setPosition(a, 0, b);
-      if (axis === 'Z') matrix.setPosition(a, b, 0);
-      mesh.setMatrixAt(i, matrix);
+  // Loft elliptical or rounded-square sections. The axis and the two section
+  // coordinates form a right-handed basis (Z: X,Y / X: Y,Z). Flattened ends
+  // use a second rim so the planar cap doesn't disturb the side normals.
+  function loft(parent, material, axis, sections, roundness = 2) {
+    const n = 40, points = [], triangles = [];
+    const power = t => Math.sign(t) * Math.pow(Math.abs(t), 2 / roundness);
+    const last = sections.length - 1;
+    for (let j = -1; j <= last + 1; j++) {
+      const [z, rx, ry, x = 0, y = 0] = sections[Math.max(0, Math.min(j, last))];
+      const cap = j === -1 || j > last;
+      for (let i = 0; i < n; i++) {
+        const t = 2 * pi * i / n;
+        const u = cap ? x : x + rx * power(Math.cos(t));
+        const v = cap ? y : y + ry * power(Math.sin(t));
+        if (axis === 'Z') points.push(u, v, z);
+        else points.push(z, u, v);
+        if (j < 0) continue;
+        const a = j * n + i, b = j * n + (i + 1) % n;
+        if (j > 0) triangles.push(a, b, a + n);
+        if (j <= last) triangles.push(b, b + n, a + n);
+      }
     }
-    mesh.position.set(x, y, z);
-    parent.add(mesh);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    geo.setIndex(triangles);
+    geo.computeVertexNormals();
+    return part(parent, geo, material, 0, 0, 0);
   }
 
-  function nameplate(parent, x, y, z, width, height, vertical) {
+  // Batch the socket and its machined lip separately per moving casting.
+  const fixings = new Map();
+  function fastener(parent, axis, x, y, z, radius) {
+    if (!fixings.has(parent)) fixings.set(parent, []);
+    const mat = new THREE.Matrix4();
+    if (axis === 'X') mat.makeRotationZ(-pi / 2);
+    if (axis === 'Z') mat.makeRotationX(pi / 2);
+    mat.scale(new THREE.Vector3(radius, radius, radius));
+    fixings.get(parent).push(mat.setPosition(x, y, z));
+  }
+  function circle(parent, axis, x, y, z, radius, count, size) {
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) * 2 * pi / count;
+      const a = Math.cos(t) * radius, b = Math.sin(t) * radius;
+      fastener(parent, axis, x + (axis === 'X' ? 0 : a),
+        y + (axis === 'Y' ? 0 : axis === 'X' ? a : b), z + (axis === 'Z' ? 0 : b), size);
+    }
+  }
+
+  // The enclosed arms use black lettering directly on yellow paint. The
+  // hollow-wrist models have a separate black and yellow equipment label.
+  function nameplates(x, offset, w, h) {
     const cv = document.createElement('canvas');
-    cv.width = 768;
-    cv.height = vertical ? 172 : 206;
+    cv.width = 1024;
+    cv.height = 260;
     const ctx = cv.getContext('2d');
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#bf1c0c';
-    if (vertical) {
-      ctx.font = '900 164px Arial, sans-serif';
-      ctx.fillText('FANUC', 384, 146);
+    if (curved) {
+      ctx.fillStyle = '#141515';
+      ctx.fillRect(0, 0, 1024, 260);
+      ctx.fillStyle = '#ffd41b';
+      ctx.font = 'bold 66px Arial';
+      ctx.fillText('FANUC ROBOT', 43, 81);
+      ctx.font = 'bold 136px Arial';
+      ctx.fillText(model.name, 36, 218, 950);
     } else {
-      ctx.fillStyle = '#171817';
-      ctx.fillRect(0, 0, 768, 206);
-      ctx.fillStyle = '#ffcb15';
-      ctx.font = 'bold 63px Arial, sans-serif';
-      ctx.fillText('FANUC   ROBOT', 384, 78);
-      ctx.font = 'bold 91px Arial, sans-serif';
-      ctx.fillText(model.name.split(' (')[0], 384, 177, 718);
+      ctx.font = '900 78px Arial Black, Arial';
+      ctx.fillStyle = '#ae1e10';
+      ctx.fillText('FANUC', 26, 76);
+      ctx.fillStyle = '#15171a';
+      ctx.font = 'bold 57px Arial';
+      ctx.fillText('Robot', 340, 76);
+      ctx.font = compact ? '900 126px Arial Black, Arial' : '900 151px Arial Black, Arial';
+      ctx.fillText(compact ? 'LR Mate 200iD' : model.name, 20, compact ? 188 : 222, 955);
+      if (compact) {
+        ctx.font = 'bold italic 68px Arial';
+        ctx.fillText('/7L', 832, 250);
+      }
     }
     const map = new THREE.CanvasTexture(cv);
     map.anisotropy = 4;
-    const mat = new THREE.MeshBasicMaterial({ map, transparent: vertical, toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ map, transparent: !curved, toneMapped: false });
     mat.addEventListener('dispose', () => map.dispose());
-    const plate = part(parent, new THREE.PlaneGeometry(width, height), mat, x, y, z);
-    plate.castShadow = plate.receiveShadow = false;
-    plate.rotation.set(pi / 2, 0, y > 0 ? pi : 0, 'ZXY');
-    if (vertical) plate.rotateZ(pi / 2);
-  }
-
-  // Fixed plinth, mounting ears, plug panel and turned J1 race.
-  const raceZ = d1 / scale - 233;
-  const columnH = raceZ - mount - 50;
-  cover(base, graphite, 0, 0, mount + 15, 382, 366, 30, 9);
-  cover(base, graphite, 0, 0, mount + 28 + columnH / 2, 294, 282, columnH, 22);
-
-  for (const x of [-162, 162]) {
-    for (const y of [-154, 154]) {
-      hub(base, seal, 'Z', x, y, mount + 32, 18, 5);
-      hub(base, darkSteel, 'Z', x, y, mount + 41, 12, 14);
-    }
-  }
-  cover(base, seal, -166, 0, mount + 90, 74, 190, 115, 8);
-  for (const y of [-52, 0, 52]) hub(base, steel, 'X', -207, y, mount + 94, 17, 14);
-  cover(base, steel, 5, -146, mount + 73, 102, 11, 30, 2);
-  hub(base, graphite, 'Z', 0, 0, raceZ - 18, 158, 40);
-  hub(base, seal, 'Z', 0, 0, raceZ, 161, 12);
-  hub(waist, edge, 'Z', 0, 0, -220, 163, 14);
-  hub(waist, yellow, 'Z', 0, 0, -190, 168, 53, 154);
-  screws(waist, 'Z', 0, 0, -161, 146, 12);
-
-  // Cast shoulder yoke with a visible gap between the two bearing cheeks.
-  link(waist, yellow, -38, 0, -144, shoulder + 34, -10, 64, 49, 304, 22);
-  hub(waist, yellow, 'Y', shoulder, 0, 0, 133, 289);
-  for (const side of [-1, 1]) {
-    link(waist, yellow, -40, side * 139, -126, shoulder + 40, 126, 78, 147, 67, 17);
-    hub(waist, edge, 'Y', shoulder, side * 173, 0, 124, 4);
-    hub(waist, yellow, 'Y', shoulder, side * 181, 0, 122, 13);
-    hub(waist, yellow, 'Y', shoulder, side * 192, 0, 98, 12);
-    screws(waist, 'Y', shoulder, side * 189, 0, 108, 10, 6);
-    screws(waist, 'Y', shoulder, side * 199, 0, 70, 6, 5);
-  }
-
-  if (model.id === 'ARCMATE_120ID_35') {
-    // Exposed rear servo and red encoder cover distinguish the ARC Mate.
-    cover(waist, graphite, -113, 22, 32, 151, 150, 151, 18);
-    cover(waist, seal, -120, 22, 109, 116, 118, 17, 6);
-    cover(waist, enamel(0xb71a0a, 0.38), -120, 22, 126, 107, 107, 29, 9);
-  }
-
-  // Hollow-arm iD models bow away from the wrist. The iB and LR Mate use
-  // a straighter, waisted link with a shoulder flare and an elbow fork.
-  const bow = curved ? 120 : 22;
-  const half = curved ? 84 : 94;
-  const profile = new THREE.Shape();
-  profile.moveTo(-117, 3);
-  profile.bezierCurveTo(-117, span * 0.2, -76 - bow * 1.6, span * 0.32, -76 - bow, span * 0.56);
-  profile.bezierCurveTo(-76 - bow * 0.5, span * 0.78, -84, span * 0.8, -84, span);
-  profile.absarc(0, span, 84, pi, 0, true);
-  profile.bezierCurveTo(84, span * 0.78, 61 - bow * 0.65, span * 0.76, 61 - bow, span * 0.53);
-  profile.bezierCurveTo(61 - bow * 1.4, span * 0.28, 117, span * 0.24, 117, 3);
-  profile.absarc(0, 3, 117, 0, -pi, true);
-  profile.closePath();
-  cast(arm, yellow, profile, half * 2, 24, 0, 0, 0);
-  for (const side of [-1, 1]) {
-    hub(arm, edge, 'Y', 0, side * (half + 3), 0, 123, 9);
-    hub(arm, yellow, 'Y', 0, side * (half + 10), 0, 119, 9);
-    nameplate(arm, -bow - 5, side * (half + 0.9), span * 0.51, curved ? 222 : 253, 52, true);
-    link(arm, yellow, -bow * 0.5, side * 76, span - 128, bow * 0.5, 128, 61, 103, 42, 13);
-  }
-  if (curved) {
-    // Dress pack anchored on the moving J2 link, clear of both pivot faces.
-    const path = new THREE.CatmullRomCurve3([
-      [-45, -112, 142], [-206, -103, 192], [-239, -97, span * 0.46],
-      [-194, -103, span * 0.75], [-133, -115, span - 88], [0, -138, span]
-    ].map(v => new THREE.Vector3(...v)));
-    part(arm, new THREE.TubeGeometry(path, 40, 12, 10, false), seal, 0, 0, 0);
-    for (const t of [0.2, 0.66]) {
-      const p = path.getPoint(t);
-      cover(arm, darkSteel, p.x + 12, p.y, p.z, 62, 37, 20, 6);
+    for (const side of sides) {
+      const plate = part(roll, new THREE.PlaneGeometry(w, h), mat, x, side * offset, 0);
+      plate.castShadow = plate.receiveShadow = false;
+      plate.rotation.set(pi / 2, 0, side > 0 ? pi : 0, 'ZXY');
     }
   }
 
-  // Offset J3 gearbox: rounded teardrop covers on both sides, an inspection
-  // hatch on top, and an annular seal at the start of the rotating barrel.
-  const offset = curved ? -85 : -61;
-  hub(head, yellow, 'Y', 0, 0, 0, 109, 237);
-  link(head, yellow, offset, 0, neck, 184 - offset, 0, 135, 105, 215, 33);
-  for (const side of [-1, 1]) {
-    link(head, yellow, 0, side * 112, 0, offset, neck, 98, 129, 57, 13);
-    link(head, edge, 0, side * 141, 0, offset, neck, 86, 117, 4, 1);
-    link(head, yellow, 0, side * 147, 0, offset, neck, 84, 115, 10, 3);
-    screws(head, 'Y', offset, side * 153, neck, 99, 8, 5);
-    screws(head, 'Y', 0, side * 153, 0, 66, 6, 5);
+  function plinth(foot, boltSpacing, radius, raceHeight, plate) {
+    const top = d1 - raceHeight;
+    const lower = mount + plate;
+    cover(base, graphite, 0, 0, mount + plate / 2, foot, foot, plate, plate * 0.34);
+    for (const x of sides) for (const y of sides) {
+      hub(base, seal, 'Z', x * boltSpacing, y * boltSpacing, lower + 1, plate * 0.68, 3);
+      fastener(base, 'Z', x * boltSpacing, y * boltSpacing, lower + 4, plate * 0.51);
+    }
+    loft(base, graphite, 'Z', [
+      [lower - 1, radius + 6, radius + 6],
+      [lower + 6, radius + 4, radius + 4],
+      [top - 17, radius - 2, radius - 2],
+      [top - 7, radius - 6, radius - 6]
+    ], curved ? 3.6 : 2.45);
+    const panelHeight = (top - lower) * 0.65;
+    const center = lower + panelHeight * 0.55;
+    cover(base, graphite, -radius * 0.97, 0, center, plate * 2.1, radius * 1.2, panelHeight, plate * 0.35);
+    cover(base, darkSteel, -radius - plate, 0, center, 5, radius, panelHeight * 0.9, 1.8);
+    for (const side of sides) {
+      const y = side * radius * 0.23;
+      hub(base, steel, 'X', -radius - plate - 5, y, center, radius * 0.17, 12);
+      hub(base, seal, 'X', -radius - plate - 12, y, center, radius * 0.12, 6);
+    }
+    cover(base, darkSteel, 0, -radius, center, radius, plate * 0.57, panelHeight, 3);
+    cover(base, steel, 0, -radius - plate * 0.32, center, radius * 0.69, 2, radius * 0.21, 0.65);
+    hub(base, black, 'Z', 0, 0, top - 8, radius * 0.97, 14);
+    hub(base, seal, 'Z', 0, 0, top - 1, radius * 0.94, 3);
+    loft(waist, yellow, 'Z', [
+      [-raceHeight, radius * 0.94, radius * 0.94],
+      [3 - raceHeight, radius * 0.96, radius * 0.96],
+      [plate - raceHeight, radius * 0.97, radius * 0.97],
+      [plate * 1.8 - raceHeight, radius * 0.88, radius * 0.90],
+      [plate * 2.1 - raceHeight, radius * 0.73, radius * 0.85]
+    ]);
   }
-  cover(head, edge, 16, 0, neck + 122, 143, 115, 10, 4);
-  cover(head, yellow, 16, 0, neck + 127, 140, 113, 10, 4);
-  hub(head, yellow, 'X', 194, 0, neck, 109, 75, 100);
-  hub(head, seal, 'X', 234, 0, neck, 93, 10);
-  hub(head, edge, 'X', 242, 0, neck, 96, 9);
 
-  // J4 is located at the wrist centre. The entire sleeve extends backwards
-  // from that pivot and rolls with it, including its service covers.
-  const start = 245 - reach, end = curved ? -274 : -152;
-  const mid = (start + end) / 2;
-  hub(roll, yellow, 'X', mid, 0, 0, 97, end - start, 77);
-  for (const side of [-1, 1]) {
-    link(roll, yellow, start + 58, side * 69, 0, end - start - 104, 0, 72, 58, 53, 13);
-    nameplate(roll, mid, side * 96.5, 0, Math.min(210, end - start - 84), 54, false);
-    for (const x of [start + 51, end - 46]) {
-      for (const z of [-37, 37]) hub(roll, darkSteel, 'Y', x, side * 96, z, 5, 5);
+  // Forked, sealed housings. The central spar ends well below J3 so the
+  // daylight through the clevis remains visible from either end of the cell.
+  function fork({ seat, foot, axle, half, bearing, forkZ, tine, pad, rim }) {
+    const low = span - forkZ;
+    const inner = half - tine;
+    const rear = -shoulder * 0.31;
+    const baseR = foot * 0.43;
+    // A flared saddle blends the two cheeks into the round J1 swivel.
+    // It closes at the back and slopes down to the front service recess.
+    loft(waist, yellow, 'Z', [
+      [-seat + 6, baseR * 0.96, baseR * 0.96],
+      [-seat + pad * 0.66, baseR, half * 1.14],
+      [-seat + pad, baseR * 0.95, half * 1.31, -baseR * 0.04],
+      [-seat + pad * 1.35, baseR * 0.8, half * 1.36, -baseR * 0.12],
+      [-seat + pad * 1.57, baseR * 0.32, half * 1.31, -baseR * 0.46],
+      [-seat + pad * 1.9, baseR * 0.24, half * 1.14, -baseR * 0.5],
+      [-axle * 0.68, baseR * 0.13, half, -baseR * 0.47]
+    ], 3.4);
+    for (const side of sides) {
+      const y = side * (half + 0.49 * pad);
+      link(waist, yellow, rear, y, -seat + pad * 1.32, shoulder - rear, seat - pad * 1.32,
+        pad * 1.24, axle, pad + 4, pad * 0.44);
+      // The two covers are different. The motor side is deeper and tapers
+      // into the waist, the opposite end carries the circular inspection plug.
+      const face = half + pad;
+      const depth = side < 0 ? rim * 1.9 : rim;
+      link(waist, edge, shoulder, side * (face + 1), 0, -shoulder * 0.72, -seat * 0.46,
+        axle * 0.88, axle * 0.62, 3, 1);
+      link(waist, yellow, shoulder, side * (face + depth * 0.5 + 2), 0,
+        -shoulder * 0.72, -seat * 0.46, axle * 0.87, axle * 0.61, depth, depth * 0.47);
+      const cap = side * (face + depth + 2);
+      if (side > 0 && compact) {
+        hub(waist, edge, 'Y', shoulder, cap + 1, 0, 41, 2);
+        hub(waist, yellow, 'Y', shoulder, cap + 2.5, 0, 40, 2);
+        circle(waist, 'Y', shoulder, cap + 4, 0, 31, 4, 4);
+      } else {
+        for (const a of [0, 1, 2, 3]) {
+          fastener(waist, 'Y', shoulder + axle * 0.74 * Math.cos(a), cap,
+            axle * 0.74 * Math.sin(a), axle * 0.065);
+        }
+      }
+      for (const sign of sides) {
+        fastener(waist, 'Y', shoulder * 0.28 + sign * axle * 0.44, cap, -seat * 0.5, axle * 0.07);
+      }
+      hub(arm, edge, 'Y', 0, side * (half - 1), 0, axle * 0.97, 4);
+      // Chamfered, removable outer covers over the independent pivot cheeks.
+      const cheekY = side * (inner + tine * 0.5);
+      link(arm, yellow, 0, cheekY, low, 0, forkZ, bearing * 0.8, bearing, tine, tine * 0.35);
+      loft(arm, yellow, 'Z', [
+        [low - bearing * 0.92, bearing * 0.50, tine * 0.64, 0, side * inner * 0.88],
+        [low - bearing * 0.48, bearing * 0.75, tine * 0.71, 0, side * inner * 1.1],
+        [low + bearing * 0.15, bearing * 0.80, tine * 0.65, 0, cheekY - side * tine * 0.16],
+        [low + bearing, bearing * 0.76, tine * 0.5, 0, cheekY],
+        [span, bearing * 0.77, tine * 0.48, 0, cheekY]
+      ], 2.7);
+      const lid = side * (half + 1);
+      link(arm, edge, 0, lid, low, 0, forkZ, bearing * 0.72, bearing * 0.93, 2.5, 0.9);
+      link(arm, yellow, 0, side * (half + 2 + rim * 0.5), low, 0, forkZ,
+        bearing * 0.71, bearing * 0.92, rim, rim * 0.42);
+      for (const sign of sides) {
+        const outerY = side * (half + 2 + rim);
+        fastener(arm, 'Y', sign * bearing * 0.58, outerY, span + bearing * 0.42, bearing * 0.075);
+        fastener(arm, 'Y', sign * bearing * 0.43, outerY, low - bearing * 0.24, bearing * 0.075);
+        if (!compact) fastener(arm, 'Y', sign * bearing * 0.68, outerY, span - forkZ * 0.4, 7);
+      }
+    }
+    for (const side of sides) {
+      if (compact) fastener(waist, 'Z', 42, side * 47, -seat + 53, 5);
+      else {
+        const plug = cover(waist, darkSteel, 119, side * 88, -seat + 89, 37, 24, 10, 4);
+        plug.rotation.y = 0.66;
+      }
+    }
+    hub(arm, yellow, 'Y', 0, 0, 0, axle, half * 2 - 3);
+    const beam = compact ? 50 : 106;
+    loft(arm, yellow, 'Z', [
+      [0, axle * 0.94, half * 0.92],
+      [axle * 0.72, axle * 0.96, half * 0.91],
+      [axle * 1.15, beam + 4, half * 0.82],
+      [low * 0.57, beam, half * 0.76],
+      [low * 0.72, beam * 0.98, half * 0.76],
+      [low * 0.9, beam, half * 0.87],
+      [low, bearing * 0.86, half * 0.97],
+      [low + bearing * 0.36, bearing * 0.79, half * 0.95],
+      [low + bearing * 0.67, bearing * 0.58, half * 0.83],
+      [low + bearing * 0.82, bearing * 0.36, half * 0.72]
+    ], compact ? 2.65 : 3.1);
+    hub(head, yellow, 'Y', 0, 0, 0, bearing * 0.97, inner * 2 + 3);
+    link(head, yellow, 0, 0, 0, 0, neck, bearing * 0.98, bearing * 1.10, inner * 2, tine * 0.56);
+  }
+
+  function lrMate() {
+    plinth(190, 80, 83, 168, 13);
+    fork({seat:168, foot:190, axle:61, half:79, bearing:53, forkZ:171, tine:32, pad:38, rim:12});
+    // Short J3 gearbox and long, nearly rectangular J4 access door.
+    loft(head, yellow, 'X', [
+      [-46, 37, 44, 0, neck], [-32, 47, 54, 0, neck],
+      [57, 56, 55, 0, neck], [108, 52, 52, 0, neck]
+    ], 2.5);
+    hub(head, edge, 'X', 109, 0, neck, 51, 3);
+    const start = 110 - reach;
+    loft(roll, yellow, 'X', [
+      [start, 51, 51], [start + 8, 52, 52], [start + 63, 48, 51],
+      [-95, 43, 49], [-56, 42, 47], [-36, 36, 39]
+    ], 3.25);
+    for (const side of sides) {
+      const y = side * 42;
+      link(roll, yellow, start + 43, y, 0, -start - 43, 0, 51, 39, 22, 8);
+      link(roll, yellow, start + 67, side * 53, 0, -start - 126, 0, 35, 34, 6, 2);
+      for (const x of [start + 15, start + 151, -55]) {
+        for (const z of sides) fastener(roll, 'Y', x, side * 53, z * (x < -100 ? 41 : 36), 4);
+      }
+      fastener(roll, 'Y', 18, side * 53, 0, 4);
+    }
+    nameplates(-153, 56.5, 180, 46);
+    for (const x of [-202, -181]) hub(roll, steel, 'Z', x, 0, 52, 6, 7);
+    hub(pitch, yellow, 'Y', 0, 0, 0, 38, 64);
+    hub(pitch, yellow, 'X', 28, 0, 0, 36, 55, 32);
+    hub(pitch, black, 'X', 60, 0, 0, 33, 12);
+  }
+
+  function m20ib() {
+    plinth(370, 155, 165, 292, 23);
+    fork({seat:292, foot:370, axle:136, half:153, bearing:114, forkZ:283, tine:58, pad:76, rim:21});
+    // The iB elbow arches above J3 to an enclosed, faceted wrist. Its
+    // controller and air fittings sit on top, behind the J4 seam.
+    link(head, yellow, 0, 0, neck - 19, 120, 19, 115, 94, 189, 39);
+    hub(head, darkSteel, 'Z', 60, 0, neck + 78, 28, 39);
+    hub(head, seal, 'Z', 60, 0, neck + 101, 23, 9);
+    hub(head, yellow, 'X', 166, 0, neck, 97, 86, 89);
+    hub(head, edge, 'X', 210, 0, neck, 87, 4);
+    const start = 212 - reach;
+    loft(roll, yellow, 'X', [
+      [start, 88, 88], [start + 37, 91, 91], [-436, 83, 88],
+      [-315, 80, 85], [-189, 78, 80], [-88, 71, 69], [-59, 54, 55]
+    ], 3.85);
+    for (const side of sides) {
+      link(roll, yellow, start + 85, side * 79, 0, 217, 0, 84, 81, 25, 10);
+      link(roll, edge, -300, side * 79, 0, 300, 0, 78, 60, 11, 5);
+      link(roll, yellow, -299, side * 77, 0, 299, 0, 77, 59, 24, 7);
+      link(roll, yellow, -267, side * 90, 0, 181, 0, 56, 45, 6, 2.9);
+      for (const z of sides) {
+        for (const x of [-594, -375]) fastener(roll, 'Y', x, side * 92, z * 62, 5.8);
+        for (const x of [-306, -170, -50]) fastener(roll, 'Y', x, side * 89, z * (x < -200 ? 62 : 52), 5.8);
+      }
+      fastener(roll, 'Y', 43, side * 89, 0, 5.8);
+    }
+    nameplates(-475, 92, 234, 68);
+    hub(pitch, yellow, 'Y', 0, 0, 0, 59, 133);
+    hub(pitch, yellow, 'X', 32, 0, 0, 56, 69, 48);
+    hub(pitch, black, 'X', 74, 0, 0, 49, 17);
+  }
+
+  function cable(parent, coords, radius) {
+    const curve = new THREE.CatmullRomCurve3(coords.map(v => new THREE.Vector3(...v)));
+    const sheath = part(parent, new THREE.TubeGeometry(curve, 36, radius, 10, false), black, 0, 0, 0);
+    sheath.castShadow = false;
+  }
+
+  function hollowWrist() {
+    plinth(410, 175, 173, 328, 24);
+    hub(waist, black, 'Z', 0, 0, -289, 180, 82);
+    hub(waist, darkSteel, 'Z', 0, 0, -250, 184, 12);
+    hub(waist, yellow, 'Z', 0, 0, -222, 187, 49, 162);
+    // Single-sided shoulder drive. The entire bowed link is outboard of
+    // both gearboxes, leaving the inside of the bend clear at full fold.
+    link(waist, yellow, -34, 25, -139, shoulder + 34, 139, 116, 161, 249, 42);
+    hub(waist, yellow, 'Y', shoulder, 106, 0, 152, 231);
+    hub(waist, edge, 'Y', shoulder, 220, 0, 141, 5);
+    hub(waist, yellow, 'Y', shoulder, 233, 0, 138, 22, 127);
+    circle(waist, 'Y', shoulder, 245, 0, 113, 10, 6);
+    circle(waist, 'Z', 0, 0, -197, 150, 12, 7);
+    hub(waist, black, 'Y', shoulder, -90, 0, 134, 48);
+    cover(waist, graphite, -104, 102, 11, 143, 155, 125, 21);
+    cover(waist, enamel(0xb5190e, 0.38), -112, 102, 81, 120, 132, 27, 10);
+    const profile = new THREE.Shape();
+    profile.moveTo(-103, -55);
+    profile.bezierCurveTo(-239, 163, -279, 510, -96, span + 32);
+    profile.bezierCurveTo(-34, span + 152, 133, span + 71, 82, span - 38);
+    profile.bezierCurveTo(-49, 514, -20, 250, 102, 60);
+    profile.bezierCurveTo(185, -83, -28, -189, -103, -55);
+    cast(arm, yellow, profile, 168, 28, 0, -193, 0);
+    hub(arm, yellow, 'Y', 0, -187, 0, 143, 153);
+    hub(arm, yellow, 'Y', 0, -273, 0, 125, 29, 131);
+    for (const z of [-112, 103]) fastener(arm, 'Y', 0, -288, z, 6);
+    hub(head, black, 'Y', 0, -95, 0, 109, 40);
+    hub(head, yellow, 'Y', 0, 9, 0, 123, 179);
+    hub(head, yellow, 'Y', 0, 103, 0, 105, 17);
+    circle(head, 'Y', 0, 112, 0, 85, 8, 5);
+    link(head, yellow, 0, 17, 0, -68, neck, 112, 145, 206, 36);
+    link(head, yellow, -53, 0, neck, 207, 0, 136, 103, 227, 32);
+    hub(head, graphite, 'X', -138, 0, neck, 92, 124);
+    cover(head, black, -189, 0, neck, 59, 131, 147, 14);
+    hub(head, yellow, 'X', 191, 0, neck, 124, 90, 107);
+    hub(head, seal, 'X', 235, 0, neck, 106, 36);
+    for (const side of sides) {
+      hub(head, yellow, 'Y', -53, side * 116, neck, 103, 12);
+      circle(head, 'Y', -53, side * 122, neck, 85, 8, 5);
+    }
+    // Two loom sections meet on the axis, so the clips follow J2 while
+    // the service loops follow J3, without rebuilding tubes on each tick.
+    hub(arm, darkSteel, 'Y', 0, -286, span, 40, 30);
+    const loom = [[-90,-173,-86],[-241,-239,127],[-301,-251,405],
+      [-266,-262,607],[-178,-298,775],[-59,-310,825],[0,-308,span]];
+    cable(arm, loom, 14);
+    cable(head, [[0,-308,0],[88,-270,30],[169,-193,68],[191,-118,88],[166,-69,131]], 15);
+    for (const [x,z] of [[-241,127],[-266,607]]) {
+      cover(arm, darkSteel, x + 33, -246, z, 108, 55, 19, 6);
+      fastener(arm, 'Y', x + 48, -274, z, 6);
+    }
+    if (arc) {
+      cable(arm, loom.map(([x,y,z]) => [z === span ? 0 : x - 9, y + 29, z]), 11);
+      cable(head, [[0,-279,0],[72,-236,12],[135,-165,14],[157,-103,47],[149,-30,126]], 12);
+      cover(head, graphite, 152, -52, 93, 99, 143, 82, 18);
+    }
+
+    const start = 252 - reach;
+    loft(roll, yellow, 'X', [
+      [start, 100, 100], [start + 14, 104, 104], [start + 47, 100, 100],
+      [-353, 88, 89], [-315, 88, 88], [-312, 86, 86]
+    ], 2.72);
+    hub(roll, edge, 'X', -311, 0, 0, 87, 4);
+    for (const side of sides) {
+      link(roll, yellow, -555, side * 84, 0, 165, 0, 75, 69, 35, 12);
+      for (const x of [-562, -386]) {
+        for (const sign of sides) fastener(roll, 'Y', x, side * 102, sign * 55, 5);
+      }
+    }
+    nameplates(-475, 102, arc ? 232 : 198, 48);
+    loft(roll, black, 'X', [
+      [-310, 88, 88], [-267, 87, 86], [-166, 79, 81],
+      [-117, 84, 86], [-68, 90, 89], [-48, 74, 72]
+    ], 2.25);
+    for (const side of sides) {
+      link(roll, black, -101, side * 64, 0, 101, 0, 74, 87, 59, 18);
+      hub(roll, seal, 'Y', 0, side * 94, 0, 72, 5);
+      hub(roll, black, 'Y', 0, side * 98, 0, 68, 6);
+    }
+    hub(pitch, black, 'Y', 0, 0, 0, 73, 76);
+    hub(pitch, black, 'X', 43, 0, 0, 59, 63, 54);
+  }
+
+  if (compact) lrMate();
+  else if (curved) hollowWrist();
+  else m20ib();
+
+  // Leave the tool side flush at X=0 on J6, also when no tool is fitted.
+  const radius = compact ? 32 : curved ? 54 : 50;
+  const thickness = compact ? 15 : 18;
+  hub(flange, seal, 'X', -thickness + 4, 0, 0, radius, 10);
+  hub(flange, darkSteel, 'X', -5.5, 0, 0, radius, 9);
+  hub(flange, steel, 'X', -1, 0, 0, radius * 0.86, 2);
+  hub(flange, seal, 'X', 0, 0, 0, radius * (curved ? 0.5 : 0.31), 0.5);
+  circle(flange, 'X', -0.5, 0, 0, radius * 0.7, compact ? 6 : 8, radius * 0.084);
+
+  for (const [parent, matrices] of fixings) {
+    for (const [size, depth, count, material] of [[1, 0.6, 12, steel], [0.58, 0.71, 6, seal]]) {
+      const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(size, size, depth, count), material, matrices.length);
+      matrices.forEach((mat, i) => mesh.setMatrixAt(i, mat));
+      parent.add(mesh);
     }
   }
-  cover(roll, yellow, mid, 0, 84, end - start - 67, 74, 20, 7);
-  hub(roll, edge, 'X', start + 15, 0, 0, 99, 7);
-  hub(roll, yellow, 'X', start + 28, 0, 0, 99, 19);
-  hub(roll, seal, 'X', end, 0, 0, 75, 7);
-  const wrist = curved ? graphite : yellow;
-  hub(roll, wrist, 'X', end / 2 - 22, 0, 0, 79, -end - 45, 64);
-  for (const side of [-1, 1]) {
-    link(roll, wrist, end + 58, side * 61, 0, -end - 58, 0, 57, 68, 38, 8);
-    hub(roll, curved ? seal : edge, 'Y', 0, side * 81, 0, 58, 6);
-    hub(roll, wrist, 'Y', 0, side * 86, 0, 54, 7);
-    screws(roll, 'Y', 0, side * 90, 0, 43, 6, 4, curved ? steel : darkSteel);
-  }
-  hub(pitch, wrist, 'Y', 0, 0, 0, 64, 85);
-  hub(pitch, wrist, 'X', (nose - 18) / 2, 0, 0, 53, nose - 18, 46);
-  hub(pitch, seal, 'X', nose - 20, 0, 0, 49, 13);
-  hub(flange, darkSteel, 'X', -10, 0, 0, 52, 12);
-  hub(flange, steel, 'X', -2, 0, 0, 51, 6);
-  hub(flange, seal, 'X', 1, 0, 0, 22, 2);
-  screws(flange, 'X', 1, 0, 0, 37, 8, 4, seal);
 }

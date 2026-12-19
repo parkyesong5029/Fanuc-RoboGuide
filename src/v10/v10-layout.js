@@ -79,7 +79,8 @@ const PendantLayout = (() => {
   // panel without actually scrolling it. Route vertical wheel deltas to
   // the physical keypad in this mode only; leave LCD lists and pinch alone.
   function fullscreenWheel(e) {
-    if (!only() || !(document.fullscreenElement || document.webkitFullscreenElement)) return;
+    if (!only() || !(document.fullscreenElement || document.webkitFullscreenElement) ||
+        !scroll.contains(e.target)) return;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
         Math.abs(e.deltaX) > Math.abs(e.deltaY) || scroll.scrollHeight <= scroll.clientHeight) return;
     const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? scroll.clientHeight : 1;
@@ -275,7 +276,9 @@ const PendantLayout = (() => {
       updateJump();
     });
     scroll.addEventListener('scroll', updateJump, {passive:true});
-    scroll.addEventListener('wheel', fullscreenWheel, {passive:false});
+    // Register before the fullscreen transition, while the original surface
+    // is still mounted. The handler ignores input outside the detached keypad.
+    window.addEventListener('wheel', fullscreenWheel, {capture:true, passive:false});
     window.addEventListener('blur', () => stopDrag(true));
     window.addEventListener('resize', () => { stopDrag(true); if (dialog.open) dialog.close(); queue(); });
     const ro = new ResizeObserver(queue);

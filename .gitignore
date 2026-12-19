@@ -13,3 +13,4 @@ bin/
 obj/
 build/
 desktop/app/
+desktop/dist/

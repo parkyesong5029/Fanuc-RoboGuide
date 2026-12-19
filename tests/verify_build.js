@@ -6,8 +6,10 @@ const assert = require('assert');
 const HTML_PATH = path.resolve(__dirname, '..', 'dist', 'fanuc-roboguide.html');
 const html = fs.readFileSync(HTML_PATH, 'utf8');
 
-// 1. Zero external script CDNs
-assert(!/<script[^>]+src\s*=\s*["']https?:/i.test(html), 'Found external HTTP script tag in offline HTML');
+// The standalone files must be equivalent even when opened without a server.
+assert(html === fs.readFileSync(path.resolve(__dirname, '..', 'fanuc-roboguide.html'), 'utf8'),
+  'Desktop and dist HTML are out of sync');
+assert(!/<script\b[^>]*\bsrc\s*=/i.test(html), 'Found non-inline script in offline HTML');
 
 // 2. Three.js r128 inlined
 assert(html.includes('"128"') || html.includes("'128'"), 'Three.js r128 revision not found');
@@ -28,15 +30,23 @@ while ((m = re.exec(html)) !== null) {
 }
 assert(count >= 2, `Expected >=2 script blocks, found ${count}`);
 
-// 4. All V9 critical DOM IDs preserved
+// Check the real shell markup, excluding IDs in runtime templates and strings.
+const markup = html.replace(re, '');
+const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 const requiredIds = [
   'tb-cell-toggle', 'tb-tp-toggle', 'tb-zoom', 'tb-only', 'tb-teachball',
   'tb-robot-model', 'op-mode', 'op-estop', 'cycle-timer', 'sim-speed-mult',
-  'chk-loop', 'tb-trace', 'tb-frames', 'tb-env', 'tb-wc-edit', 'tb-plc', 'tb-lab',
-  'left-panel', 'viewport-wrap', 'canvas-container', 'tp-dock', 'lcd-inner'
+  'chk-loop', 'tb-trace', 'tb-frames', 'tb-env', 'tb-wc-edit', 'tb-plc', 'tb-quickdrop',
+  'left-panel', 'viewport-wrap', 'canvas-container', 'tp-dock', 'lcd-inner',
+  'tp-scroll', 'tp-splitter', 'lcd-splitter', 'ls-main', 'ls-sk',
+  'wc-panel', 'wc-body', 'wc-actions', 'plc-panel', 'plc-body', 'plc-run-badge',
+  'v10-drawer', 'v10-drw-title', 'v10-drw-body', 'v10-preview-btn', 'v10-trace-mode'
 ];
 for (const id of requiredIds) {
-  assert(html.includes(`id="${id}"`), `Missing preserved DOM ID: ${id}`);
+  assert.strictEqual(ids.filter(value => value === id).length, 1, `Missing or duplicate DOM ID: ${id}`);
+}
+for (const key of ['DISP', 'EDIT', 'SELECT', 'DATA', 'STATUS', 'IO']) {
+  assert(markup.includes(`data-key="${key}"`), `Missing iPendant key: ${key}`);
 }
 
-console.log(`PASS verify_build: ${count} script blocks parsed cleanly, zero CDN links, ${requiredIds.length} V9 IDs verified.`);
+console.log(`PASS verify_build: ${count} inline scripts parsed, ${requiredIds.length} unique shell IDs and iPendant keys verified.`);

@@ -11,6 +11,7 @@ const OUT_ROOT = path.join(ROOT, 'fanuc-roboguide.html');
 
 const JS_ORDER = [
   'v10-robot.js',
+  'v10-equipment.js',
   'v10-shell.js',
   'v10-path-tools.js',
   'v10-register-export.js',
@@ -32,8 +33,8 @@ function build() {
   let html = fs.readFileSync(CORE_PATH, 'utf8');
   const threeCode = safeInlineScript(fs.readFileSync(THREE_PATH, 'utf8'));
 
-  const cssPath = path.join(V10_DIR, 'v10-styles.css');
-  const v10Css = fs.readFileSync(cssPath, 'utf8') + '\n' + fs.readFileSync(path.join(V10_DIR, 'v10-layout.css'), 'utf8');
+  const v10Css = ['v10-styles.css', 'v10-layout.css', 'v10-panels.css', 'v10-pendant.css']
+    .map(name => fs.readFileSync(path.join(V10_DIR, name), 'utf8')).join('\n');
 
   const drawersPath = path.join(V10_DIR, 'v10-drawers.html');
   const v10Drawers = fs.existsSync(drawersPath) ? fs.readFileSync(drawersPath, 'utf8') : '';
@@ -41,9 +42,7 @@ function build() {
   const jsChunks = [];
   for (const name of JS_ORDER) {
     const p = path.join(V10_DIR, name);
-    if (fs.existsSync(p)) {
-      jsChunks.push(`\n/* ==================== ${name} ==================== */\n` + safeInlineScript(fs.readFileSync(p, 'utf8')));
-    }
+    jsChunks.push(`\n/* ==================== ${name} ==================== */\n` + safeInlineScript(fs.readFileSync(p, 'utf8')));
   }
   const v10Js = jsChunks.join('\n');
 

@@ -162,13 +162,16 @@ async function flows(page,tap) {
   assert.equal(await page.evaluate(()=>RobotCtrl.programs.TEST_01.lines.length),2);
   console.log('  PASS manual mode, SHIFT, jog, pointer release/exit/cancel, teaching, keypad and reload');
   await nav('tools');
-  await tool('LS 내보내기');
-  const ls=await page.locator('#ls-export-area').inputValue();
+  await tool('내보내기 (TP·LS·VR)');
+  await tap('[data-x-ls]');
+  await tap('[data-x-preview]');
+  await tap('[data-x-ls-view] summary');
+  const ls=await page.locator('[data-x-ls-text]').inputValue();
   assert.match(ls,/\/PROG\s+TEST_01/);
   assert.match(ls,/P\[2\]/);
   const [dl]=await Promise.all([
     page.waitForEvent('download'),
-    page.locator('#modal-ftr button').filter({hasText:'LS 다운로드'}).tap()
+    tap('[data-x-save]')
   ]);
   assert.equal(dl.suggestedFilename(),'TEST_01.LS');
   assert.equal(fs.readFileSync(await dl.path(),'utf8').replace(/\r/g,''),ls);
@@ -179,7 +182,8 @@ async function flows(page,tap) {
   await wait(()=>RobotCtrl.programs.COPY_01?.lines.length===2);
   for(const [name,selector] of [
     ['3D CAD','#wc-panel.open'],['가상 PLC','#plc-panel.open'],['I/O·레지스터','#inspector'],
-    ['빠른 배치','#v10-drawer.open'],['표면 피킹','#v10-drawer.open'],['티칭 실습','#lab-panel.visible']
+    ['빠른 배치','#v10-drawer.open'],['표면 피킹','#v10-drawer.open'],['티칭 실습','#lab-panel.visible'],
+    ['그리퍼','#wc-panel.open .wc-body']
   ]){
     await tool(name);
     await page.locator('#rg-panel '+selector).waitFor({state:'visible'});
@@ -198,7 +202,7 @@ async function flows(page,tap) {
     await tap('[data-choice="'+i+'"]');
     assert.equal(await page.evaluate(()=>RobotCtrl.state.robotModel),ids[i]);
   }
-  console.log('  PASS LS download + reimport, 6 tool panes, '+ids.length+' robot models');
+  console.log('  PASS LS download + reimport, 7 tool panes, '+ids.length+' robot models');
 }
 async function verify(name) {
   const opts=name==='webkit'?{executablePath:process.env.WEBKIT_PATH}:

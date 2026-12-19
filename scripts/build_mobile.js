@@ -95,9 +95,6 @@ patch('마우스 자유 피킹 · Ctrl 누름: 면 중심·코너 / 원기둥 �
 patch('🎯 표면 피킹 대기중 — 마우스 자유 피킹 (Ctrl: 면 중심·코너 / 원기둥 중심 스냅)', '표면 선택');
 patch(' [Ctrl: 중심·코너 스냅]', '');
 html = html.replaceAll('마우스 자유', '자유 선택').replaceAll(' · 휠↕', '');
-patch("'빠른 셀 배치 라이브러리', 'DRAG & DROP'", "'빠른 셀 배치', ''");
-patch('항목을 클릭하거나 3D 화면으로 드래그앤드롭하면 즉시 워크셀에 배치됩니다. 배치된 설비를 3D 화면에서 더블클릭하면 mm 단위 정밀 편집이 열립니다.',
-  '배치를 누르면 작업 셀에 추가됩니다. 3D 화면에서 설비를 두 번 터치하면 위치와 치수를 조정할 수 있습니다.');
 // Use actual line heights for reveal; the touch LCD has larger scrollable rows.
 patch('const top = c.offsetTop, h = 17;', 'const top = c.offsetTop, h = c.offsetHeight || 17;');
 patch('if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);',
