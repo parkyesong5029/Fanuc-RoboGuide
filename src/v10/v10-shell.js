@@ -440,6 +440,7 @@ const V10Shell = (() => {
       Math.cos(walkState.pitch) * Math.sin(walkState.yaw)
     );
     cam.lookAt(walkState.pos.clone().add(dir));
+    if (typeof Scene3D !== 'undefined' && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function tickWalkthrough(dt) {

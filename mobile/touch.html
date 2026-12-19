@@ -723,7 +723,6 @@
   .r.bar { background: #111; color: #fff; }
   .r.rsel { background: #bcd7f5; }
   .r.rhl { background: #58e0cf; }
-  .r.rexe { background: #d9f99d; }
   .f { cursor: pointer; }
   .f.cur { background: #111; color: #fff; }
   .f.ent { background: #fff; outline: 1px solid #111; }
@@ -851,6 +850,11 @@
     backdrop-filter: blur(6px); max-width: 520px; margin: 0 auto;
   }
   #m-jog-dock.open { display: flex; flex-direction: column; gap: 6px; }
+  body.ui-tablet .hud-chip, body.ui-tablet .vp-hint-bottom, body.ui-tablet #drawer-backdrop, body.ui-tablet #m-jog-dock,
+  body.ui-mobile .hud-chip, body.ui-mobile .vp-hint-bottom, body.ui-mobile #drawer-backdrop, body.ui-mobile #m-jog-dock,
+  body.lite-3d .hud-chip, body.lite-3d .vp-hint-bottom, body.lite-3d #drawer-backdrop, body.lite-3d #m-jog-dock {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
   .m-jog-hdr {
     display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
   }
@@ -2926,6 +2930,7 @@ html, body { background: var(--base); color: var(--ink); font: 16px var(--ui); -
             <div class="menu-action" onclick="Scene3D.setCameraPreset('side')"><span>Side</span></div>
             <div class="menu-sep"></div>
             <div class="menu-action" onclick="V10Shell.toggleWalkthrough()"><span>1인칭 워크스루 (VR 시야 검증)</span></div>
+            <div class="menu-action" onclick="Scene3D.toggleLiteMode()"><span id="menu-lite3d-lbl">⚡ 경량 3D 모드 (태블릿 최적화)</span></div>
             <div class="menu-action" onclick="App.toggleTPFloat()"><span>iPendant 플로팅/도킹</span></div>
             <div class="menu-action" onclick="App.toggleFullscreen()"><span>전체화면</span><span class="menu-shortcut">F11</span></div>
           </div>
@@ -3734,105 +3739,114 @@ const Kinematics = (() => {
     const wcy = Tflange.p[1] - DIM.d6 * Tflange.R[1][2];
     const wcz = Tflange.p[2] - DIM.d6 * Tflange.R[2][2];
 
-    // Step 1: J1
+    // Step 1: J1 — evaluate BOTH Front (+rho) and Back/Overhead (-rho) shoulder branches
     const rho = Math.hypot(wcx, wcy);
-    let j1Rad;
-    if (rho < 1e-4) {
-      j1Rad = currentJointsDeg[0] * D2R;
-    } else {
-      j1Rad = Math.atan2(wcy, wcx);
-    }
-    const j1Deg = unwrapNear(j1Rad * R2D, currentJointsDeg[0], LIMITS[0][0], LIMITS[0][1]);
-    if (j1Deg < LIMITS[0][0] || j1Deg > LIMITS[0][1]) {
-      return { ok: false, error: 'MOTN-017 Limit error (G:1, A:1)' };
-    }
-    const j1 = j1Deg * D2R;
+    const branches = rho < 1e-4
+      ? [{ j1Rad: currentJointsDeg[0] * D2R, r: -DIM.a1, back: false }]
+      : [
+          { j1Rad: Math.atan2(wcy, wcx), r: rho - DIM.a1, back: false },
+          { j1Rad: Math.atan2(-wcy, -wcx), r: -rho - DIM.a1, back: true }
+        ];
 
     // Step 2 & 3: J2, J3 + J4, J5, J6 Spherical Wrist
-    // Upright FANUC uses local Elbow-Up (+1); inverted prefers (-1 = World Elbow-Up); wallMount tries [+1, -1]
-    const r = rho - DIM.a1;
     const s = wcz - DIM.d1;
-    const D2 = r * r + s * s;
-    const K = (D2 - DIM.a2 * DIM.a2 - L_EFF * L_EFF) / (2 * DIM.a2 * L_EFF);
-    if (K > 0.9999 || K < -0.9999) {
-      return { ok: false, error: 'MOTN-018 Position not reachable (Out of Workspace)' };
-    }
-
-    const sqrtTerm = Math.sqrt(Math.max(0, 1 - K * K));
-    const elbowSigns = activeModel.inverted ? [-1, 1] : (activeModel.wallMount ? [1, -1] : [1]);
+    const elbowSigns = activeModel.inverted ? [-1, 1] : [1, -1];
     const RflangeRaw = mul3(Tflange.R, R_ALIGN_T);
     const candidates = [];
+    let anyReachable = false;
     let lastLimitErr = null;
 
-    for (const elbowSign of elbowSigns) {
-      const alpha = Math.atan2(K, elbowSign * sqrtTerm);
-      const j3Rel = alpha - PHI;
-      const A = DIM.a2 + L_EFF * Math.sin(alpha);
-      const B = L_EFF * Math.cos(alpha);
-      const j2RadRaw = Math.atan2(A * r - B * s, B * r + A * s);
-      const j3RadRaw = activeModel.fanucJ3 ? (j3Rel - j2RadRaw) : j3Rel;
-
-      const j2Deg = unwrapNear(j2RadRaw * R2D, currentJointsDeg[1], LIMITS[1][0], LIMITS[1][1]);
-      const j3Deg = unwrapNear(j3RadRaw * R2D, currentJointsDeg[2], LIMITS[2][0], LIMITS[2][1]);
-      if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
-        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:2)';
+    for (const branch of branches) {
+      const r = branch.r;
+      const D2 = r * r + s * s;
+      const K = (D2 - DIM.a2 * DIM.a2 - L_EFF * L_EFF) / (2 * DIM.a2 * L_EFF);
+      if (K > 0.9999 || K < -0.9999) {
         continue;
       }
-      if (j3Deg < LIMITS[2][0] || j3Deg > LIMITS[2][1]) {
-        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:3)';
+      anyReachable = true;
+
+      const j1Deg = unwrapNear(branch.j1Rad * R2D, currentJointsDeg[0], LIMITS[0][0], LIMITS[0][1]);
+      if (j1Deg < LIMITS[0][0] || j1Deg > LIMITS[0][1]) {
+        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:1)';
         continue;
       }
+      const j1 = j1Deg * D2R;
+      const sqrtTerm = Math.sqrt(Math.max(0, 1 - K * K));
 
-      const j2Rad = j2Deg * D2R;
-      const j3Rad = j3Deg * D2R;
+      for (const elbowSign of elbowSigns) {
+        const alpha = Math.atan2(K, elbowSign * sqrtTerm);
+        const j3Rel = alpha - PHI;
+        const A = DIM.a2 + L_EFF * Math.sin(alpha);
+        const B = L_EFF * Math.cos(alpha);
+        const j2RadRaw = Math.atan2(A * r - B * s, B * r + A * s);
+        const j3RadRaw = activeModel.fanucJ3 ? (j3Rel - j2RadRaw) : j3Rel;
 
-      const R03 = mul3(rotZ(j1), rotY(activeModel.fanucJ3 ? -j3Rad : (j2Rad - j3Rad)));
-      const M = mul3(trans3(R03), RflangeRaw);
-
-      const cPsi = clamp(M[0][0], -1, 1);
-      const psiAbs = Math.acos(cPsi);
-
-      for (const sign of [1, -1]) {
-        const psi = sign * psiAbs; // psi = -J5
-        const j5Deg = -psi * R2D;
-        if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
-
-        let j4Deg, j6Deg;
-        if (Math.abs(Math.sin(psi)) < 1e-4) {
-          // Wrist singularity (J5 ≈ 0): preserve current J4 and absorb twist into J6
-          j4Deg = currentJointsDeg[3];
-          const j4r = j4Deg * D2R;
-          const R4T = rotX(-j4r);
-          const R6 = mul3(R4T, M);
-          j6Deg = Math.atan2(R6[2][1], R6[1][1]) * R2D;
-        } else if (sign > 0) {
-          j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
-          j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
-        } else {
-          j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
-          j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
+        const j2Deg = unwrapNear(j2RadRaw * R2D, currentJointsDeg[1], LIMITS[1][0], LIMITS[1][1]);
+        const j3Deg = unwrapNear(j3RadRaw * R2D, currentJointsDeg[2], LIMITS[2][0], LIMITS[2][1]);
+        if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
+          if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:2)';
+          continue;
+        }
+        if (j3Deg < LIMITS[2][0] || j3Deg > LIMITS[2][1]) {
+          if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:3)';
+          continue;
         }
 
-        j4Deg = unwrapNear(j4Deg, currentJointsDeg[3], LIMITS[3][0], LIMITS[3][1]);
-        j6Deg = unwrapNear(j6Deg, currentJointsDeg[5], LIMITS[5][0], LIMITS[5][1]);
+        const j2Rad = j2Deg * D2R;
+        const j3Rad = j3Deg * D2R;
 
-        if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
-            j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
-          let cost = Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
-                     Math.abs(j5Deg - currentJointsDeg[4]) * 1.5 +
-                     Math.abs(j6Deg - currentJointsDeg[5]);
-          if (activeModel.inverted || activeModel.wallMount) {
-            const prefPen = activeModel.inverted ? (elbowSign === 1 ? 120 : 0) : (elbowSign === -1 ? 120 : 0);
-            cost += Math.abs(j2Deg - currentJointsDeg[1]) * 2.0 +
-                    Math.abs(j3Deg - currentJointsDeg[2]) * 2.0 +
-                    prefPen;
+        const R03 = mul3(rotZ(j1), rotY(activeModel.fanucJ3 ? -j3Rad : (j2Rad - j3Rad)));
+        const M = mul3(trans3(R03), RflangeRaw);
+
+        const cPsi = clamp(M[0][0], -1, 1);
+        const psiAbs = Math.acos(cPsi);
+
+        for (const sign of [1, -1]) {
+          const psi = sign * psiAbs; // psi = -J5
+          const j5Deg = -psi * R2D;
+          if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
+
+          let j4Deg, j6Deg;
+          if (Math.abs(Math.sin(psi)) < 1e-4) {
+            // Wrist singularity (J5 ≈ 0): preserve current J4 and absorb twist into J6
+            j4Deg = currentJointsDeg[3];
+            const j4r = j4Deg * D2R;
+            const R4T = rotX(-j4r);
+            const R6 = mul3(R4T, M);
+            j6Deg = Math.atan2(R6[2][1], R6[1][1]) * R2D;
+          } else if (sign > 0) {
+            j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
+            j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
+          } else {
+            j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
+            j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
           }
-          candidates.push({ joints: [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg], cost });
+
+          j4Deg = unwrapNear(j4Deg, currentJointsDeg[3], LIMITS[3][0], LIMITS[3][1]);
+          j6Deg = unwrapNear(j6Deg, currentJointsDeg[5], LIMITS[5][0], LIMITS[5][1]);
+
+          if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
+              j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
+            const prefPen = activeModel.inverted ? (elbowSign === 1 ? 120 : 0) : (elbowSign === -1 ? 120 : 0);
+            const cost =
+              Math.abs(j1Deg - currentJointsDeg[0]) * 3.0 +
+              Math.abs(j2Deg - currentJointsDeg[1]) * 2.0 +
+              Math.abs(j3Deg - currentJointsDeg[2]) * 2.0 +
+              Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
+              Math.abs(j5Deg - currentJointsDeg[4]) * 1.5 +
+              Math.abs(j6Deg - currentJointsDeg[5]) +
+              prefPen +
+              (branch.back ? 20 : 0);
+            candidates.push({ joints: [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg], cost });
+          }
         }
       }
     }
 
     if (candidates.length === 0) {
+      if (!anyReachable) {
+        return { ok: false, error: 'MOTN-018 Position not reachable (Out of Workspace)' };
+      }
       return { ok: false, error: lastLimitErr || 'MOTN-017 Wrist joint limit exceeded (J4/J5/J6)' };
     }
     candidates.sort((a, b) => a.cost - b.cost);
@@ -3943,6 +3957,47 @@ const Scene3D = (() => {
   const pickHover = { faceKey: null, locked: false, enterLocal: null, lastRes: null, lastXY: null, ctrlHeld: false };
   let ambLightRef = null, dirLightRef = null, fillLightRef = null, hemiLightRef = null;
 
+  // Lite 3D Mode (auto-ON on touch/tablet devices for smooth performance)
+  let liteMode = (() => {
+    try {
+      const sv = localStorage.getItem('fanuc_rg_mobile_lite3d');
+      if (sv === '1') return true;
+      if (sv === '0') return false;
+    } catch (_) {}
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  })();
+  let sceneDirty = true;
+  let lastRenderTs = 0;
+  let lastPose = null;
+  function markDirty() { sceneDirty = true; }
+  function syncLiteUI() {
+    if (document.body) document.body.classList.toggle('lite-3d', liteMode);
+    const lbl = document.getElementById('menu-lite3d-lbl');
+    if (lbl) lbl.textContent = liteMode ? '⚡ 경량 3D 모드: 켜짐 (태블릿 최적화)' : '⚡ 경량 3D 모드: 꺼짐 (고화질)';
+  }
+  function setLiteMode(next, silent) {
+    liteMode = !!next;
+    try { localStorage.setItem('fanuc_rg_mobile_lite3d', liteMode ? '1' : '0'); } catch (_) {}
+    if (renderer) {
+      renderer.setPixelRatio(liteMode ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = !liteMode;
+      if (dirLightRef) dirLightRef.castShadow = !liteMode;
+      if (!liteMode) renderer.shadowMap.needsUpdate = true;
+      if (container && container.clientWidth && container.clientHeight) {
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    }
+    lastPose = null;
+    rebuildRobot();
+    syncLiteUI();
+    markDirty();
+    if (!silent && typeof App !== 'undefined' && App.hint) {
+      App.hint(liteMode ? '경량 3D 모드 켜짐: 태블릿 최적화 (그림자 끔 · 안티앨리어싱 유지 · 유휴 렌더 0)' : '경량 3D 모드 꺼짐: 고화질 모드 (그림자 켬 · 고해상도)');
+    }
+  }
+  function toggleLiteMode() { setLiteMode(!liteMode); }
+  function isLiteMode() { return liteMode; }
+
   function makeLabelTexture(text, bg, fg, w = 256, h = 64) {
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
@@ -4018,7 +4073,7 @@ const Scene3D = (() => {
     j4G = joint(j3G, 'J4', d4m, a3m);
     j5G = joint(j4G, 'J5', 0, 0);
     j6G = joint(j5G, 'J6', d6m, 0);
-    buildRobotCastings(mdl, [robotRoot, j1G, j2G, j3G, j4G, j5G, j6G]);
+    buildRobotCastings(mdl, [robotRoot, j1G, j2G, j3G, j4G, j5G, j6G], liteMode);
 
     // Dynamic Gripper (EOAT) Group — rebuilt via rebuildGripper()
     gripperGroup = new THREE.Group();
@@ -4109,6 +4164,7 @@ const Scene3D = (() => {
 
   function rebuildRobot() {
     if (!worldGroup) return;
+    lastPose = null;
     const wasMounted = robotRoot && (robotRoot.rotation.x !== 0 || robotRoot.rotation.y !== 0);
     buildFloorAndPedestal();
     buildRobot();
@@ -4120,10 +4176,11 @@ const Scene3D = (() => {
       setCameraPreset('iso');
     }
     if (typeof RobotCtrl !== 'undefined') {
-      updateRobotPose(RobotCtrl.state.joints, null);
+      updateRobotPose(RobotCtrl.state.joints, null, true);
       const uf = RobotCtrl.state.uframe ? RobotCtrl.userFrames[RobotCtrl.state.uframe] : null;
       updateFrames(uf, RobotCtrl.getActiveTool());
     }
+    markDirty();
   }
 
   function buildWorkcell() {
@@ -4175,7 +4232,9 @@ const Scene3D = (() => {
 
   function rebuildGripper(cfg) {
     if (!gripperGroup) return;
+    lastPose = null;
     disposeGroup(gripperGroup);
+    markDirty();
     fingerL = null; fingerR = null; vacMeshes = [];
     const g = cfg || { type: 'parallel2', length: 145, width: 84, depth: 48, color: '#2b303a', accentColor: '#e11d48' };
     if (g.type === 'none') return;
@@ -4333,19 +4392,23 @@ const Scene3D = (() => {
     spr.position.z += 0.038;
     spr.renderOrder = 1000;
     dimGuideGroup.add(spr);
+    markDirty();
   }
 
   function selectObject(id) {
     selObjId = id || null;
     updateSelHighlight();
+    markDirty();
   }
 
   function rebuildObjects() {
     if (!customObjGroup) return;
+    lastPose = null;
     disposeGroup(customObjGroup);
-    if (!wcData || !Array.isArray(wcData.objects)) return;
+    if (!wcData || !Array.isArray(wcData.objects)) { markDirty(); return; }
     wcData.objects.forEach(o => customObjGroup.add(buildObjectMesh(o)));
     updateSelHighlight();
+    markDirty();
   }
 
   // ---- Inline 3D CAD Parsers (STL Binary/ASCII, OBJ, GLB) — Zero External Dependencies ----
@@ -4675,9 +4738,11 @@ const Scene3D = (() => {
 
   function rebuildCads() {
     if (!cadGroup) return;
+    lastPose = null;
     disposeGroup(cadGroup);
     cadAABBCache.clear();
     cadTriGridCache.clear();
+    markDirty();
     if (!wcData || !Array.isArray(wcData.cads)) return;
     const D2R = Math.PI / 180;
     wcData.cads.forEach(c => {
@@ -4744,10 +4809,10 @@ const Scene3D = (() => {
   function selectCad(cadId) {
     selCadId = cadId || null;
     if (!selHighlight) return;
-    if (!cadId) { disposeGroup(selHighlight); return; }
+    if (!cadId) { disposeGroup(selHighlight); markDirty(); return; }
     const ab = cadAABBCache.get(cadId);
     disposeGroup(selHighlight);
-    if (!ab) return;
+    if (!ab) { markDirty(); return; }
     const dx = Math.max(0.01, (ab.maxX - ab.minX) / 1000);
     const dy = Math.max(0.01, (ab.maxY - ab.minY) / 1000);
     const dz = Math.max(0.01, (ab.maxZ - ab.minZ) / 1000);
@@ -4757,6 +4822,7 @@ const Scene3D = (() => {
     );
     wire.position.set(ab.cx / 1000, ab.cy / 1000, ab.cz / 1000);
     selHighlight.add(wire);
+    markDirty();
   }
 
   function getCadAABB(cadId) {
@@ -4781,6 +4847,7 @@ const Scene3D = (() => {
 
   function applyWorkcell(wc) {
     wcData = wc;
+    lastPose = null;
     buildFloorAndPedestal();
     rebuildGripper(wc ? wc.gripper : null);
     rebuildObjects();
@@ -4790,6 +4857,7 @@ const Scene3D = (() => {
       const uf = RobotCtrl.state.uframe ? RobotCtrl.userFrames[RobotCtrl.state.uframe] : null;
       updateFrames(uf, RobotCtrl.getActiveTool());
     }
+    markDirty();
   }
 
   function createParts(partDefs) {
@@ -4828,6 +4896,7 @@ const Scene3D = (() => {
 
   function resetParts() {
     heldPart = null;
+    lastPose = null;
     parts.forEach(p => {
       if (p.mesh.parent !== worldGroup) worldGroup.add(p.mesh);
       p.mesh.position.set(p.init.x / 1000, p.init.y / 1000, p.init.z / 1000);
@@ -4835,10 +4904,13 @@ const Scene3D = (() => {
       p.held = false;
     });
     updatePartSensor();
+    markDirty();
     App.logEvent('Workpieces reset to initial positions.');
   }
 
   function setGripperState(closed) {
+    lastPose = null;
+    markDirty();
     if (fingerL && fingerR) {
       const targetY = closed ? Math.max(0.008, fingerBaseY * 0.72) : fingerBaseY * 1.08;
       fingerL.position.y = targetY;
@@ -4904,6 +4976,7 @@ const Scene3D = (() => {
     // DI[1] ON if any part is sitting on the Infeed area
     const anyOnInfeed = parts.some(p => !p.held && p.mesh.position.y > 0.05 && p.mesh.position.x > 0.44 && p.mesh.position.x < 0.60);
     if (typeof RobotCtrl !== 'undefined') RobotCtrl.io.DI[1] = anyOnInfeed;
+    markDirty();
   }
 
   function setJointAnglesVisual(jointsDeg) {
@@ -4916,10 +4989,29 @@ const Scene3D = (() => {
     j6G.rotation.x = jointsDeg[5] * D2R;
   }
 
-  function updateRobotPose(jointsDeg, motionType = null) {
+  function updateRobotPose(jointsDeg, motionType = null, force = false) {
+    const mdlId = Kinematics.getModel().id;
+    const tf = RobotCtrl.getActiveTool();
+    const tfArr = tf ? [tf.x || 0, tf.y || 0, tf.z || 0, tf.w || 0, tf.p || 0, tf.r || 0] : null;
+    if (!force && !motionType && lastPose && lastPose.mdlId === mdlId) {
+      let same = true;
+      for (let i = 0; i < 6; i++) {
+        if (Math.abs(jointsDeg[i] - lastPose.j[i]) > 1e-5) { same = false; break; }
+      }
+      if (same && tfArr && lastPose.tf) {
+        for (let i = 0; i < 6; i++) {
+          if (Math.abs(tfArr[i] - lastPose.tf[i]) > 1e-5) { same = false; break; }
+        }
+      } else if (same && (!!tfArr !== !!lastPose.tf)) {
+        same = false;
+      }
+      if (same) return null;
+    }
+    lastPose = { mdlId, j: jointsDeg.slice(), tf: tfArr };
     setJointAnglesVisual(jointsDeg);
+    markDirty();
 
-    const fkRes = Kinematics.fk(jointsDeg, RobotCtrl.getActiveTool());
+    const fkRes = Kinematics.fk(jointsDeg, tf);
     // Trace path if active & moving
     if (options.trace && motionType) {
       const cur = new THREE.Vector3(fkRes.pos.x / 1000, fkRes.pos.y / 1000, fkRes.pos.z / 1000);
@@ -4957,6 +5049,7 @@ const Scene3D = (() => {
   }
 
   function testPoseCollision(jointsDeg) {
+    lastPose = null;
     setJointAnglesVisual(jointsDeg);
     const fkRes = Kinematics.fk(jointsDeg, RobotCtrl.getActiveTool());
     return checkCollision(fkRes);
@@ -5250,6 +5343,7 @@ const Scene3D = (() => {
       spr.position.set(pos.x / 1000, pos.y / 1000, pos.z / 1000 + 0.032);
       waypointsGroup.add(spr);
     });
+    markDirty();
   }
 
   function clearTrace() {
@@ -5258,6 +5352,7 @@ const Scene3D = (() => {
       if (c.geometry) c.geometry.dispose();
     }
     lastTracePos = null;
+    markDirty();
   }
 
   function toggleOption(key) {
@@ -5273,6 +5368,7 @@ const Scene3D = (() => {
     document.getElementById('tb-trace').classList.toggle('active', options.trace);
     document.getElementById('tb-frames').classList.toggle('active', options.frames);
     document.getElementById('tb-env').classList.toggle('active', options.envelope);
+    markDirty();
   }
 
   function toggleTeachBall() {
@@ -5282,6 +5378,7 @@ const Scene3D = (() => {
     if (options.teachBall) {
       App.logEvent('ROBOGUIDE Drag-to-Jog Green Teach Ball enabled. Drag the green sphere on the gripper!');
     }
+    markDirty();
   }
 
   function updateCamera() {
@@ -5291,6 +5388,7 @@ const Scene3D = (() => {
     const z = camState.target.z + r * Math.cos(camState.pitch) * Math.sin(camState.yaw);
     camera.position.set(x, y, z);
     camera.lookAt(camState.target);
+    markDirty();
   }
 
   function setCameraPreset(preset) {
@@ -5327,10 +5425,10 @@ const Scene3D = (() => {
     scene = new THREE.Scene();
 
     camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.05, 60);
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(MobileEdition.pixelRatio());
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: liteMode ? 'low-power' : 'high-performance' });
+    renderer.setPixelRatio(liteMode ? Math.min(devicePixelRatio || 1, 1.35) : MobileEdition.pixelRatio());
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !liteMode;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -5345,7 +5443,7 @@ const Scene3D = (() => {
     scene.add(ambLightRef);
     dirLightRef = new THREE.DirectionalLight(0xfffcf7, 1.25);
     dirLightRef.position.set(2.9, 4.6, 2.3);
-    dirLightRef.castShadow = true;
+    dirLightRef.castShadow = !liteMode;
     dirLightRef.shadow.mapSize.set(1024, 1024);
     dirLightRef.shadow.bias = -0.00025;
     dirLightRef.shadow.normalBias = 0.002;
@@ -5416,6 +5514,7 @@ const Scene3D = (() => {
         if (hud) hud.textContent = `✏ 그리기: 중심(${cx}, ${cy}) 가로 ${w} × 세로 ${d} × 높이 ${drawState.h} mm (놓으면 생성)`;
       }
       drawPreview.add(buildObjectMesh(spec));
+      markDirty();
     }
 
     dom.addEventListener('contextmenu', e => e.preventDefault());
@@ -5649,10 +5748,14 @@ const Scene3D = (() => {
       camera.zoom = MobileEdition.zoom(camera.aspect); MobileEdition.invalidate();
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
+      markDirty();
     });
     ro.observe(container);
 
-    // Render loop
+    syncLiteUI();
+    markDirty();
+
+    // On-demand render loop (skips WebGL draw when scene is idle or hidden)
     let prevT = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -5662,6 +5765,10 @@ const Scene3D = (() => {
       for (let i = 0; i < tickHooks.length; i++) {
         try { tickHooks[i](dt, now); } catch (_) {}
       }
+      if (!sceneDirty || !container.clientWidth || !container.clientHeight) return;
+      if (liteMode && (now - lastRenderTs) < 30) return;
+      lastRenderTs = now;
+      sceneDirty = false;
       if (MobileEdition.shouldRender(now)) renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
@@ -6063,6 +6170,7 @@ const Scene3D = (() => {
     pickHover.lastRes = null;
     if (pickPreviewGroup) disposeGroup(pickPreviewGroup);
     updatePickHud(null);
+    markDirty();
   }
 
   function resolveSmartSurfacePick(clientX, clientY, rect, isHover, snapEnabled = false) {
@@ -6152,6 +6260,7 @@ const Scene3D = (() => {
     pickHover.lastRes = res;
     renderSmartPickPreview(res);
     updatePickHud(res);
+    markDirty();
     return res;
   }
 
@@ -6161,11 +6270,12 @@ const Scene3D = (() => {
     const c = document.getElementById('canvas-container');
     if (c) c.classList.toggle('draw-cursor', !!surfacePickCallback || drawState.active);
     clearPickHover();
+    markDirty();
   }
   function refreshSurfacePickHud() {
     updatePickHud(pickHover.lastRes);
   }
-  function setTraceColorMode(mode) { traceColorMode = ['type', 'speed', 'accel'].includes(mode) ? mode : 'type'; }
+  function setTraceColorMode(mode) { traceColorMode = ['type', 'speed', 'accel'].includes(mode) ? mode : 'type'; markDirty(); }
   function getTraceColorMode() { return traceColorMode; }
   function setFloorColors(isLight) {
     const floor = floorGroup && floorGroup.getObjectByName('Shop floor');
@@ -6189,10 +6299,11 @@ const Scene3D = (() => {
     setFloorColors(isLight);
     if (hemiLightRef) hemiLightRef.intensity = isLight ? 0.67 : 0.58;
     if (ambLightRef) ambLightRef.intensity = isLight ? 0.21 : 0.15;
+    markDirty();
   }
   function getInternals() {
     return {
-      scene, camera, renderer, worldGroup, robotRoot, robotFrameGroup, j6G, tcpTriad, camState, updateCamera,
+      scene, camera, renderer, worldGroup, robotRoot, robotFrameGroup, j6G, tcpTriad, camState, updateCamera, markDirty,
       getParts: () => parts, getCustomObjGroup: () => customObjGroup, getCadGroup: () => cadGroup,
       makeLabelTexture, disposeGroup, setTraceColorMode, getTraceColorMode, setThemeColors
     };
@@ -6206,6 +6317,7 @@ const Scene3D = (() => {
   // Sync 3D triads with the active user frame & tool frame
   function updateFrames(uf, tool) {
     if (!tcpTriad || !uf1Triad) return;
+    lastPose = null;
     const toM = (f) => {
       const R = Kinematics.wprToRot(f.w || 0, f.p || 0, f.r || 0);
       return new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], (f.x || 0) / 1000, R[1][0], R[1][1], R[1][2], (f.y || 0) / 1000, R[2][0], R[2][1], R[2][2], (f.z || 0) / 1000, 0, 0, 0, 1);
@@ -6216,6 +6328,7 @@ const Scene3D = (() => {
     teachBall.position.copy(tcpTriad.position);
     if (uf) { toM(uf).decompose(uf1Triad.position, uf1Triad.quaternion, uf1Triad.scale); uf1Triad.visible = options.frames; }
     else uf1Triad.visible = false;
+    markDirty();
   }
 
   function setDrawMode(cfg) {
@@ -6224,6 +6337,7 @@ const Scene3D = (() => {
       disposeGroup(drawPreview);
       const c = document.getElementById('canvas-container'); if (c) c.classList.remove('draw-cursor');
       const hud = document.getElementById('wc-draw-hud'); if (hud) hud.classList.remove('show');
+      markDirty();
       return;
     }
     Object.assign(drawState, { active: true, dragging: false, start: null, cur: null }, cfg);
@@ -6239,7 +6353,8 @@ const Scene3D = (() => {
     init, rebuildRobot, updateRobotPose, testPoseCollision, setGripperState, resetParts, renderWaypoints,
     clearTrace, toggleOption, toggleTeachBall, setCameraPreset, zoomBy, updatePartSensor, updateFrames,
     applyWorkcell, rebuildGripper, rebuildObjects, rebuildCads, getCadAABB, parseCadFileTest, selectObject, selectCad, setDrawMode, getObjAABB, showDimGuide,
-    getInternals, registerTickHook, setSurfacePickCallback, refreshSurfacePickHud, analyzeSurfaceFeature, resolveSmartSurfacePick, setTraceColorMode, getTraceColorMode, setThemeColors
+    getInternals, registerTickHook, setSurfacePickCallback, refreshSurfacePickHud, analyzeSurfaceFeature, resolveSmartSurfacePick, setTraceColorMode, getTraceColorMode, setThemeColors,
+    markDirty, setLiteMode, toggleLiteMode, isLiteMode
   };
 })();
 
@@ -7190,8 +7305,14 @@ const RobotCtrl = (() => {
       const job = buildMotion(prog.lines[i], prog, true);
       if (!job) return;
       ex.idx = i; ex.motion = job; ex.waitT = 0; ex.waitC = null;
+      if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
     }
-    if (ex.idx >= prog.lines.length && kind !== 'BWD') { if (ex.stack.length === 0) ex.idx = 0; }
+    if (ex.idx >= prog.lines.length && kind !== 'BWD') {
+      if (ex.stack.length === 0) {
+        ex.idx = 0;
+        if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
+      }
+    }
     state.progStatus = 'RUNNING';
     state.runKind = kind;
     state.holdActive = false;
@@ -7254,13 +7375,16 @@ const RobotCtrl = (() => {
     if (ex.stack.length) {
       const r = ex.stack.pop();
       ex.prog = r.prog; ex.idx = r.idx; ex.forStack = r.forStack || [];
+      if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
       refreshWaypoints();
       return 'RET';
     }
     // main program finished
     const loop = document.getElementById('chk-loop');
     if (state.runKind === 'AUTO' && loop && loop.checked) {
-      ex.idx = 0; state.cycleTime = 0; Scene3D.resetParts(); return 'LOOP';
+      ex.idx = 0; state.cycleTime = 0; Scene3D.resetParts();
+      if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
+      return 'LOOP';
     }
     const t = state.cycleTime;
     abortProgram(true);
@@ -7291,6 +7415,7 @@ const RobotCtrl = (() => {
   function lineDone(nextIdx) {
     emitHook('onLineEnd', { prog: ex.prog, idx: ex.idx, t: state.cycleTime });
     ex.idx = nextIdx == null ? ex.idx + 1 : nextIdx;
+    if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
     if (isStepRun()) { pauseProgram(false); }
     rr();
   }
@@ -7383,12 +7508,13 @@ const RobotCtrl = (() => {
           if (r === 'RET' && isStepRun()) pauseProgram(false);
           return;
         }
-        case 'PAUSE': ex.idx++; pauseProgram(false); TP.prompt('Program paused (PAUSE instruction)'); return;
+        case 'PAUSE': ex.idx++; if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx); pauseProgram(false); TP.prompt('Program paused (PAUSE instruction)'); return;
         case 'ABORT': abortProgram(false); return;
         case 'UALM': {
           const ui = Math.round(numOrReg(ln.i));
           const msg = state.sysvars.$UALRM_MSG[ui] || '';
           ex.idx++;
+          if (typeof TP !== 'undefined' && TP.onExecStep) TP.onExecStep(ex.prog, ex.idx);
           postAlarm('INTP-213', `(${prog.name}, ${ex.idx}) UALM[${ui}] ${msg}`, 'PAUSE');
           return;
         }
@@ -8180,6 +8306,21 @@ const TP = (() => {
       }
     }
   }
+  function onExecStep(progName, idx) {
+    ui.panes.forEach(p => {
+      const es = p.st && p.st.EDIT;
+      if (!es || es.monitor) return;
+      if (displayMode() === 'single' || !es.prog || es.prog === progName) {
+        es.prog = progName;
+        const pr = RC.programs[progName];
+        es.line = pr ? Math.max(0, Math.min(idx, pr.lines.length)) : Math.max(0, idx);
+        es.col = 0;
+        es.pd = null;
+      }
+    });
+    needReveal = true;
+    ui.dirty = true;
+  }
   // Keep pane identity, editor state and history intact across temporary maximization.
   function displayMode() { return ui.maximized ? 'single' : ui.layout; }
   function visiblePanes() {
@@ -8674,7 +8815,7 @@ const TP = (() => {
       lastMainHtml = html;
       const reveal = needReveal || RC.state.progStatus === 'RUNNING';
       needReveal = false;
-      const until = performance.now() + 100;
+      const until = performance.now() + 280;
       for (const i of visible) {
         const sc = document.getElementById('pn-s-' + i);
         if (!sc) continue;
@@ -8772,7 +8913,24 @@ const TP = (() => {
       case 'FWD': case 'BWD': {
         if (ui.entry) { ui.entry = null; closePopup(); }
         const p = pane(); const es = p.st.EDIT;
-        if (p.scr === 'EDIT' && es && s.progStatus === 'ABORTED' && es.prog === s.selProg) RC.setLinePointer(es.prog, Math.min(es.line, (RC.programs[es.prog] || { lines: [] }).lines.length));
+        if (p.scr === 'EDIT' && es && !es.monitor) {
+          const prog = editProg(es);
+          if (prog) {
+            const li = Math.min(es.line, prog.lines.length);
+            if (s.progStatus === 'ABORTED') {
+              if (s.selProg !== prog.name) RC.setSelProg(prog.name);
+              RC.setLinePointer(prog.name, li);
+            } else if (s.progStatus === 'PAUSED') {
+              if (RC.ex.prog === prog.name) {
+                RC.setLinePointer(prog.name, li);
+              } else {
+                RC.abortProgram(true);
+                RC.setSelProg(prog.name);
+                RC.setLinePointer(prog.name, li);
+              }
+            }
+          }
+        }
         RC.startRun(k); render(); return;
       }
     }
@@ -10060,7 +10218,7 @@ const TP = (() => {
     prog.points[id] = Object.assign({ c: '' }, RC.recordPointData());
     const ln = { t: 'MOVE', mt: d[0], pos: { k: 'P', i: id }, spd: { k: 'C', v: d[2] }, unit: d[1], term: d[3] === 'FINE' ? { k: 'FINE' } : { k: 'CNT', v: 100 }, opts: [] };
     insertAt(s, prog, [ln]);
-    if (RC.state.progStatus === 'ABORTED') RC.setLinePointer(prog.name, s.line);
+    if (RC.state.progStatus === 'ABORTED' || (RC.state.progStatus === 'PAUSED' && RC.ex.prog === prog.name)) RC.setLinePointer(prog.name, s.line);
     edited(prog);
     Lab.notify('teach');
     App.logEvent(`POINT: ${prog.name} 라인 ${s.line + 1} P[${id}] 기록 (UF${RC.state.uframe}/UT${RC.state.utool})`);
@@ -10344,7 +10502,7 @@ const TP = (() => {
         });
         closeRmk();
         rows.push(curHtml);
-        const lcls = (li >= sa && li <= sb ? 'rsel ' : '') + (li === hlLine && isCur ? 'rhl ' : '') + (RS.progStatus !== 'ABORTED' && RC.ex.prog === prog.name && RC.ex.idx === li && !isCur ? 'rexe' : '');
+        const lcls = (li >= sa && li <= sb ? 'rsel ' : '') + (li === hlLine && isCur ? 'rhl ' : '');
         rows.forEach(r => h += row(r, lcls));
       });
       const endCur = s.line === prog.lines.length;
@@ -10399,16 +10557,16 @@ const TP = (() => {
         const step = RC.isShift() ? 10 : 1;
         s.line = Math.max(0, Math.min(prog.lines.length, s.line + (k === 'UP' ? -step : step)));
         s.col = Math.min(s.col, toksN(prog.lines[s.line]));
-        if (!s.monitor && RS.progStatus === 'ABORTED') {
-          if (RC.state.selProg !== prog.name) RC.setSelProg(prog.name);
-          RC.setLinePointer(prog.name, Math.min(s.line, prog.lines.length));
+        if (!s.monitor && RS.progStatus !== 'RUNNING') {
+          if (RS.progStatus === 'ABORTED' && RC.state.selProg !== prog.name) RC.setSelProg(prog.name);
+          if (RS.progStatus === 'ABORTED' || RC.ex.prog === prog.name) RC.setLinePointer(prog.name, Math.min(s.line, prog.lines.length));
         }
         if (s.mode === 'find' || s.mode === 'rep') { }
         return true;
       }
       if (k === 'LEFT') { s.col = Math.max(0, s.col - 1); return true; }
       if (k === 'RIGHT') { s.col = Math.min(toksN(prog.lines[s.line]), s.col + 1); return true; }
-      if (k === 'ITEM') { askNum('item', 'Enter line number', '', n => { s.line = Math.max(0, Math.min(prog.lines.length, n - 1)); s.col = 0; if (!s.monitor && RS.progStatus === 'ABORTED') { if (RC.state.selProg !== prog.name) RC.setSelProg(prog.name); RC.setLinePointer(prog.name, s.line); } }, { int: true, min: 1 }); return true; }
+      if (k === 'ITEM') { askNum('item', 'Enter line number', '', n => { s.line = Math.max(0, Math.min(prog.lines.length, n - 1)); s.col = 0; if (!s.monitor && RS.progStatus !== 'RUNNING') { if (RS.progStatus === 'ABORTED' && RC.state.selProg !== prog.name) RC.setSelProg(prog.name); if (RS.progStatus === 'ABORTED' || RC.ex.prog === prog.name) RC.setLinePointer(prog.name, s.line); } }, { int: true, min: 1 }); return true; }
       if (k === 'ENTER') {
         const c = tokCtx(s); if (!c) return true;
         if (!canEdit(s, prog)) return true;
@@ -10430,9 +10588,13 @@ const TP = (() => {
     click(s, key) {
       if (key.startsWith('pd:')) { if (s.pd) s.pd.row = +key.slice(3); return; }
       const [li, col] = key.split(':').map(Number);
-      if (RC.state.progStatus === 'RUNNING' && !s.monitor && RC.ex.prog === s.prog) return;
+      const prog = editProg(s);
+      if (RC.state.progStatus === 'RUNNING' && !s.monitor && prog && RC.ex.prog === prog.name) return;
       s.line = li; s.col = col || 0;
-      if (!s.monitor && RC.state.progStatus === 'ABORTED') RC.setLinePointer(s.prog, li);
+      if (!s.monitor && prog && RC.state.progStatus !== 'RUNNING') {
+        if (RC.state.progStatus === 'ABORTED' && RC.state.selProg !== prog.name) RC.setSelProg(prog.name);
+        if (RC.state.progStatus === 'ABORTED' || RC.ex.prog === prog.name) RC.setLinePointer(prog.name, Math.min(li, prog.lines.length));
+      }
     }
   };
 
@@ -10553,7 +10715,8 @@ const TP = (() => {
       if (k === 'ITEM') { askNum('item', 'Enter item number', '', n => { s.sel = Math.max(0, Math.min(names.length - 1, n - 1)); }, { int: true, min: 1 }); return true; }
       if (k === 'ENTER') {
         const n = names[s.sel]; if (!n) return true;
-        if (RC.state.progStatus !== 'ABORTED' && ui.layout === 'single' && n !== RC.state.selProg) { prompt('Other program is running/paused - ABORT first (FCTN > ABORT)'); return true; }
+        if (RC.state.progStatus === 'RUNNING' && ui.layout === 'single' && n !== RC.ex.prog) { prompt('Program is running - HOLD or ABORT first'); return true; }
+        if (RC.state.progStatus === 'PAUSED' && ui.layout === 'single' && n !== RC.ex.prog) { RC.abortProgram(true); }
         if (RC.state.progStatus === 'ABORTED') RC.setSelProg(n);
         Lab.notify('select');
         App.renderCellBrowser();
@@ -11363,10 +11526,12 @@ const TP = (() => {
   function onPaneScroll(pi, sc) {
     if (!sc) return;
     ui.scrollX[pi] = sc.scrollLeft;
+    const prevTop = ui.scroll[pi] || 0;
     if (sc.scrollTop === ui.scroll[pi]) return;
     ui.scroll[pi] = sc.scrollTop;
     const now = performance.now();
-    if (now < (progScrollUntil[pi] || 0) && Math.abs(sc.scrollTop - (sc._progScrollTop ?? -1)) <= 1) return;
+    if (now < (progScrollUntil[pi] || 0) && Math.abs(sc.scrollTop - (sc._progScrollTop ?? -1)) <= 3) return;
+    if (Math.abs(sc.scrollTop - prevTop) < 2) return;
     lastScrollEventTs = now;
     if (ui.entry || ui.confirm || activePop()) return;
     const p = ui.panes[pi]; if (!p) return;
@@ -11421,7 +11586,10 @@ const TP = (() => {
       if (s.line === li && s.col === 0 && best.classList.contains('cur')) return;
       s.line = li;
       s.col = 0;
-      if (!s.monitor && pi === ui.focus && RC.state.progStatus === 'ABORTED') RC.setLinePointer(prog.name, Math.min(li, prog.lines.length));
+      if (!s.monitor && pi === ui.focus && RC.state.progStatus !== 'RUNNING') {
+        if (RC.state.progStatus === 'ABORTED' && RC.state.selProg !== prog.name) RC.setSelProg(prog.name);
+        if (RC.state.progStatus === 'ABORTED' || RC.ex.prog === prog.name) RC.setLinePointer(prog.name, Math.min(li, prog.lines.length));
+      }
       // Move black cursor highlight in-place (zero innerHTML rebuild so native touch scroll stays 100% smooth)
       const prevCur = sc.querySelector('.f.cur');
       if (prevCur && prevCur !== best) prevCur.classList.remove('cur');
@@ -11480,7 +11648,7 @@ const TP = (() => {
   }
 
   return {
-    ui, render, requestRender, prompt, handleKey, handleNum, typeChar, openScreen, setFocus, nextPane, onLcdClick, onLcdWheel, onPaneScroll, tickLive,
+    ui, render, requestRender, prompt, handleKey, handleNum, typeChar, openScreen, setFocus, nextPane, onLcdClick, onLcdWheel, onPaneScroll, tickLive, onExecStep,
     lineText: lsLine, renderStatus, pressSoftkey, getAlphaEntry, setAlphaBuf,
     get entryActive() { return !!ui.entry; }, get alphaActive() { return !!(ui.entry && ui.entry.type === 'alpha'); }
   };
@@ -11673,7 +11841,8 @@ const App = (() => {
       </div></div>`;
   }
   function selectProgram(name) {
-    if (RC.state.progStatus !== 'ABORTED') { hint('실행/일시정지 중인 프로그램이 있습니다. FCTN → ABORT 후 선택하세요.'); return; }
+    if (RC.state.progStatus === 'RUNNING') { hint('실행 중인 프로그램이 있습니다. 정지(HOLD/ABORT) 후 선택하세요.'); return; }
+    if (RC.state.progStatus === 'PAUSED' && RC.ex.prog !== name) RC.abortProgram(true);
     RC.setSelProg(name); renderCellBrowser(); TP.openScreen('EDIT', { prog: name }); logEvent(`프로그램 선택: ${name}`);
   }
   const WATCH_KEY = 'fanuc_rg_mobile_watch_v1';
@@ -11830,18 +11999,43 @@ const App = (() => {
     syncWatchValues(); TP.requestRender();
   }
   let hudFrame = 0;
+  let lastTcpStr = '', lastCfgStr = '', lastCycleStr = '', lastFrameSig = '';
   function updateLiveHUD(force) {
     hudFrame++;
     TP.tickLive();
     if (!force && hudFrame % 4) return;
     const T = RC.curTcp();
-    const t = document.getElementById('hud-tcp-txt'); if (t) t.textContent = `X ${T.p[0].toFixed(1)}  Y ${T.p[1].toFixed(1)}  Z ${T.p[2].toFixed(1)}`;
-    const cfg = document.getElementById('sb-cfg'); if (cfg) cfg.textContent = `Config: ${RC.cfgString()}  UF:${RC.state.uframe} UT:${RC.state.utool}`;
+    const tcpStr = `X ${T.p[0].toFixed(1)}  Y ${T.p[1].toFixed(1)}  Z ${T.p[2].toFixed(1)}`;
+    if (force || tcpStr !== lastTcpStr) {
+      lastTcpStr = tcpStr;
+      const t = document.getElementById('hud-tcp-txt'); if (t) t.textContent = tcpStr;
+    }
+    const cfg = document.getElementById('sb-cfg');
+    if (cfg && cfg.offsetParent !== null) {
+      const cfgStr = `Config: ${RC.cfgString()}  UF:${RC.state.uframe} UT:${RC.state.utool}`;
+      if (force || cfgStr !== lastCfgStr) {
+        lastCfgStr = cfgStr;
+        cfg.textContent = cfgStr;
+      }
+    }
     const c = RC.state.cycleTime;
-    const ct = document.getElementById('cycle-timer'); if (ct) ct.textContent = `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(Math.floor(c % 60)).padStart(2, '0')}.${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`;
-    if (inspTab !== 'log' && hudFrame % 8 === 0) renderInspector();
+    const cycStr = `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(Math.floor(c % 60)).padStart(2, '0')}.${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`;
+    if (force || cycStr !== lastCycleStr) {
+      lastCycleStr = cycStr;
+      const ct = document.getElementById('cycle-timer'); if (ct) ct.textContent = cycStr;
+    }
+    if (inspTab !== 'log' && hudFrame % 8 === 0) {
+      const lp = document.getElementById('left-panel');
+      if (lp && !lp.classList.contains('collapsed') && lp.offsetParent !== null) renderInspector();
+    }
     if (typeof PlcSim !== 'undefined' && PlcSim.isOpen() && hudFrame % 6 === 0) PlcSim.render();
-    if (hudFrame % 30 === 0) Scene3D.updateFrames(RC.state.uframe ? RC.userFrames[RC.state.uframe] : null, RC.tool());
+    const ufObj = RC.state.uframe ? RC.userFrames[RC.state.uframe] : null;
+    const tlObj = RC.tool();
+    const fSig = `${RC.state.uframe}|${RC.state.utool}|${ufObj ? `${ufObj.x},${ufObj.y},${ufObj.z},${ufObj.w},${ufObj.p},${ufObj.r}` : ''}|${tlObj ? `${tlObj.x},${tlObj.y},${tlObj.z},${tlObj.w},${tlObj.p},${tlObj.r}` : ''}`;
+    if (force || fSig !== lastFrameSig) {
+      lastFrameSig = fSig;
+      Scene3D.updateFrames(ufObj, tlObj);
+    }
   }
 
   // ------------------------------------------------------------ modals / files
@@ -16580,7 +16774,7 @@ const LSParser = (() => {
  * J1..J6, FK, the collision samples and tool origin are owned by Scene3D.
  * Even the wall and inverted installations use the very same local LR casting.
  */
-function buildRobotCastings(model, links) {
+function buildRobotCastings(model, links, lite = false) {
   const compact = model.id.startsWith('LRMATE_');
   const arc = model.id === 'ARCMATE_120ID_35';
   const curved = model.id === 'M20ID_35' || arc;
@@ -16608,14 +16802,14 @@ function buildRobotCastings(model, links) {
   function part(parent, geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = !lite;
     parent.add(mesh);
     return mesh;
   }
 
   // Revolved housings. Positive end is the top radius, along the named axis.
   function hub(parent, material, axis, x, y, z, radius, depth, top = radius) {
-    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, radius < 22 ? 16 : 48), material, x, y, z);
+    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, radius < 22 ? (lite ? 12 : 16) : (lite ? 16 : 24)), material, x, y, z);
     if (axis === 'X') mesh.rotation.z = -pi / 2;
     if (axis === 'Z') mesh.rotation.x = pi / 2;
     return mesh;
@@ -16626,7 +16820,7 @@ function buildRobotCastings(model, links) {
   function cast(parent, material, shape, width, fillet, x, y, z) {
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: width - 2 * fillet, bevelThickness: fillet, bevelSize: fillet,
-      bevelSegments: 4, curveSegments: 10, steps: 1
+      bevelSegments: lite ? 2 : 3, curveSegments: lite ? 6 : 8, steps: 1
     });
     geo.translate(0, 0, fillet - width / 2);
     geo.rotateX(pi / 2);
@@ -16726,9 +16920,10 @@ function buildRobotCastings(model, links) {
   // hollow-wrist models have a separate black and yellow equipment label.
   function nameplates(x, offset, w, h) {
     const cv = document.createElement('canvas');
-    cv.width = 1024;
-    cv.height = 260;
+    cv.width = 512;
+    cv.height = 130;
     const ctx = cv.getContext('2d');
+    ctx.scale(0.5, 0.5);
     if (curved) {
       ctx.fillStyle = '#141515';
       ctx.fillRect(0, 0, 1024, 260);
@@ -16752,7 +16947,7 @@ function buildRobotCastings(model, links) {
       }
     }
     const map = new THREE.CanvasTexture(cv);
-    map.anisotropy = 4;
+    map.anisotropy = 2;
     const mat = new THREE.MeshBasicMaterial({ map, transparent: !curved, toneMapped: false });
     mat.addEventListener('dispose', () => map.dispose());
     for (const side of sides) {
@@ -16953,7 +17148,7 @@ function buildRobotCastings(model, links) {
 
   function cable(parent, coords, radius) {
     const curve = new THREE.CatmullRomCurve3(coords.map(v => new THREE.Vector3(...v)));
-    const sheath = part(parent, new THREE.TubeGeometry(curve, 36, radius, 10, false), black, 0, 0, 0);
+    const sheath = part(parent, new THREE.TubeGeometry(curve, lite ? 18 : 28, radius, lite ? 6 : 8, false), black, 0, 0, 0);
     sheath.castShadow = false;
   }
 
@@ -18036,6 +18231,7 @@ const V10Shell = (() => {
       Math.cos(walkState.pitch) * Math.sin(walkState.yaw)
     );
     cam.lookAt(walkState.pos.clone().add(dir));
+    if (typeof Scene3D !== 'undefined' && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function tickWalkthrough(dt) {
@@ -18246,6 +18442,7 @@ const PathTools = (() => {
       V10Shell.renderDrawer();
     }
     if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function toggleMotionPreview(force) {
@@ -18278,6 +18475,7 @@ const PathTools = (() => {
         new THREE.LineBasicMaterial({ color: 0xf5c400 })
       ));
     }
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   // ---- 2B. Program P / PR Target Scanner, Wheel Selector & Auto-Teach (Robot Current Orientation) ----
@@ -18687,6 +18885,7 @@ const PathTools = (() => {
     }
     renderCadMarkers();
     if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function renderPanel(body) {

@@ -55,9 +55,9 @@ window.addEventListener('DOMContentLoaded', () => {
   if (firstRun && !Object.keys(RobotCtrl.programs).length) MobileDemo.loadExample();
 });
 `);
-patch('renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));',
-  'renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight))));');
-patch('dirLightRef.shadow.mapSize.set(2048, 2048);', 'dirLightRef.shadow.mapSize.set(1024, 1024);');
+patch('renderer.setPixelRatio(liteMode ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 1.5));\n    renderer.setSize(container.clientWidth, container.clientHeight);',
+  'renderer.setPixelRatio(liteMode ? Math.min(devicePixelRatio || 1, 1.35) : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight))));\n    renderer.setSize(container.clientWidth, container.clientHeight);');
+// shadow mapSize is already 1024x1024 in core (and disabled in liteMode)
 emit('mobile/index.html', html);
 
 // Preserve the previous touch-first edition as an alternate, not the main UI.
@@ -101,9 +101,9 @@ patch('if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);',
   'if (top < sc.scrollTop + h) sc.scrollTop = Math.max(0, top - h);');
 // Bound GPU work, not the controller tick or timing. UI and motion invalidate
 // the view immediately, with an occasional refresh for asynchronous CAD loads.
-patch('renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));',
-  'renderer.setPixelRatio(MobileEdition.pixelRatio());');
-patch('dirLightRef.shadow.mapSize.set(2048, 2048);', 'dirLightRef.shadow.mapSize.set(1024, 1024);');
+patch('renderer.setPixelRatio(liteMode ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 1.5));\n    renderer.setSize(container.clientWidth, container.clientHeight);',
+  'renderer.setPixelRatio(liteMode ? Math.min(devicePixelRatio || 1, 1.35) : MobileEdition.pixelRatio());\n    renderer.setSize(container.clientWidth, container.clientHeight);');
+// shadow mapSize is already 1024x1024 in core (and disabled in liteMode)
 patch('camera.zoom = Math.min(1, camera.aspect / 0.76);',
   'camera.zoom = MobileEdition.zoom(camera.aspect); MobileEdition.invalidate();');
 patch('renderer.render(scene, camera);', 'if (MobileEdition.shouldRender(now)) renderer.render(scene, camera);');

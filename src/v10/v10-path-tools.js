@@ -87,6 +87,7 @@ const PathTools = (() => {
       V10Shell.renderDrawer();
     }
     if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function toggleMotionPreview(force) {
@@ -119,6 +120,7 @@ const PathTools = (() => {
         new THREE.LineBasicMaterial({ color: 0xf5c400 })
       ));
     }
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   // ---- 2B. Program P / PR Target Scanner, Wheel Selector & Auto-Teach (Robot Current Orientation) ----
@@ -528,6 +530,7 @@ const PathTools = (() => {
     }
     renderCadMarkers();
     if (Scene3D && Scene3D.refreshSurfacePickHud) Scene3D.refreshSurfacePickHud();
+    if (Scene3D && Scene3D.markDirty) Scene3D.markDirty();
   }
 
   function renderPanel(body) {

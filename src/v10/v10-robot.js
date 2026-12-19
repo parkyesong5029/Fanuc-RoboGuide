@@ -3,7 +3,7 @@
  * J1..J6, FK, the collision samples and tool origin are owned by Scene3D.
  * Even the wall and inverted installations use the very same local LR casting.
  */
-function buildRobotCastings(model, links) {
+function buildRobotCastings(model, links, lite = false) {
   const compact = model.id.startsWith('LRMATE_');
   const arc = model.id === 'ARCMATE_120ID_35';
   const curved = model.id === 'M20ID_35' || arc;
@@ -31,14 +31,14 @@ function buildRobotCastings(model, links) {
   function part(parent, geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = !lite;
     parent.add(mesh);
     return mesh;
   }
 
   // Revolved housings. Positive end is the top radius, along the named axis.
   function hub(parent, material, axis, x, y, z, radius, depth, top = radius) {
-    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, radius < 22 ? 16 : 48), material, x, y, z);
+    const mesh = part(parent, new THREE.CylinderGeometry(top, radius, depth, radius < 22 ? (lite ? 12 : 16) : (lite ? 16 : 24)), material, x, y, z);
     if (axis === 'X') mesh.rotation.z = -pi / 2;
     if (axis === 'Z') mesh.rotation.x = pi / 2;
     return mesh;
@@ -49,7 +49,7 @@ function buildRobotCastings(model, links) {
   function cast(parent, material, shape, width, fillet, x, y, z) {
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: width - 2 * fillet, bevelThickness: fillet, bevelSize: fillet,
-      bevelSegments: 4, curveSegments: 10, steps: 1
+      bevelSegments: lite ? 2 : 3, curveSegments: lite ? 6 : 8, steps: 1
     });
     geo.translate(0, 0, fillet - width / 2);
     geo.rotateX(pi / 2);
@@ -149,9 +149,10 @@ function buildRobotCastings(model, links) {
   // hollow-wrist models have a separate black and yellow equipment label.
   function nameplates(x, offset, w, h) {
     const cv = document.createElement('canvas');
-    cv.width = 1024;
-    cv.height = 260;
+    cv.width = 512;
+    cv.height = 130;
     const ctx = cv.getContext('2d');
+    ctx.scale(0.5, 0.5);
     if (curved) {
       ctx.fillStyle = '#141515';
       ctx.fillRect(0, 0, 1024, 260);
@@ -175,7 +176,7 @@ function buildRobotCastings(model, links) {
       }
     }
     const map = new THREE.CanvasTexture(cv);
-    map.anisotropy = 4;
+    map.anisotropy = 2;
     const mat = new THREE.MeshBasicMaterial({ map, transparent: !curved, toneMapped: false });
     mat.addEventListener('dispose', () => map.dispose());
     for (const side of sides) {
@@ -376,7 +377,7 @@ function buildRobotCastings(model, links) {
 
   function cable(parent, coords, radius) {
     const curve = new THREE.CatmullRomCurve3(coords.map(v => new THREE.Vector3(...v)));
-    const sheath = part(parent, new THREE.TubeGeometry(curve, 36, radius, 10, false), black, 0, 0, 0);
+    const sheath = part(parent, new THREE.TubeGeometry(curve, lite ? 18 : 28, radius, lite ? 6 : 8, false), black, 0, 0, 0);
     sheath.castShadow = false;
   }
 
