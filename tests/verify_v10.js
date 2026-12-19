@@ -225,7 +225,7 @@ RC.pregs[50] = before;
 // Check both the home pose and a point well outside each model's workspace.
 const initialModel = K.getModel();
 for (const id of ['M20ID_35', 'M20IB_25', 'LRMATE_200ID_7L', 'LRMATE_200ID_7L_INV',
-  'LRMATE_200ID_7L_WALL', 'ARCMATE_120ID_35']) assert(K.MODELS[id], 'Missing robot model ' + id);
+  'LRMATE_200ID_7L_WALL', 'LRMATE_200ID_7L_WALL_REV', 'ARCMATE_120ID_35']) assert(K.MODELS[id], 'Missing robot model ' + id);
 for (const model of Object.values(K.MODELS)) {
   K.setModel(model.id);
   const links = Array.from({length:7}, () => new THREE.Group());
@@ -241,6 +241,40 @@ for (const model of Object.values(K.MODELS)) {
     model.id + ' FK/IK home mismatch');
   const far = K.ik({x:5000, y:0, z:0}, pose.wpr, model.homeJoints);
   assert(!far.ok && far.error.startsWith('MOTN-018'), model.id + ' failed reach check');
+  // A wrist behind the shoulder and either elbow must survive Cartesian
+  // round trips, including the extended arm and J5 singularity.
+  const ext = Math.atan2(model.dim.d4, model.dim.a3) * 180 / Math.PI;
+  const tf = { x: 0, y: 0, z: 145, w: 0, p: 0, r: 0 };
+  for (const j of [[0, 0, 90, 0, -90, 0], [20, 0, ext, 0, -90, 0],
+    [15, 0, ext - 0.5, 0, -90, 0], [20, 0, ext + 3, 37, 0, -25],
+    [30, -5, 90, 15, 0.001, 210], [0, 0, 0, -185, -90, 210]]) {
+    const p = K.fk(j, tf);
+    for (const cfg of [null, K.getConfigString(j)]) {
+      const q = K.ik(p.pos, p.wpr, j, tf, cfg);
+      assert(q.ok && q.joints.every((v, i) => Math.abs(v - j[i]) < 0.00001), model.id + ' ' + j + ' ' + cfg);
+    }
+  }
+  // At a straight wrist the requested turns may rule out the seed J4.
+  const turned = [0, 0, 0, -185, 0, 210], desired = K.fk(turned, tf);
+  const config = K.getConfigString(turned);
+  const solution = K.ik(desired.pos, desired.wpr, model.homeJoints, tf, config);
+  assert(solution.ok && K.getConfigString(solution.joints) === config, model.id + ' singular wrist turns');
+  const actual = K.fk(solution.joints, tf).Ttcp;
+  assert(actual.R.flat().every((v,i) => Math.abs(v - desired.Ttcp.R.flat()[i]) < 1e-8));
+  const up = [0, 0, 90, 0, -90, 0];
+  const a = K.fk(up, tf), target = { ...a.pos, x: a.pos.x + 1 };
+  const b = K.ik(target, a.wpr, up, tf);
+  assert(b.ok && b.joints.every((v, i) => Math.abs(v - up[i]) < 1), model.id + ' 1 mm jog flipped joint');
+  assert(Math.abs(K.fk(b.joints, tf).pos.x - target.x) < 1e-6);
+  const extended = [0, 0, ext, 0, -90, 0];
+  const full = K.fk(extended, tf);
+  assert(!K.ik({ ...full.pos, z: full.pos.z + 0.1 }, full.wpr, extended, tf).ok, 'extended beyond reach');
+  if (model.coupledJ3) {
+    const ref = K.fk([17, 30, -20, 45, -55, 60]);
+    const xyzWpr = [ref.pos.x, ref.pos.y, ref.pos.z, ref.wpr.w, ref.wpr.p, ref.wpr.r];
+    const expected = [686.702229, 161.490428, 211.054284, 150.457710, 31.665883, 90.285191];
+    assert(xyzWpr.every((v, i) => Math.abs(v - expected[i]) < 1e-5), model.id + ' UF0 UT0');
+  }
 }
 K.setModel(initialModel.id);
 

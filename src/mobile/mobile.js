@@ -14,7 +14,7 @@ const MobileEdition = (() => {
   const all = selector => Array.from(document.querySelectorAll(selector));
   const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
   const pressed = (node, on) => node.setAttribute('aria-pressed', String(!!on));
-  let snap = false, waypoints = false, saved = false, axis = 0, bank = 'basic', lastPaint = 0, dirtyUntil = 0;
+  let snap = false, waypoints = false, saved = false, axis = 0, bank = 'basic';
   let lastRunState, lastProgram, lastLine, lastPlay, lastTick = 0, jog = null;
   let noticeTimer, sheetActions = [], lastCamera = 'iso', lastJointView = '';
   const icons = {
@@ -35,17 +35,7 @@ const MobileEdition = (() => {
     el('notice').hidden = !message;
     noticeTimer = setTimeout(() => { el('notice').hidden = true; }, 2700);
   }
-  function invalidate() { dirtyUntil = performance.now() + 300; }
-  function shouldRender(now) {
-    if (!el('stage').clientHeight || !el('stage').clientWidth || document.hidden) return false;
-    if (running() || RC.manual || RC.activeJog || PlcSim.state.run) invalidate();
-    if (now > dirtyUntil && now - lastPaint < 600) return false;
-    lastPaint = now;
-    return true;
-  }
-  function pixelRatio() {
-    return Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight)));
-  }
+  const invalidate = Scene3D.invalidate;
   function zoom(aspect) { return Math.min(.92, aspect / .96); }
   const { program, addJoint, loadExample } = MobileDemo;
   function openSheet(title, rows, intro = '') {
@@ -428,7 +418,7 @@ const MobileEdition = (() => {
       if (lastJointView!==jointView){
         s.joints.forEach((value,i)=>{
           const row=el('joints').children[i];
-          const [min,max]=Kinematics.LIMITS[i];
+          const [min,max]=Kinematics.axisLimits(i, s.joints);
           text(row.lastChild,value.toFixed(1)+'°');
           row.querySelector('i').style.left=100*(value-min)/(max-min)+'%';
         });
@@ -504,7 +494,6 @@ const MobileEdition = (() => {
       if(e.key==='Escape' && root.classList.contains('focus')) {root.classList.remove('focus'); e.stopImmediatePropagation();}
     }, true);
     bindJog();
-    ['pointerdown','pointerup','keydown','wheel','input','resize'].forEach(kind=>addEventListener(kind,invalidate,true));
     get('canvas-container').addEventListener('pointermove',e=>{ if(e.buttons) touchCamera(); });
     get('canvas-container').addEventListener('wheel',touchCamera);
     get('lcd-inner').addEventListener('click',()=>{
@@ -581,6 +570,6 @@ const MobileEdition = (() => {
       text(el('start'),'3D 화면을 시작하지 못했습니다. WebGL을 지원하는 최신 Safari 또는 Chrome에서 다시 열어 주세요.');
     }
   }
-  return { init, get snap(){return snap;}, loaded:v=>{saved=v;}, pixelRatio, zoom, invalidate, shouldRender, expandPendant };
+  return { init, get snap(){return snap;}, loaded:v=>{saved=v;}, zoom, expandPendant };
 })();
 window.addEventListener('DOMContentLoaded', MobileEdition.init);

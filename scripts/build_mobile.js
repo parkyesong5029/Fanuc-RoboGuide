@@ -46,6 +46,7 @@ function emit(name, content) {
   }
   console.log(name + ' · ' + Buffer.byteLength(content) + ' bytes');
 }
+patch('const mobileBuild = false;', 'const mobileBuild = true;');
 const shared = html;
 patch("window.addEventListener('DOMContentLoaded', () => App.init());", `
 window.addEventListener('DOMContentLoaded', () => {
@@ -55,9 +56,6 @@ window.addEventListener('DOMContentLoaded', () => {
   if (firstRun && !Object.keys(RobotCtrl.programs).length) MobileDemo.loadExample();
 });
 `);
-patch('renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));',
-  'renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(2400000 / Math.max(1, innerWidth * innerHeight))));');
-patch('dirLightRef.shadow.mapSize.set(2048, 2048);', 'dirLightRef.shadow.mapSize.set(1024, 1024);');
 emit('mobile/index.html', html);
 
 // Preserve the previous touch-first edition as an alternate, not the main UI.
@@ -99,14 +97,8 @@ html = html.replaceAll('마우스 자유', '자유 선택').replaceAll(' · 휠�
 patch('const top = c.offsetTop, h = 17;', 'const top = c.offsetTop, h = c.offsetHeight || 17;');
 patch('if (top < sc.scrollTop + 17) sc.scrollTop = Math.max(0, top - 17);',
   'if (top < sc.scrollTop + h) sc.scrollTop = Math.max(0, top - h);');
-// Bound GPU work, not the controller tick or timing. UI and motion invalidate
-// the view immediately, with an occasional refresh for asynchronous CAD loads.
-patch('renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));',
-  'renderer.setPixelRatio(MobileEdition.pixelRatio());');
-patch('dirLightRef.shadow.mapSize.set(2048, 2048);', 'dirLightRef.shadow.mapSize.set(1024, 1024);');
 patch('camera.zoom = Math.min(1, camera.aspect / 0.76);',
-  'camera.zoom = MobileEdition.zoom(camera.aspect); MobileEdition.invalidate();');
-patch('renderer.render(scene, camera);', 'if (MobileEdition.shouldRender(now)) renderer.render(scene, camera);');
+  'camera.zoom = MobileEdition.zoom(camera.aspect);');
 patch("window.addEventListener('DOMContentLoaded', () => App.init());",
   part('mobile.js').replace(/<\/script>/gi, '<\\/script>'));
 emit('mobile/touch.html', html);

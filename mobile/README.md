@@ -32,7 +32,7 @@
 4. **조그**에서 필요하면 **수동 전환**을 눌러 T1·TP ON으로 바꿉니다. **SHIFT → J1 → +**를 누르고 있다가 놓으세요. 손을 떼거나 버튼 밖으로 옮기면 조그가 멈춥니다. FINE/VFINE에서는 한 번에 한 단계만 움직입니다.
 5. **기록 → 새 프로그램에 기록**으로 자세를 저장합니다. **펜던트**에서 EDIT·DATA·SELECT를 사용하고 기본·숫자·기능 키 묶음을 바꿀 수 있습니다. 긴 줄은 옆으로 스크롤하세요.
 
-기종 선택은 왼쪽 위의 기종 이름, 가상 컨트롤러는 상단의 모드 표시에서 엽니다. 실행 중 상단 **RUN**을 누르면 일시정지합니다. 기종을 바꾸면 자세가 초기화되고 작업 셀은 유지됩니다. 기종마다 동작 범위가 다르므로 기존 프로그램과 설비 간섭을 다시 확인하세요.
+기종 선택은 왼쪽 위의 기종 이름, 가상 컨트롤러는 상단의 모드 표시에서 엽니다. 실행 중 상단 **RUN**을 누르면 일시정지합니다. 기종을 바꾸면 자세가 초기화되고 작업 셀은 유지됩니다. [LR Mate 벽면형의 두 장착 방향](../docs/workcell.md) 사이에서 전환할 때는 현재 관절값도 유지됩니다. 기종마다 동작 범위가 다르므로 기존 프로그램과 설비 간섭을 다시 확인하세요.
 
 **도구**에서 작업 셀, CAD, 가상 PLC, I/O, LS·TP 및 JSON 백업을 사용할 수 있습니다. 표면 피킹은 **면 중심·코너 스냅**으로 PC의 Ctrl 키를 대신합니다.
 
@@ -41,6 +41,7 @@
 ### 데이터와 화면
 
 - PC판과 다른 브라우저 저장 키를 사용합니다. 브라우저·기기 사이에서 자동 동기화되지 않습니다. 비공개 모드, 용량 제한, 대형 CAD, 웹뷰의 파일 접근 제약에 유의하세요. 중요한 작업은 **도구 → 워크셀 백업**으로 보관하고 신뢰할 수 있는 파일만 불러오세요.
+- 모바일판과 터치 기기는 3D 화면의 픽셀 비율을 최대 1.25배, 전체를 약 90만 픽셀로 제한합니다. 실시간 그림자와 멀티샘플 안티앨리어싱을 끄므로 윤곽선이 다소 거칠 수 있습니다. 정지 중에는 화면이 바뀔 때만 다시 그립니다. 제어기와 PLC는 계속 실행하며 이동 중 충돌 검사를 유지합니다.
 - 세로 휴대폰은 3D 화면 아래에 조작부를 둡니다. 가로 휴대폰은 측면 탐색을, 태블릿은 넓은 실행 순서 목록과 가로 분할 화면을 사용합니다. 설정한 기종과 시뮬레이션은 회전해도 유지됩니다.
 - 기본 버튼은 48 CSS px 이상을 목표로 하고, 가상 펜던트와 보조 패널은 별도로 조정했습니다. 터치 영역과 보조 패널 배치는 [Apple 버튼 가이드](https://developer.apple.com/design/human-interface-guidelines/buttons), [Android 터치 대상](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views), [Android 적응형 화면](https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts)을 참고했습니다. [WebKit의 안전 영역](https://webkit.org/blog/7929/designing-websites-for-iphone-x/)과 [W3C의 드래그 대안](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)을 고려해 화면 가장자리 여백 및 카메라 버튼을 제공합니다.
 
@@ -52,6 +53,7 @@
 node scripts/build_v10.js
 node scripts/build_mobile.js
 node scripts/build_mobile.js --check
+node tests/verify_tablet.js
 node tests/verify_classic.js
 node tests/verify_mobile.js
 node tests/verify_register_export.js

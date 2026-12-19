@@ -2526,7 +2526,8 @@ button.k-bwd-inner { padding-bottom:4px; }
             <option value="M20IB_25">M-20iB/25 (25kg · 1853mm)</option>
             <option value="LRMATE_200ID_7L">LR Mate 200iD/7L (7kg · 911mm)</option>
             <option value="LRMATE_200ID_7L_INV">LR Mate 200iD/7L 천장형 (7kg · 거꾸로)</option>
-            <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (7kg · 90° 측면)</option>
+            <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (+X ↓)</option>
+            <option value="LRMATE_200ID_7L_WALL_REV">LR Mate 200iD/7L 벽면형 (+X ↑ · 180°)</option>
             <option value="ARCMATE_120ID_35">ARC Mate 120iD/35 (35kg · 1831mm)</option>
           </select>
           <button class="tb-btn accent-btn" id="tb-wc-edit" onclick="V10Shell.openWorkcellEditor()" title="장애물·그리퍼·워크·3D CAD 편집"><span class="v10-ico" data-ico="box"></span><span>워크셀 · CAD</span></button>
@@ -2953,7 +2954,8 @@ button.k-bwd-inner { padding-bottom:4px; }
           <option value="M20IB_25">M-20iB/25 (25kg / 1853mm)</option>
           <option value="LRMATE_200ID_7L">LR Mate 200iD/7L (7kg / 911mm)</option>
           <option value="LRMATE_200ID_7L_INV">LR Mate 200iD/7L 천장형 (7kg / 거꾸로)</option>
-          <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (7kg / 90° 측면)</option>
+          <option value="LRMATE_200ID_7L_WALL">LR Mate 200iD/7L 벽면형 (+X ↓)</option>
+          <option value="LRMATE_200ID_7L_WALL_REV">LR Mate 200iD/7L 벽면형 (+X ↑ · 180°)</option>
           <option value="ARCMATE_120ID_35">ARC Mate 120iD/35 (35kg / 1831mm)</option>
         </select>
       </div>
@@ -3045,41 +3047,47 @@ const Kinematics = (() => {
 
   const MODELS = {
     M20ID_35: {
-      id: 'M20ID_35', name: 'M-20iD/35', payload: 35, reach: 1831, fanucJ3: true, scale: 1.65, baseZ0: -525, floorZ: -600,
+      id: 'M20ID_35', name: 'M-20iD/35', payload: 35, reach: 1831, scale: 1.65, baseZ0: -525, floorZ: -600,
       homeJoints: [0, 0, 0, 0, -90, 0],
       dim: { d1: 0, a1: 75, a2: 840, a3: 215, d4: 890, d6: 90 },
       limits: [[-185, 185], [-100, 160], [-95, 220], [-200, 200], [-140, 140], [-270, 270]]
     },
     M20IB_25: {
-      id: 'M20IB_25', name: 'M-20iB/25', payload: 25, reach: 1853, fanucJ3: true, scale: 1.55, baseZ0: -650, floorZ: -750,
+      id: 'M20IB_25', name: 'M-20iB/25', payload: 25, reach: 1853, scale: 1.55, baseZ0: -650, floorZ: -750,
       homeJoints: [0, 0, 0, 0, -90, 0],
       dim: { d1: 0, a1: 75, a2: 905, a3: 120, d4: 865, d6: 100 },
       limits: [[-180, 180], [-100, 140], [-149, 320], [-200, 200], [-145, 145], [-270, 270]]
     },
     LRMATE_200ID_7L: {
-      id: 'LRMATE_200ID_7L', name: 'LR Mate 200iD/7L', payload: 7, reach: 911, fanucJ3: false, scale: 1.0, baseZ0: 0, floorZ: -400,
+      id: 'LRMATE_200ID_7L', name: 'LR Mate 200iD/7L', payload: 7, reach: 911, coupledJ3: true, scale: 1.0, baseZ0: 0, floorZ: -400,
       homeJoints: [0, 0, 0, 0, -90, 0],
       dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
-      limits: [[-170, 170], [-100, 145], [-70, 205], [-190, 190], [-125, 125], [-360, 360]]
+      limits: [[-170, 170], [-100, 145], [-70, 213], [-190, 190], [-125, 125], [-360, 360]]
     },
     LRMATE_200ID_7L_INV: {
-      id: 'LRMATE_200ID_7L_INV', name: 'LR Mate 200iD/7L (천장형)', payload: 7, reach: 911, fanucJ3: false, inverted: true, scale: 1.0, baseZ0: 0, floorZ: -1800,
-      homeJoints: [0, 108, 178, 0, 20, 180],
+      id: 'LRMATE_200ID_7L_INV', name: 'LR Mate 200iD/7L (천장형)', payload: 7, reach: 911, coupledJ3: true, inverted: true, scale: 1.0, baseZ0: 0, floorZ: -1800,
+      homeJoints: [0, 108, 70, 0, 20, 180],
       dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
-      limits: [[-170, 170], [-100, 145], [-70, 240], [-190, 190], [-125, 125], [-360, 360]]
+      limits: [[-170, 170], [-100, 145], [-70, 213], [-190, 190], [-125, 125], [-360, 360]]
     },
     LRMATE_200ID_7L_WALL: {
-      id: 'LRMATE_200ID_7L_WALL', name: 'LR Mate 200iD/7L (벽면형)', payload: 7, reach: 911, fanucJ3: false, wallMount: true, scale: 1.0, baseZ0: 0, floorZ: -1400,
-      homeJoints: [0, 15, -32, 0, 47, 0],
+      id: 'LRMATE_200ID_7L_WALL', name: 'LR Mate 200iD/7L (벽면형 +X ↓)', payload: 7, reach: 911, coupledJ3: true, wallMount: true, scale: 1.0, baseZ0: 0, floorZ: -1400,
+      homeJoints: [0, 15, -47, 0, 47, 0],
       dim: { d1: 330, a1: 50, a2: 440, a3: 35, d4: 420, d6: 80 },
-      limits: [[-170, 170], [-100, 145], [-70, 240], [-190, 190], [-125, 125], [-360, 360]]
+      limits: [[-170, 170], [-100, 145], [-70, 213], [-190, 190], [-125, 125], [-360, 360]]
     },
     ARCMATE_120ID_35: {
-      id: 'ARCMATE_120ID_35', name: 'ARC Mate 120iD/35', payload: 35, reach: 1831, fanucJ3: true, scale: 1.65, baseZ0: -525, floorZ: -600,
+      id: 'ARCMATE_120ID_35', name: 'ARC Mate 120iD/35', payload: 35, reach: 1831, scale: 1.65, baseZ0: -525, floorZ: -600,
       homeJoints: [10, -35, 0, 0, -90, 0],
       dim: { d1: 0, a1: 75, a2: 840, a3: 215, d4: 890, d6: 90 },
       limits: [[-185, 185], [-100, 160], [-95, 220], [-200, 200], [-140, 140], [-270, 270]]
     }
+  };
+  // A half-turn about the plate normal reverses WORLD X/Y in the room,
+  // without changing a single pendant coordinate or joint value.
+  MODELS.LRMATE_200ID_7L_WALL_REV = {
+    ...MODELS.LRMATE_200ID_7L_WALL, id: 'LRMATE_200ID_7L_WALL_REV',
+    name: 'LR Mate 200iD/7L (벽면형 +X ↑ · 180°)', wallRoll: 180
   };
   let activeModel = MODELS.M20IB_25;
 
@@ -3100,6 +3108,34 @@ const Kinematics = (() => {
     return m;
   }
   function getModel() { return activeModel; }
+
+  // The LR Mate mechanical elbow stop constrains the J2 + J3 interaction
+  // angle. J3 on the pendant is measured from the robot's horizontal plane.
+  function axisLimits(axis, joints) {
+    if (axis !== 2 || !activeModel.coupledJ3) return LIMITS[axis];
+    return [LIMITS[2][0] - joints[1], LIMITS[2][1] - joints[1]];
+  }
+  function invalidAxis(joints) {
+    if (!Array.isArray(joints) || joints.length !== 6) return 1;
+    for (let i = 0; i < 6; i++) {
+      const [lo, hi] = axisLimits(i, joints);
+      if (!Number.isFinite(joints[i]) || joints[i] < lo - 1e-8 || joints[i] > hi + 1e-8) return i + 1;
+    }
+    return 0;
+  }
+
+  // VR stores radians as float32. A true 360° can decode to 360.000010°.
+  // Normalize only the temporary motion copy, never the stored P or PR.
+  function motionJoints(source) {
+    const j = Array.isArray(source) ? source.slice() : [];
+    for (let i = 0; i < 6; i++) {
+      const [lo, hi] = axisLimits(i, j);
+      if (Number.isFinite(j[i]) && j[i] >= lo - 0.00005 && j[i] <= hi + 0.00005) {
+        j[i] = clamp(j[i], lo, hi);
+      }
+    }
+    return j;
+  }
 
   // Fixed flange alignment R_align so [0,0,0,0,-90,0] gives W=180, P=0, R=0 (tool +Z pointing straight down -Z)
   const R_ALIGN = [
@@ -3157,10 +3193,10 @@ const Kinematics = (() => {
     return mul3(mul3(rotZ(r * D2R), rotY(p * D2R)), rotX(w * D2R));
   }
   function rotToWpr(R) {
-    const sp = clamp(-R[2][0], -1, 1);
-    const p = Math.asin(sp);
+    const cp = Math.hypot(R[0][0], R[1][0]);
+    const p = Math.atan2(-R[2][0], cp);
     let w, r;
-    if (Math.abs(Math.cos(p)) > 1e-6) {
+    if (cp > 1e-10) {
       w = Math.atan2(R[2][1], R[2][2]);
       r = Math.atan2(R[1][0], R[0][0]);
     } else {
@@ -3199,16 +3235,18 @@ const Kinematics = (() => {
     const j6 = jointsDeg[5] * D2R;
 
     const c1 = Math.cos(j1), s1 = Math.sin(j1);
-    const t23 = activeModel.fanucJ3 ? -j3 : (j2 - j3);
+    // WORLD starts at the J1/J2 elevation. d1 is a mounting-plate
+    // dimension used only by the 3D scene, never a pendant Z offset.
+    const t23 = -j3;
 
     // J2 pivot
-    const j2x = DIM.a1 * c1, j2y = DIM.a1 * s1, j2z = DIM.d1;
+    const j2x = DIM.a1 * c1, j2y = DIM.a1 * s1, j2z = 0;
     // J3 elbow
     const r2 = DIM.a2 * Math.sin(j2);
     const s2 = DIM.a2 * Math.cos(j2);
     const j3x = (DIM.a1 + r2) * c1;
     const j3y = (DIM.a1 + r2) * s1;
-    const j3z = DIM.d1 + s2;
+    const j3z = s2;
 
     // Wrist center Wc
     const r3 = DIM.d4 * Math.cos(t23) + DIM.a3 * Math.sin(t23);
@@ -3216,11 +3254,11 @@ const Kinematics = (() => {
     const rTotal = DIM.a1 + r2 + r3;
     const wcx = rTotal * c1;
     const wcy = rTotal * s1;
-    const wcz = DIM.d1 + s2 + s3;
+    const wcz = s2 + s3;
 
     // Orientation R_03 * R_36 * R_ALIGN
     const R03 = mul3(rotZ(j1), rotY(t23));
-    const R36 = mul3(mul3(rotX(j4), rotY(-j5)), rotX(j6));
+    const R36 = mul3(mul3(rotX(-j4), rotY(-j5)), rotX(-j6));
     const RflangeRaw = mul3(R03, R36);
     const Rflange = mul3(RflangeRaw, R_ALIGN);
 
@@ -3248,21 +3286,54 @@ const Kinematics = (() => {
     };
   }
 
-  function unwrapNear(angleDeg, refDeg, lo, hi) {
-    let best = angleDeg;
+  function turnOf(angle) {
+    return Math.sign(angle) * Math.floor((Math.abs(angle) + 180 + 1e-8) / 360);
+  }
+  function unwrapNear(angleDeg, refDeg, lo, hi, turn) {
+    let best = Infinity;
     let bestDist = Infinity;
     for (let k = -2; k <= 2; k++) {
       const cand = angleDeg + k * 360;
-      if (cand >= lo - 0.01 && cand <= hi + 0.01) {
+      if (turn != null && turnOf(cand) !== turn) continue;
+      if (cand >= lo - 1e-8 && cand <= hi + 1e-8) {
         const d = Math.abs(cand - refDeg);
-        if (d < bestDist) { bestDist = d; best = cand; }
+        if (d < bestDist) { bestDist = d; best = clamp(cand, lo, hi); }
       }
     }
     return best;
   }
 
+  // At J5 = 0 only J4 + J6 is observable. Fit that sum to the requested
+  // turns and hard stops, keeping J4 as close as possible to the seed.
+  function alignedWrist(M, seed, conf) {
+    function range(axis, turn) {
+      const [lo, hi] = LIMITS[axis];
+      if (!conf) return [lo, hi];
+      const center = 360 * turn;
+      return [Math.max(lo, center - 180 + (turn <= 0 ? 1e-7 : 0)),
+              Math.min(hi, center + 180 - (turn >= 0 ? 1e-7 : 0))];
+    }
+    const [a, b] = range(3, conf && +conf[4]);
+    const [c, d] = range(5, conf && +conf[6]);
+    const twist = -Math.atan2(M[2][1], M[1][1]) * R2D;
+    let result = null, cost = Infinity;
+    for (let k = -2; k <= 2; k++) {
+      const sum = twist + 360 * k;
+      const low = Math.max(a, sum - d), high = Math.min(b, sum - c);
+      if (low > high + 1e-8) continue;
+      const j4 = clamp(seed[3], low, high), j6 = clamp(sum - j4, c, d);
+      const distance = 1.2 * Math.abs(j4 - seed[3]) + Math.abs(j6 - seed[5]);
+      if (distance < cost) { result = [j4, j6]; cost = distance; }
+    }
+    return result;
+  }
+
   // Exact Analytical 6-DOF Inverse Kinematics
-  function ik(targetPos, targetWpr, currentJointsDeg, toolFrame) {
+  function ik(targetPos, targetWpr, currentJointsDeg, toolFrame, cfg) {
+    // Use CONFIG for absolute joint moves. Continuous jogging and L/C
+    // interpolation stay on the nearest branch without imposing new turns.
+    const conf = typeof cfg === 'string' && /^([NF])\s*([UD])\s*([TB]),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)$/.exec(cfg.trim());
+    if (cfg && !conf) return { ok: false, error: 'INTP-310 Invalid CONFIG' };
     const Ttarget = makeTransform(targetPos, targetWpr);
     const Ttool = toolFrame ? makeTransform(toolFrame, toolFrame) : { R: [[1,0,0],[0,1,0],[0,0,1]], p: [0,0,0] };
     const Tflange = mulTransform(Ttarget, invTransform(Ttool));
@@ -3272,109 +3343,105 @@ const Kinematics = (() => {
     const wcy = Tflange.p[1] - DIM.d6 * Tflange.R[1][2];
     const wcz = Tflange.p[2] - DIM.d6 * Tflange.R[2][2];
 
-    // Step 1: J1
+    // The wrist can cross the J1 axis as the arm rises. The two headings
+    // have opposite signed radii in the shoulder plane. On-axis J1 is free.
     const rho = Math.hypot(wcx, wcy);
-    let j1Rad;
-    if (rho < 1e-4) {
-      j1Rad = currentJointsDeg[0] * D2R;
-    } else {
-      j1Rad = Math.atan2(wcy, wcx);
-    }
-    const j1Deg = unwrapNear(j1Rad * R2D, currentJointsDeg[0], LIMITS[0][0], LIMITS[0][1]);
-    if (j1Deg < LIMITS[0][0] || j1Deg > LIMITS[0][1]) {
-      return { ok: false, error: 'MOTN-017 Limit error (G:1, A:1)' };
-    }
-    const j1 = j1Deg * D2R;
-
-    // Step 2 & 3: J2, J3 + J4, J5, J6 Spherical Wrist
-    // Upright FANUC uses local Elbow-Up (+1); inverted prefers (-1 = World Elbow-Up); wallMount tries [+1, -1]
-    const r = rho - DIM.a1;
-    const s = wcz - DIM.d1;
-    const D2 = r * r + s * s;
-    const K = (D2 - DIM.a2 * DIM.a2 - L_EFF * L_EFF) / (2 * DIM.a2 * L_EFF);
-    if (K > 0.9999 || K < -0.9999) {
-      return { ok: false, error: 'MOTN-018 Position not reachable (Out of Workspace)' };
-    }
-
-    const sqrtTerm = Math.sqrt(Math.max(0, 1 - K * K));
-    const elbowSigns = activeModel.inverted ? [-1, 1] : (activeModel.wallMount ? [1, -1] : [1]);
+    const heading = Math.atan2(wcy, wcx) * R2D;
+    const shoulders = rho < 1e-8 ? [[currentJointsDeg[0], 0]] :
+      [[heading, rho], [heading + 180, -rho]];
+    const s = wcz;
     const RflangeRaw = mul3(Tflange.R, R_ALIGN_T);
-    const candidates = [];
-    let lastLimitErr = null;
+    let best = null, bestCost = Infinity;
+    let lastLimitErr = null, inReach = false;
 
-    for (const elbowSign of elbowSigns) {
-      const alpha = Math.atan2(K, elbowSign * sqrtTerm);
-      const j3Rel = alpha - PHI;
-      const A = DIM.a2 + L_EFF * Math.sin(alpha);
-      const B = L_EFF * Math.cos(alpha);
-      const j2RadRaw = Math.atan2(A * r - B * s, B * r + A * s);
-      const j3RadRaw = activeModel.fanucJ3 ? (j3Rel - j2RadRaw) : j3Rel;
-
-      const j2Deg = unwrapNear(j2RadRaw * R2D, currentJointsDeg[1], LIMITS[1][0], LIMITS[1][1]);
-      const j3Deg = unwrapNear(j3RadRaw * R2D, currentJointsDeg[2], LIMITS[2][0], LIMITS[2][1]);
-      if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
-        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:2)';
+    for (const [angle, radius] of shoulders) {
+      const r = radius - DIM.a1;
+      const cosine = (r * r + s * s - DIM.a2 ** 2 - L_EFF ** 2) / (2 * DIM.a2 * L_EFF);
+      // Include fully extended/folded arms. Allow only round-off beyond ±1.
+      if (Math.abs(cosine) > 1 + 1e-12) continue;
+      inReach = true;
+      if (conf && radius !== 0 && (radius > 0 ? 'T' : 'B') !== conf[3]) continue;
+      const j1Deg = unwrapNear(angle, currentJointsDeg[0], ...LIMITS[0]);
+      if (j1Deg < LIMITS[0][0] || j1Deg > LIMITS[0][1]) {
+        lastLimitErr ||= 'MOTN-017 Limit error (G:1, A:1)';
         continue;
       }
-      if (j3Deg < LIMITS[2][0] || j3Deg > LIMITS[2][1]) {
-        if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:3)';
-        continue;
-      }
+      const j1 = j1Deg * D2R;
+      const K = Math.abs(1 - Math.abs(cosine)) < 1e-14 ? Math.sign(cosine) : clamp(cosine, -1, 1);
+      const sqrtTerm = Math.sqrt(Math.max(0, 1 - K * K));
+      // Both elbow solutions exist in robot-base coordinates on every mount.
+      for (const elbowSign of [1, -1]) {
+        if (conf && sqrtTerm > 0 && (elbowSign > 0 ? 'U' : 'D') !== conf[2]) continue;
+        const alpha = Math.atan2(K, elbowSign * sqrtTerm);
+        const j3Rel = alpha - PHI;
+        const A = DIM.a2 + L_EFF * Math.sin(alpha);
+        const B = L_EFF * Math.cos(alpha);
+        const j2RadRaw = Math.atan2(A * r - B * s, B * r + A * s);
+        const j3RadRaw = j3Rel - j2RadRaw;
 
-      const j2Rad = j2Deg * D2R;
-      const j3Rad = j3Deg * D2R;
-
-      const R03 = mul3(rotZ(j1), rotY(activeModel.fanucJ3 ? -j3Rad : (j2Rad - j3Rad)));
-      const M = mul3(trans3(R03), RflangeRaw);
-
-      const cPsi = clamp(M[0][0], -1, 1);
-      const psiAbs = Math.acos(cPsi);
-
-      for (const sign of [1, -1]) {
-        const psi = sign * psiAbs; // psi = -J5
-        const j5Deg = -psi * R2D;
-        if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
-
-        let j4Deg, j6Deg;
-        if (Math.abs(Math.sin(psi)) < 1e-4) {
-          // Wrist singularity (J5 ≈ 0): preserve current J4 and absorb twist into J6
-          j4Deg = currentJointsDeg[3];
-          const j4r = j4Deg * D2R;
-          const R4T = rotX(-j4r);
-          const R6 = mul3(R4T, M);
-          j6Deg = Math.atan2(R6[2][1], R6[1][1]) * R2D;
-        } else if (sign > 0) {
-          j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
-          j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
-        } else {
-          j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
-          j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
+        const j2Deg = unwrapNear(j2RadRaw * R2D, currentJointsDeg[1], LIMITS[1][0], LIMITS[1][1]);
+        if (j2Deg < LIMITS[1][0] || j2Deg > LIMITS[1][1]) {
+          if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:2)';
+          continue;
+        }
+        const j3Limits = axisLimits(2, [j1Deg, j2Deg]);
+        const j3Deg = unwrapNear(j3RadRaw * R2D, currentJointsDeg[2], ...j3Limits);
+        if (!Number.isFinite(j3Deg)) {
+          if (!lastLimitErr) lastLimitErr = 'MOTN-017 Limit error (G:1, A:3)';
+          continue;
         }
 
-        j4Deg = unwrapNear(j4Deg, currentJointsDeg[3], LIMITS[3][0], LIMITS[3][1]);
-        j6Deg = unwrapNear(j6Deg, currentJointsDeg[5], LIMITS[5][0], LIMITS[5][1]);
+        const R03 = mul3(rotZ(j1), rotY(-j3Deg * D2R));
+        const M = mul3(trans3(R03), RflangeRaw);
 
-        if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
-            j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
-          let cost = Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
-                     Math.abs(j5Deg - currentJointsDeg[4]) * 1.5 +
-                     Math.abs(j6Deg - currentJointsDeg[5]);
-          if (activeModel.inverted || activeModel.wallMount) {
-            const prefPen = activeModel.inverted ? (elbowSign === 1 ? 120 : 0) : (elbowSign === -1 ? 120 : 0);
-            cost += Math.abs(j2Deg - currentJointsDeg[1]) * 2.0 +
-                    Math.abs(j3Deg - currentJointsDeg[2]) * 2.0 +
-                    prefPen;
+        const sinAbs = Math.hypot(M[1][0], M[2][0]);
+        const psiAbs = Math.atan2(sinAbs, M[0][0]);
+
+        for (const sign of [1, -1]) {
+          const psi = sign * psiAbs; // psi = -J5
+          if (conf && sinAbs > 1e-10 && (sign > 0 ? 'N' : 'F') !== conf[1]) continue;
+          const j5Deg = unwrapNear(-psi * R2D, currentJointsDeg[4], ...LIMITS[4], conf ? +conf[5] : null);
+          if (j5Deg < LIMITS[4][0] || j5Deg > LIMITS[4][1]) continue;
+
+          let j4Deg, j6Deg;
+          if (sinAbs < 1e-10) {
+            const pair = alignedWrist(M, currentJointsDeg, conf);
+            if (!pair) continue;
+            j4Deg = -pair[0];
+            j6Deg = -pair[1];
+          } else if (sign > 0) {
+            j4Deg = Math.atan2(M[1][0], -M[2][0]) * R2D;
+            j6Deg = Math.atan2(M[0][1], M[0][2]) * R2D;
+          } else {
+            j4Deg = Math.atan2(-M[1][0], M[2][0]) * R2D;
+            j6Deg = Math.atan2(-M[0][1], -M[0][2]) * R2D;
           }
-          candidates.push({ joints: [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg], cost });
+
+          // J4 and J6 positive pendant angles are rotations about local -X.
+          j4Deg = unwrapNear(-j4Deg, currentJointsDeg[3], ...LIMITS[3], conf ? +conf[4] : null);
+          j6Deg = unwrapNear(-j6Deg, currentJointsDeg[5], ...LIMITS[5], conf ? +conf[6] : null);
+
+          if (j4Deg >= LIMITS[3][0] && j4Deg <= LIMITS[3][1] &&
+              j6Deg >= LIMITS[5][0] && j6Deg <= LIMITS[5][1]) {
+            // Compare actual travel, including turn counts, from the last pose.
+            const cost = 2 * (Math.abs(j1Deg - currentJointsDeg[0]) +
+                              Math.abs(j2Deg - currentJointsDeg[1]) +
+                              Math.abs(j3Deg - currentJointsDeg[2])) +
+                         Math.abs(j4Deg - currentJointsDeg[3]) * 1.2 +
+                         Math.abs(j5Deg - currentJointsDeg[4]) * 1.5 +
+                         Math.abs(j6Deg - currentJointsDeg[5]);
+            if (cost < bestCost) {
+              best = [j1Deg, j2Deg, j3Deg, j4Deg, j5Deg, j6Deg];
+              bestCost = cost;
+            }
+          }
         }
       }
     }
-
-    if (candidates.length === 0) {
-      return { ok: false, error: lastLimitErr || 'MOTN-017 Wrist joint limit exceeded (J4/J5/J6)' };
-    }
-    candidates.sort((a, b) => a.cost - b.cost);
-    return { ok: true, joints: candidates[0].joints };
+    if (best) return { ok: true, joints: best };
+    if (!inReach) return { ok: false, error: 'MOTN-018 Position not reachable (Out of Workspace)' };
+    if (conf) return { ok: false, error: 'MOTN-017 CONFIG / joint limits: ' + cfg + ' (UF·UT 및 자세 확인)' };
+    return { ok: false, error: lastLimitErr || 'MOTN-017 Wrist joint limit exceeded (J4/J5/J6)' };
   }
 
   function worldToUser(pos, wpr, uf) {
@@ -3419,17 +3486,16 @@ const Kinematics = (() => {
   }
 
   function getConfigString(jointsDeg) {
-    const f = jointsDeg[4] >= 0 ? 'F' : 'N';
-    const u = 'U';
-    const t = 'T';
-    const t4 = Math.round(jointsDeg[3] / 360);
-    const t5 = 0;
-    const t6 = Math.round(jointsDeg[5] / 360);
-    return `${f} ${u} ${t}, ${t4}, ${t5}, ${t6}`;
+    const j2 = jointsDeg[1] * D2R, j3 = jointsDeg[2] * D2R;
+    const radius = DIM.a1 + DIM.a2 * Math.sin(j2) + DIM.d4 * Math.cos(j3) - DIM.a3 * Math.sin(j3);
+    const f = jointsDeg[4] > 1e-8 ? 'F' : 'N';
+    const u = Math.cos(j2 + j3 + PHI) >= -1e-10 ? 'U' : 'D';
+    const t = radius >= -1e-8 ? 'T' : 'B';
+    return `${f} ${u} ${t}, ${turnOf(jointsDeg[3])}, ${turnOf(jointsDeg[4])}, ${turnOf(jointsDeg[5])}`;
   }
 
   return {
-    MODELS, setModel, getModel, DIM, LIMITS, fk, ik, wprToRot, rotToWpr, makeTransform, mulTransform,
+    MODELS, setModel, getModel, DIM, LIMITS, axisLimits, invalidAxis, motionJoints, fk, ik, wprToRot, rotToWpr, makeTransform, mulTransform,
     invTransform, worldToUser, userToWorld, rotToQuat, quatToWpr, getConfigString, clamp, wrapDeg
   };
 })();
@@ -3439,6 +3505,10 @@ const Kinematics = (() => {
  * ============================================================================ */
 const Scene3D = (() => {
   let scene, camera, renderer, container;
+  let dirty = true;
+  function invalidate() { dirty = true; }
+  const visualJoints = new Array(6).fill(NaN);
+  let frameValues = null;
   let worldGroup; // Rotated -90 deg X so internal coords = FANUC Z-up (meters)
   let robotRoot, robotFrameGroup, floorGroup, cadGroup;
   let j1G, j2G, j3G, j4G, j5G, j6G, fingerL, fingerR, tcpTriad, teachBall;
@@ -3470,7 +3540,10 @@ const Scene3D = (() => {
   const dragPlane = new THREE.Plane();
   const dragIntersect = new THREE.Vector3();
 
-  // Trace buffers
+  // Disconnected segments let the pen lift between runs and wrap in place.
+  const TRACE_LIMIT = 1400;
+  const traceColor = new THREE.Color();
+  let traceGeometry, traceCursor = 0;
   let lastTracePos = null;
   let lastTraceTime = 0;
   let lastTraceSpeed = 0;
@@ -3520,6 +3593,9 @@ const Scene3D = (() => {
   }
 
   function buildRobot() {
+    visualJoints.fill(NaN);
+    frameValues = null;
+    invalidate();
     if (!robotRoot) {
       robotRoot = new THREE.Group();
       worldGroup.add(robotRoot);
@@ -3527,15 +3603,17 @@ const Scene3D = (() => {
       disposeGroup(robotRoot);
     }
     const mdl = Kinematics.getModel();
+    // d1 is measured from the plate to the WORLD frame in the CAD model.
+    const d1m = Kinematics.DIM.d1 / 1000;
     const mountRx = mdl.inverted ? Math.PI : 0;
     const mountRy = mdl.wallMount ? Math.PI / 2 : 0;
-    robotRoot.rotation.set(mountRx, mountRy, 0);
+    robotRoot.rotation.set(mountRx, mountRy, (mdl.wallRoll || 0) * Math.PI / 180);
     if (robotFrameGroup) {
-      robotFrameGroup.rotation.set(mountRx, mountRy, 0);
-      robotFrameGroup.updateMatrixWorld(true);
+      robotFrameGroup.quaternion.copy(robotRoot.quaternion);
+      robotFrameGroup.position.set(0, 0, d1m).applyQuaternion(robotRoot.quaternion);
+      robotFrameGroup.updateWorldMatrix(true, true);
     }
     const s = mdl.scale || 1.0;
-    const d1m = Kinematics.DIM.d1 / 1000;
     const a1m = Kinematics.DIM.a1 / 1000;
     const a2m = Kinematics.DIM.a2 / 1000;
     const a3m = Kinematics.DIM.a3 / 1000;
@@ -3616,12 +3694,14 @@ const Scene3D = (() => {
     floor.name = 'Shop floor';
     floor.position.z = floorZ;
     floorGroup.add(floor);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
-      new THREE.ShadowMaterial({ opacity: 0.32, toneMapped: false }));
-    shadow.position.z = floorZ + 0.0005;
-    shadow.receiveShadow = true;
-    shadow.renderOrder = -1;
-    floorGroup.add(shadow);
+    if (renderer.shadowMap.enabled) {
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
+        new THREE.ShadowMaterial({ opacity: 0.32, toneMapped: false }));
+      shadow.position.z = floorZ + 0.0005;
+      shadow.receiveShadow = true;
+      shadow.renderOrder = -1;
+      floorGroup.add(shadow);
+    }
     const grid = new THREE.GridHelper(isBig ? 8 : 4, isBig ? 32 : 20, 0xadb9c0, 0x89949b);
     grid.material.transparent = true;
     grid.material.opacity = 0.29;
@@ -3692,12 +3772,22 @@ const Scene3D = (() => {
     // Groups for Waypoints & Path Trace (in FANUC Robot-Base WORLD space)
     waypointsGroup = new THREE.Group();
     (robotFrameGroup || worldGroup).add(waypointsGroup);
-    traceGroup = new THREE.Group();
+    traceGeometry = new THREE.BufferGeometry();
+    for (const name of ['position', 'color']) {
+      const attr = new THREE.BufferAttribute(new Float32Array(TRACE_LIMIT * 6), 3);
+      traceGeometry.setAttribute(name, attr.setUsage(THREE.DynamicDrawUsage));
+    }
+    traceGeometry.setDrawRange(0, 0);
+    traceGroup = new THREE.LineSegments(traceGeometry, new THREE.LineBasicMaterial({ vertexColors: true }));
+    traceGroup.frustumCulled = false; // Buffer contents change without recomputing bounds.
+    traceGroup.visible = options.trace;
     (robotFrameGroup || worldGroup).add(traceGroup);
   }
 
+  // All cell, CAD, selection and path preview rebuilds clear their group first.
   function disposeGroup(g) {
     if (!g) return;
+    invalidate();
     while (g.children.length) {
       const c = g.children.pop();
       c.traverse(n => {
@@ -4252,7 +4342,7 @@ const Scene3D = (() => {
       cadGroup.add(root);
 
       // Compute FANUC worldGroup-local AABB (in mm) + exact 3D triangle mesh collision grid
-      root.updateMatrixWorld(true);
+      root.updateWorldMatrix(true, true);
       const invW = new THREE.Matrix4().copy(worldGroup.matrixWorld).invert();
       const ab = new THREE.Box3();
       root.traverse(n => {
@@ -4331,6 +4421,7 @@ const Scene3D = (() => {
   }
 
   function createParts(partDefs) {
+    invalidate();
     parts.forEach(p => { if (p.mesh.parent) p.mesh.parent.remove(p.mesh); if (p.mesh.geometry) p.mesh.geometry.dispose(); if (p.mesh.material) p.mesh.material.dispose(); });
     parts = [];
     heldPart = null;
@@ -4365,6 +4456,7 @@ const Scene3D = (() => {
   }
 
   function resetParts() {
+    invalidate();
     heldPart = null;
     parts.forEach(p => {
       if (p.mesh.parent !== worldGroup) worldGroup.add(p.mesh);
@@ -4377,6 +4469,7 @@ const Scene3D = (() => {
   }
 
   function setGripperState(closed) {
+    invalidate();
     if (fingerL && fingerR) {
       const targetY = closed ? Math.max(0.008, fingerBaseY * 0.72) : fingerBaseY * 1.08;
       fingerL.position.y = targetY;
@@ -4445,13 +4538,38 @@ const Scene3D = (() => {
   }
 
   function setJointAnglesVisual(jointsDeg) {
+    if (visualJoints.every((value, i) => value === jointsDeg[i])) return;
+    for (let i = 0; i < 6; i++) visualJoints[i] = jointsDeg[i];
+    invalidate();
     const D2R = Math.PI / 180;
     j1G.rotation.z = jointsDeg[0] * D2R;
     j2G.rotation.y = jointsDeg[1] * D2R;
-    j3G.rotation.y = (Kinematics.getModel().fanucJ3 ? (-jointsDeg[1] - jointsDeg[2]) : -jointsDeg[2]) * D2R;
-    j4G.rotation.x = jointsDeg[3] * D2R;
+    j3G.rotation.y = -(jointsDeg[1] + jointsDeg[2]) * D2R;
+    j4G.rotation.x = -jointsDeg[3] * D2R;
     j5G.rotation.y = -jointsDeg[4] * D2R;
-    j6G.rotation.x = jointsDeg[5] * D2R;
+    j6G.rotation.x = -jointsDeg[5] * D2R;
+  }
+
+  // The idle tick only restores the displayed pose and lifts the trace pen.
+  // Moving poses and collision probes still use the full collision checks.
+  function syncIdlePose(jointsDeg) {
+    if (j1G) setJointAnglesVisual(jointsDeg);
+    lastTracePos = null;
+    lastTraceSpeed = 0;
+  }
+
+  function addTraceSegment(start, end, color) {
+    const { position, color: colors } = traceGeometry.attributes;
+    const i = 2 * traceCursor;
+    position.setXYZ(i, start.x, start.y, start.z);
+    position.setXYZ(i + 1, end.x, end.y, end.z);
+    traceColor.setHex(color);
+    colors.setXYZ(i, traceColor.r, traceColor.g, traceColor.b);
+    colors.setXYZ(i + 1, traceColor.r, traceColor.g, traceColor.b);
+    position.needsUpdate = colors.needsUpdate = true;
+    traceGeometry.setDrawRange(0, Math.max(traceGeometry.drawRange.count, i + 2));
+    traceCursor = (traceCursor + 1) % TRACE_LIMIT;
+    invalidate();
   }
 
   function updateRobotPose(jointsDeg, motionType = null) {
@@ -4475,13 +4593,7 @@ const Scene3D = (() => {
           col = new THREE.Color().setHSL(0.38 - t * 0.38, 0.92, 0.55).getHex();
         }
         lastTraceSpeed = spdMm;
-        const geo = new THREE.BufferGeometry().setFromPoints([lastTracePos, cur]);
-        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col }));
-        traceGroup.add(line);
-        if (traceGroup.children.length > 1400) {
-          const old = traceGroup.children.shift();
-          old.geometry.dispose();
-        }
+        addTraceSegment(lastTracePos, cur, col);
       }
       lastTracePos = cur;
       lastTraceTime = nowT;
@@ -4508,7 +4620,10 @@ const Scene3D = (() => {
 
   function collectRobotColliders(fkRes) {
     if (!worldGroup || !j2G || !j6G) return [];
-    worldGroup.updateMatrixWorld(true);
+    // Update the joint chain and the separate TCP reference frame only.
+    // The full scene (including all CAD meshes) updates when rendered.
+    j6G.updateWorldMatrix(true, false);
+    if (robotFrameGroup) robotFrameGroup.updateWorldMatrix(false, false);
     _colInvW.copy(worldGroup.matrixWorld).invert();
 
     const pts = [];
@@ -4763,10 +4878,10 @@ const Scene3D = (() => {
   }
 
   function renderWaypoints(program) {
-    while (waypointsGroup.children.length) {
-      const c = waypointsGroup.children.pop();
-      if (c.geometry) c.geometry.dispose();
+    for (const marker of waypointsGroup.children) {
+      if (marker.material.map) marker.material.map.dispose();
     }
+    disposeGroup(waypointsGroup);
     if (!options.waypoints || !program) return;
 
     Object.keys(program.points).forEach(pid => {
@@ -4791,29 +4906,35 @@ const Scene3D = (() => {
   }
 
   function clearTrace() {
-    while (traceGroup.children.length) {
-      const c = traceGroup.children.pop();
-      if (c.geometry) c.geometry.dispose();
-    }
+    traceGeometry.setDrawRange(0, 0);
+    traceCursor = 0;
     lastTracePos = null;
+    lastTraceSpeed = 0;
+    invalidate();
   }
 
   function toggleOption(key) {
+    invalidate();
     options[key] = !options[key];
     if (key === 'frames') {
       worldTriad.visible = options.frames;
-      uf1Triad.visible = options.frames;
+      uf1Triad.visible = options.frames && !!frameValues?.[0];
       tcpTriad.visible = options.frames;
     }
     if (key === 'envelope') workspaceMesh.visible = options.envelope;
     if (key === 'waypoints') renderWaypoints(RobotCtrl.getActiveProgram());
-    if (key === 'trace') traceGroup.visible = options.trace;
+    if (key === 'trace') {
+      traceGroup.visible = options.trace;
+      lastTracePos = null;
+      lastTraceSpeed = 0;
+    }
     document.getElementById('tb-trace').classList.toggle('active', options.trace);
     document.getElementById('tb-frames').classList.toggle('active', options.frames);
     document.getElementById('tb-env').classList.toggle('active', options.envelope);
   }
 
   function toggleTeachBall() {
+    invalidate();
     options.teachBall = !options.teachBall;
     teachBall.visible = options.teachBall;
     document.getElementById('tb-teachball').classList.toggle('active', options.teachBall);
@@ -4839,6 +4960,7 @@ const Scene3D = (() => {
       if (preset === 'top')   { camState.yaw = 1.57; camState.pitch = 1.48; camState.dist = 2.60; camState.target.set(0.18, -0.58, 0.0); }
       if (preset === 'side')  { camState.yaw = 0.0;  camState.pitch = 0.14; camState.dist = 2.45; camState.target.set(0.18, -0.58, 0.0); }
       if (preset === 'table') { camState.yaw = 0.72; camState.pitch = 0.34; camState.dist = 1.65; camState.target.set(0.42, -0.78, 0.0); }
+      if (mdl.wallRoll && preset !== 'table') camState.target.y *= -1;
       updateCamera();
       return;
     }
@@ -4864,11 +4986,11 @@ const Scene3D = (() => {
     container = document.getElementById('canvas-container');
     scene = new THREE.Scene();
 
-    camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.05, 60);
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    const mobileBuild = false;
+    const lightweight = mobileBuild || navigator.maxTouchPoints > 1 || !!window.matchMedia?.('(pointer: coarse)').matches;
+    camera = new THREE.PerspectiveCamera(42, 1, 0.05, 60);
+    renderer = new THREE.WebGLRenderer({ antialias: !lightweight, alpha: true });
+    renderer.shadowMap.enabled = !lightweight;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -4883,7 +5005,7 @@ const Scene3D = (() => {
     scene.add(ambLightRef);
     dirLightRef = new THREE.DirectionalLight(0xfffcf7, 1.25);
     dirLightRef.position.set(2.9, 4.6, 2.3);
-    dirLightRef.castShadow = true;
+    dirLightRef.castShadow = !lightweight;
     dirLightRef.shadow.mapSize.set(2048, 2048);
     dirLightRef.shadow.bias = -0.00025;
     dirLightRef.shadow.normalBias = 0.002;
@@ -4911,7 +5033,9 @@ const Scene3D = (() => {
 
     buildWorkcell();
     buildRobot();
-    if (Kinematics.getModel().reach > 1200) {
+    if (Kinematics.getModel().wallMount || Kinematics.getModel().inverted) {
+      setCameraPreset('iso');
+    } else if (Kinematics.getModel().reach > 1200) {
       camState.dist = 3.48;
       camState.target.set(0.365, 0.235, 0.0);
     }
@@ -5180,16 +5304,29 @@ const Scene3D = (() => {
       updateCamera();
     }, { passive: false });
 
-    const ro = new ResizeObserver(() => {
-      if (!container.clientWidth || !container.clientHeight) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+    // Measure the actual canvas area on resize, including split-pane drags.
+    let viewportVisible = false;
+    function resizeViewport() {
+      const width = container.clientWidth, height = container.clientHeight;
+      viewportVisible = width > 0 && height > 0;
+      if (!viewportVisible) return;
+      camera.aspect = width / height;
       // Preserve horizontal framing in narrow side-by-side tablet viewports.
       camera.zoom = Math.min(1, camera.aspect / 0.76);
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-    ro.observe(container);
+      const dpr = window.devicePixelRatio || 1;
+      const ratio = lightweight ? Math.min(dpr, 1.25, Math.sqrt(900000 / (width * height))) : Math.min(dpr, 2);
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height);
+      invalidate();
+    }
+    resizeViewport();
+    new ResizeObserver(resizeViewport).observe(container);
+    dom.addEventListener('webglcontextrestored', invalidate);
+    document.addEventListener('visibilitychange', invalidate);
 
+    // Walkthrough mode can move the camera directly inside a tick hook.
+    const paintedPosition = new THREE.Vector3(), paintedRotation = new THREE.Quaternion();
     // Render loop
     let prevT = performance.now();
     function animate(now) {
@@ -5200,6 +5337,11 @@ const Scene3D = (() => {
       for (let i = 0; i < tickHooks.length; i++) {
         try { tickHooks[i](dt, now); } catch (_) {}
       }
+      if (!viewportVisible || document.hidden) return;
+      if (!dirty && paintedPosition.equals(camera.position) && paintedRotation.equals(camera.quaternion)) return;
+      paintedPosition.copy(camera.position);
+      paintedRotation.copy(camera.quaternion);
+      dirty = false;
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
@@ -5724,6 +5866,7 @@ const Scene3D = (() => {
   }
 
   function setThemeColors(isLight) {
+    invalidate();
     setFloorColors(isLight);
     if (hemiLightRef) hemiLightRef.intensity = isLight ? 0.67 : 0.58;
     if (ambLightRef) ambLightRef.intensity = isLight ? 0.21 : 0.15;
@@ -5744,6 +5887,12 @@ const Scene3D = (() => {
   // Sync 3D triads with the active user frame & tool frame
   function updateFrames(uf, tool) {
     if (!tcpTriad || !uf1Triad) return;
+    // Frame editors mutate existing objects, and robot changes replace the triads.
+    const values = [!!uf, uf?.x, uf?.y, uf?.z, uf?.w, uf?.p, uf?.r,
+      tool?.x, tool?.y, tool?.z, tool?.w, tool?.p, tool?.r];
+    if (frameValues && values.every((value, i) => value === frameValues[i])) return;
+    frameValues = values;
+    invalidate();
     const toM = (f) => {
       const R = Kinematics.wprToRot(f.w || 0, f.p || 0, f.r || 0);
       return new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], (f.x || 0) / 1000, R[1][0], R[1][1], R[1][2], (f.y || 0) / 1000, R[2][0], R[2][1], R[2][2], (f.z || 0) / 1000, 0, 0, 0, 1);
@@ -5774,7 +5923,7 @@ const Scene3D = (() => {
   }
 
   return {
-    init, rebuildRobot, updateRobotPose, testPoseCollision, setGripperState, resetParts, renderWaypoints,
+    init, invalidate, rebuildRobot, syncIdlePose, updateRobotPose, testPoseCollision, setGripperState, resetParts, renderWaypoints,
     clearTrace, toggleOption, toggleTeachBall, setCameraPreset, zoomBy, updatePartSensor, updateFrames,
     applyWorkcell, rebuildGripper, rebuildObjects, rebuildCads, getCadAABB, parseCadFileTest, selectObject, selectCad, setDrawMode, getObjAABB, showDimGuide,
     getInternals, registerTickHook, setSurfacePickCallback, refreshSurfacePickHud, analyzeSurfaceFeature, resolveSmartSurfacePick, setTraceColorMode, getTraceColorMode, setThemeColors
@@ -5873,10 +6022,12 @@ const RobotCtrl = (() => {
     // edited layout, custom gripper, imported CAD or installation settings.
     const example = workcell?.cads?.length === 0 && workcell.objects?.length === 4 &&
       workcell.parts?.length === 3 && JSON.stringify(workcell) === JSON.stringify(defaultWorkcell());
+    const previous = K.getModel();
     const m = K.setModel(id);
     if (example) workcell = defaultWorkcell();
     state.robotModel = m.id;
-    state.joints = m.homeJoints.slice();
+    const turnPlate = previous.wallMount && m.wallMount && previous.id !== m.id;
+    if (!turnPlate || K.invalidAxis(state.joints)) state.joints = m.homeJoints.slice();
     if (typeof Scene3D !== 'undefined' && Scene3D.rebuildRobot) Scene3D.rebuildRobot();
     refreshWaypoints();
     save();
@@ -6243,9 +6394,11 @@ const RobotCtrl = (() => {
     return null;
   }
   function tryApplyJoints(nj, isJog) {
-    for (let i = 0; i < 6; i++) {
-      const [lo, hi] = K.LIMITS[i];
-      if (nj[i] < lo || nj[i] > hi) { postAlarm('MOTN-017', `Limit error (G:1^2, A:${i + 1}^3)`, isJog ? 'WARN' : 'STOP'); activeJog = null; return false; }
+    const axis = K.invalidAxis(nj);
+    if (axis) {
+      postAlarm('MOTN-017', `Limit error (G:1, A:${axis})`, isJog ? 'WARN' : 'STOP');
+      activeJog = null;
+      return false;
     }
     const hit = sweepCollision(state.joints, nj);
     if (hit) {
@@ -6276,7 +6429,7 @@ const RobotCtrl = (() => {
     }
     const T = cartTarget(axis, dir * (axis < 3 ? linMm : rotDeg));
     const ik = K.ik({ x: T.p[0], y: T.p[1], z: T.p[2] }, K.rotToWpr(T.R), state.joints, tool());
-    if (!ik.ok) { postAlarm('MOTN-018', 'Position not reachable', 'WARN'); return; }
+    if (!ik.ok) { postAlarm(ik.error.slice(0, 8), ik.error.slice(9), 'WARN'); return; }
     tryApplyJoints(ik.joints, true); rr();
   }
   function applyJog(dt) {
@@ -6307,12 +6460,14 @@ const RobotCtrl = (() => {
   function startManualMove(target, label) {
     const b = jogBlock(false);
     if (b) { hint(b); rr(); return false; }
-    let joints = target.joints;
+    let joints = target.joints ? K.motionJoints(target.joints) : null;
     if (!joints) {
-      const ik = K.ik({ x: target.T.p[0], y: target.T.p[1], z: target.T.p[2] }, K.rotToWpr(target.T.R), state.joints, tool());
-      if (!ik.ok) { postAlarm('MOTN-018', 'Position not reachable', 'WARN'); return false; }
+      const ik = K.ik({ x: target.T.p[0], y: target.T.p[1], z: target.T.p[2] }, K.rotToWpr(target.T.R), state.joints, tool(), target.cfg);
+      if (!ik.ok) { postAlarm(ik.error.slice(0, 8), ik.error.slice(9), 'WARN'); return false; }
       joints = ik.joints;
     }
+    const axis = K.invalidAxis(joints);
+    if (axis) { postAlarm('MOTN-017', `${label} Limit error (G:1, A:${axis})`, 'WARN'); return false; }
     const maxD = Math.max(...joints.map((v, i) => Math.abs(v - state.joints[i])), 0.001);
     manual = { start: state.joints.slice(), end: joints, t: 0, dur: Math.max(0.2, maxD / 80), label };
     state.busy = true;
@@ -6451,7 +6606,7 @@ const RobotCtrl = (() => {
     pr.init = true;
     if (rep === 'J') { pr.rep = 'J'; pr.j = joints.slice(); return; }
     pr.rep = 'C';
-    ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => pr[k] = +(+pose[k]).toFixed(3));
+    ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => pr[k] = +pose[k]);
     pr.cfg = pose.cfg || cfgString();
   }
   function execAssign(ln, prog) {
@@ -6503,7 +6658,7 @@ const RobotCtrl = (() => {
       const pr = pregs[pi]; if (!pr) opErr('INTP-311 Uninitialized data');
       if (pj < 1 || pj > 6) opErr('INTP-311 Uninitialized data');
       const v = Number(evalRhs(ln.rhs));
-      if (!pr.init) { pr.init = true; pr.rep = 'C'; ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => pr[k] = 0); }
+      if (!pr.init) { pr.init = true; pr.rep = 'C'; pr.cfg = cfgString(); ['x', 'y', 'z', 'w', 'p', 'r'].forEach(k => pr[k] = 0); }
       if (pr.rep === 'J') pr.j[pj - 1] = v; else pr[['x', 'y', 'z', 'w', 'p', 'r'][pj - 1]] = v;
       return;
     }
@@ -7162,11 +7317,15 @@ const RobotCtrl = (() => {
     const pt = d.pt;
     let T, joints = null;
     const hasOpt = k => line && line.opts && line.opts.find(o => o.k === k);
-    if (pt.rep === 'J') { joints = pt.j.slice(); T = K.fk(joints, tool()).Ttcp; }
-    else if (d.kind === 'P') {
+    if (pt.rep === 'J') {
+      joints = K.motionJoints(pt.j);
+      const axis = K.invalidAxis(joints);
+      if (axis) return { err: ['MOTN-017', `${d.kind}[${d.idx}] Limit error (G:1, A:${axis})`] };
+      T = K.fk(joints, tool()).Ttcp;
+    } else if (d.kind === 'P') {
       if (checkFrames && pt.uf !== state.uframe && !hasOpt('INC')) return { err: ['INTP-252', `Uframe number mismatch (P[${d.idx}] UF:${pt.uf})`] };
       if (checkFrames && pt.ut !== state.utool) return { err: ['INTP-250', `Utool number mismatch (P[${d.idx}] UT:${pt.ut})`] };
-      T = K.mulTransform(ufT(checkFrames ? pt.uf : pt.uf), TofPose(pt));
+      T = K.mulTransform(ufT(pt.uf), TofPose(pt));
     } else {
       T = K.mulTransform(ufT(state.uframe), TofPose(pt));
     }
@@ -7193,7 +7352,7 @@ const RobotCtrl = (() => {
         joints = null;
       }
     }
-    return { T, joints };
+    return { T, joints, cfg: pt.rep === 'J' || hasOpt('INC') ? null : pt.cfg };
   }
   function pointWorldPos(prog, pid) {
     const pt = prog && prog.points[pid];
@@ -7224,7 +7383,11 @@ const RobotCtrl = (() => {
   }
   function buildMotion(line, prog, isBwd) {
     const tg = pointWorldT(prog, line.pos, line);
-    if (tg.err) { postAlarm(tg.err[0], `(${prog.name}, ${ex.idx + 1}) ${tg.err[1]}`, 'PAUSE'); return null; }
+    if (tg.err) {
+      const severity = state.progStatus === 'ABORTED' && tg.err[0] === 'MOTN-017' ? 'WARN' : 'PAUSE';
+      postAlarm(tg.err[0], `(${prog.name}, ${ex.idx + 1}) ${tg.err[1]}`, severity);
+      return null;
+    }
     const fkS = K.fk(state.joints, tool());
     const startT = fkS.Ttcp;
     const spd = speedOf(line);
@@ -7241,7 +7404,7 @@ const RobotCtrl = (() => {
     if (mt === 'J') {
       let endJ = tg.joints;
       if (!endJ) {
-        const ik = K.ik({ x: tg.T.p[0], y: tg.T.p[1], z: tg.T.p[2] }, K.rotToWpr(tg.T.R), state.joints, tool());
+        const ik = K.ik({ x: tg.T.p[0], y: tg.T.p[1], z: tg.T.p[2] }, K.rotToWpr(tg.T.R), state.joints, tool(), tg.cfg);
         if (!ik.ok) { postAlarm(ik.error.slice(0, 8), `(${prog.name}, ${ex.idx + 1}) ${ik.error.slice(9)}`, 'PAUSE'); return null; }
         endJ = ik.joints;
       }
@@ -7420,7 +7583,7 @@ const RobotCtrl = (() => {
         }
       }
     } else if (!activeJog && !manual) {
-      Scene3D.updateRobotPose(state.joints, null);
+      Scene3D.syncIdlePose(state.joints);
     }
     updateUOP();
     if (typeof App !== 'undefined') App.updateLiveHUD();
@@ -7448,7 +7611,9 @@ const RobotCtrl = (() => {
   // ---------------- TEACH HELPERS ----------------
   function recordPointData() {
     const pose = curPoseIn();
-    return { uf: state.uframe, ut: state.utool, rep: 'C', x: +pose.x.toFixed(3), y: +pose.y.toFixed(3), z: +pose.z.toFixed(3), w: +pose.w.toFixed(3), p: +pose.p.toFixed(3), r: +pose.r.toFixed(3), cfg: cfgString() };
+    // At full extension rounding a taught TCP can move it out of reach.
+    // Keep precision internally. The pendant and LS exporter format values.
+    return { uf: state.uframe, ut: state.utool, rep: 'C', ...pose, cfg: cfgString() };
   }
   function recordPR(i) {
     const pr = pregs[i]; if (!pr) return false;
@@ -7536,7 +7701,7 @@ const RobotCtrl = (() => {
   const STORE_KEY = 'fanuc_rg_sim_v2';
   let saveTimer = null;
   function snapshot() {
-    return { v: 2, robotModel: state.robotModel, programs, regs, pregs, sregs, toolFrames, userFrames, jogFrames, io, ioSim, ioCmt, refPos, grpCfg, workcell, sysvars: state.sysvars,
+    return { v: 2, pendantAxes: true, robotModel: state.robotModel, programs, regs, pregs, sregs, toolFrames, userFrames, jogFrames, io, ioSim, ioCmt, refPos, grpCfg, workcell, sysvars: state.sysvars,
       watchList: (typeof App !== 'undefined' && App.getWatchList) ? App.getWatchList() : null,
       plc: (typeof PlcSim !== 'undefined' && PlcSim.exportConfig) ? PlcSim.exportConfig() : null,
       st: { selProg: state.selProg, utool: state.utool, uframe: state.uframe, jgfrm: state.jgfrm, ovrdIdx: state.ovrdIdx, coord: state.coord, joints: state.joints } };
@@ -7582,7 +7747,21 @@ const RobotCtrl = (() => {
     } : defaultWorkcell();
     syncGroupIO();
     if (d.sysvars) Object.assign(state.sysvars, d.sysvars);
-    if (d.st) { Object.assign(state, { selProg: d.st.selProg, utool: d.st.utool, uframe: d.st.uframe, jgfrm: d.st.jgfrm, ovrdIdx: d.st.ovrdIdx, coord: d.st.coord }); if (Array.isArray(d.st.joints)) state.joints = d.st.joints; }
+    if (d.st) { Object.assign(state, { selProg: d.st.selProg, utool: d.st.utool, uframe: d.st.uframe, jgfrm: d.st.jgfrm, ovrdIdx: d.st.ovrdIdx, coord: d.st.coord }); }
+    // Migrate the live simulated pose only. P/PR, frames and original backup
+    // values may be from a real controller and must never be rewritten here.
+    state.joints = Array.isArray(d.st?.joints) ? d.st.joints.slice() : K.getModel().homeJoints.slice();
+    if (!d.pendantAxes && Array.isArray(d.st?.joints)) {
+      if (K.getModel().coupledJ3) state.joints[2] -= state.joints[1];
+      state.joints[3] *= -1;
+      state.joints[5] *= -1;
+    }
+    state.joints = K.motionJoints(state.joints);
+    const invalid = K.invalidAxis(state.joints);
+    if (invalid) {
+      state.joints = K.getModel().homeJoints.slice();
+      postAlarm('MOTN-017', `저장된 J${invalid} 범위 초과 · 현재 자세만 HOME으로 복구했습니다.`, 'WARN');
+    }
     if (!programs[state.selProg]) state.selProg = Object.keys(programs)[0] || '';
     let repaired = false;
     if (typeof LSParser !== 'undefined') {
@@ -8084,7 +8263,9 @@ const TP = (() => {
   }
 
   // ------------------------------------------------------------------ status bar
+  let lastStatusRender = 0;
   function renderStatus() {
+    lastStatusRender = performance.now();
     const s = RC.state, ex = RC.ex;
     const L = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('on', !!on); };
     const running = s.progStatus === 'RUNNING';
@@ -8519,11 +8700,9 @@ const TP = (() => {
     App.hint('MOVE MENU: 항목 선택 후 SHIFT를 누른 상태로 유지하면 이동합니다.');
   }
   function moveToPR(i) {
-    const pr = RC.pregs[i];
-    if (!pr || !pr.init) { prompt(`PR[${i}] is uninitialized`); return; }
-    if (pr.rep === 'J') return RC.startManualMove({ joints: pr.j.slice() }, `PR[${i}]`);
-    const T = Kinematics.mulTransform(RC.ufT(RC.state.uframe), RC.TofPose(pr));
-    RC.startManualMove({ T }, `PR[${i}]`);
+    const target = RC.pointWorldT(null, { k: 'PR', i });
+    if (target.err) { prompt(target.err[1]); return; }
+    return RC.startManualMove(target, `PR[${i}]`);
   }
 
   // click & wheel handling from DOM
@@ -9494,12 +9673,15 @@ const TP = (() => {
     const prog = RC.programs[pd.prog]; const o = prog && prog.points[pd.i];
     return { o, label: `P[${pd.i}]`, uf: o ? o.uf : 0, ut: o ? o.ut : 1, init: o && !o.uninit, prog };
   }
+  // Until the first coordinate is entered, suggest the actual arm posture.
+  // An explicit CONF choice in this dialog takes precedence.
+  function pdConfig(pd, t) { return t.init ? t.o.cfg : (pd.pendingCfg || RC.cfgString()); }
   function pdHtml(pd) {
     const t = pdTarget(pd); const o = t.o;
     if (!o) return row(' Position data not found');
     let h = '';
     const joint = o.rep === 'J';
-    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + (o.vrConfigRaw!=null?'CHECK':RC.cfgShort(o.cfg))}`);
+    h += row(` ${rpad(t.label, 7)} UF:${t.uf}  UT:${t.ut}   ${joint ? '        JNT' : 'CONF:' + (o.vrConfigRaw!=null?'CHECK':RC.cfgShort(pdConfig(pd, t)))}`);
     const val = i => joint ? (t.init ? fmt3(o.j[i]) : '******.***') : (t.init ? fmt3(o[AXK[i]]) : '******.***');
     for (let r = 0; r < 3; r++) {
       const a = r, b = r + 3;
@@ -9522,14 +9704,23 @@ const TP = (() => {
     const pd = s.pd; const t = pdTarget(pd); const o = t.o;
     if (pd.kind === 'P' && t.prog && !canEdit(null, t.prog)) return;
     askNum('pd:' + pd.row, 'Enter value', first, v => {
-      if (!t.init) { if (o.rep === 'J') o.j = [0, 0, 0, 0, 0, 0]; else AXK.forEach(k => o[k] = 0); if (pd.kind === 'PR') o.init = true; else { delete o.uninit; o.uf = RC.state.uframe; o.ut = RC.state.utool; o.rep = 'C'; o.cfg = RC.cfgString(); } }
+      if (!t.init) {
+        if (o.rep === 'J') o.j = [0, 0, 0, 0, 0, 0];
+        else {
+          AXK.forEach(k => o[k] = 0);
+          o.cfg = pdConfig(pd, t);
+        }
+        if (pd.kind === 'PR') o.init = true;
+        else { delete o.uninit; o.uf = RC.state.uframe; o.ut = RC.state.utool; }
+      }
       if (o.rep === 'J') o.j[pd.row] = v; else o[AXK[pd.row]] = v;
       edited(t.prog);
     });
   }
   function pdSoftkeys(s, done) {
-    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', t.o.cfg, v => { const cfg=v.trim().toUpperCase();
+    return [[{ l: '' }, { l: 'CONF', f: () => { const t = pdTarget(s.pd); if (t.o.rep === 'J') { prompt('CONF is not used for joint position'); return; } askAlpha('pdconf', 'Enter configuration (e.g. N U T, 0, 0, 0)', pdConfig(s.pd, t), v => { const cfg=v.trim().toUpperCase();
       if (!/^[NF] +[UD] +[TB], *-?\d{1,2}, *-?\d{1,2}, *-?\d{1,2}$/.test(cfg)) { prompt('Invalid CONFIG (e.g. N U T, 0, 0, 0)'); return; }
+      if (!t.init) { s.pd.pendingCfg = cfg; return; }
       t.o.cfg = cfg; delete t.o.vrConfigRaw; edited(t.prog); }, { max: 20 }); } },
       { l: 'DONE', f: done },
       { l: '[REPRE]', f: () => openPopup({ title: 'REPRE', x: 380, y: 200, w: 200, items: [{ l: 'Cartesian', f: () => pdRepre(s, 'C') }, { l: 'Joint', f: () => pdRepre(s, 'J') }] }) },
@@ -9542,15 +9733,15 @@ const TP = (() => {
     if (rep === 'J') {
       const uf = s.pd.kind === 'PR' ? RC.state.uframe : o.uf;
       const T = Kinematics.mulTransform(RC.ufT(uf), RC.TofPose(o));
-      const ik = Kinematics.ik({ x: T.p[0], y: T.p[1], z: T.p[2] }, Kinematics.rotToWpr(T.R), RC.state.joints, RC.tool(s.pd.kind === 'PR' ? undefined : o.ut));
-      if (!ik.ok) { RC.postAlarm('MOTN-018', 'Position not reachable', 'WARN'); return; }
+      const ik = Kinematics.ik({ x: T.p[0], y: T.p[1], z: T.p[2] }, Kinematics.rotToWpr(T.R), RC.state.joints, RC.tool(s.pd.kind === 'PR' ? undefined : o.ut), o.cfg);
+      if (!ik.ok) { RC.postAlarm(ik.error.slice(0, 8), ik.error.slice(9), 'WARN'); return; }
       o.j = ik.joints.map(v => +v.toFixed(3)); o.rep = 'J';
     } else {
       const ut = s.pd.kind === 'PR' ? RC.state.utool : o.ut;
       const uf = s.pd.kind === 'PR' ? RC.state.uframe : o.uf;
       const Tw = Kinematics.fk(o.j, RC.tool(ut)).Ttcp;
       const pose = RC.poseOfT(Kinematics.mulTransform(Kinematics.invTransform(RC.ufT(uf)), Tw));
-      AXK.forEach(k => o[k] = +pose[k].toFixed(3)); o.cfg = RC.cfgString(o.j); o.rep = 'C';
+      AXK.forEach(k => o[k] = pose[k]); o.cfg = RC.cfgString(o.j); o.rep = 'C';
     }
     edited(t.prog);
   }
@@ -10721,7 +10912,7 @@ const TP = (() => {
     if (s.row >= 4 && s.row <= 9) {
       const a = s.row - 4;
       if (s.dcol === 0) {
-        const [lo, hi] = Kinematics.LIMITS[a];
+        const [lo, hi] = Kinematics.axisLimits(a, rp.j);
         askNum('dj' + a, `Enter J${a + 1} angle (${lo}~${hi})`, first, v => { rp.j[a] = +v.toFixed(3); RC.save(); }, { min: lo, max: hi });
       } else {
         askNum('dt' + a, `Enter J${a + 1} tolerance (+/- deg)`, first, v => { rp.tol[a] = Math.abs(+v.toFixed(3)); RC.save(); }, { min: 0, max: 360 });
@@ -10765,7 +10956,7 @@ const TP = (() => {
         h += row('') + row(` Cycle time : ${RS.cycleTime.toFixed(2)} sec`) + row(` Step mode  : ${RS.stepMode ? 'ON' : 'OFF'}`) + row(` UFRAME_NUM : ${RS.uframe}   UTOOL_NUM : ${RS.utool}`) + row(` PAYLOAD    : ${RS.payload}`);
       } else if (s.type === 'AXIS') {
         h += row('  Axis   Position      Lower      Upper', 'hdr');
-        RS.joints.forEach((v, i) => { const [lo, hi] = Kinematics.LIMITS[i]; h += row(`   J${i + 1}  ${lpad(v.toFixed(3), 10)}  ${lpad(lo.toFixed(1), 9)}  ${lpad(hi.toFixed(1), 9)}`); });
+        RS.joints.forEach((v, i) => { const [lo, hi] = Kinematics.axisLimits(i, RS.joints); h += row(`   J${i + 1}  ${lpad(v.toFixed(3), 10)}  ${lpad(lo.toFixed(1), 9)}  ${lpad(hi.toFixed(1), 9)}`); });
         h += row('') + row(` Collision detect : ${RS.collisionDetect ? 'ENABLE' : 'DISABLE'}`);
       } else if (s.type === 'VER') {
         const mdl = Kinematics.getModel();
@@ -10989,14 +11180,14 @@ const TP = (() => {
   function tickLive() {
     const now = performance.now();
     if (now - lastScrollEventTs < 280) {
-      if (now - ui.lastRender > 250) renderStatus();
+      if (now - lastStatusRender > 250) renderStatus();
       return;
     }
     const live = displayMode() === 'status' || visiblePanes().some(i => SCREENS[pane(i).scr].live);
     const running = RC.state.progStatus === 'RUNNING';
     if (ui.dirty || ((live || running) && now - ui.lastRender > 120)) {
       if (ui.entry || (now - ui.lastRender > 60)) render();
-    } else if (now - ui.lastRender > 250) renderStatus();
+    } else if (now - lastStatusRender > 250) renderStatus();
   }
 
   function getAlphaEntry() {
@@ -11344,7 +11535,7 @@ const App = (() => {
       const j = RC.state.joints;
       const p = RC.curPoseIn(RC.state.uframe);
       let h = j.map((a, i) => {
-        const [lo, hi] = Kinematics.LIMITS[i];
+        const [lo, hi] = Kinematics.axisLimits(i, j);
         const n = (a - lo) / (hi - lo), z = (0 - lo) / (hi - lo);
         const m = Math.min(a - lo, hi - a);
         return `<div class="joint-row"><span class="joint-label">J${i + 1}</span><div class="joint-bar-bg"><div class="joint-bar-mid" style="left:${(z * 100).toFixed(1)}%"></div><div class="joint-bar-fill ${m < 8 ? 'danger' : m < 22 ? 'warn' : ''}" style="left:${(Math.min(n, z) * 100).toFixed(1)}%;width:${Math.max(1.5, Math.abs(n - z) * 100).toFixed(1)}%"></div></div><span style="text-align:right;">${a.toFixed(2)}°</span></div>`;
@@ -11367,16 +11558,20 @@ const App = (() => {
     RC.setIO(k, i, RC.io[k][i] ? 0 : 1);
     syncWatchValues(); TP.requestRender();
   }
+  function writeHud(id, value) {
+    const node = document.getElementById(id);
+    if (node && node.textContent !== value) node.textContent = value;
+  }
   let hudFrame = 0;
   function updateLiveHUD(force) {
     hudFrame++;
     TP.tickLive();
     if (!force && hudFrame % 4) return;
     const T = RC.curTcp();
-    const t = document.getElementById('hud-tcp-txt'); if (t) t.textContent = `X ${T.p[0].toFixed(1)}  Y ${T.p[1].toFixed(1)}  Z ${T.p[2].toFixed(1)}`;
-    const cfg = document.getElementById('sb-cfg'); if (cfg) cfg.textContent = `Config: ${RC.cfgString()}  UF:${RC.state.uframe} UT:${RC.state.utool}`;
+    writeHud('hud-tcp-txt', `X ${T.p[0].toFixed(1)}  Y ${T.p[1].toFixed(1)}  Z ${T.p[2].toFixed(1)}`);
+    writeHud('sb-cfg', `Config: ${RC.cfgString()}  UF:${RC.state.uframe} UT:${RC.state.utool}`);
     const c = RC.state.cycleTime;
-    const ct = document.getElementById('cycle-timer'); if (ct) ct.textContent = `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(Math.floor(c % 60)).padStart(2, '0')}.${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`;
+    writeHud('cycle-timer', `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(Math.floor(c % 60)).padStart(2, '0')}.${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`);
     if (inspTab !== 'log' && hudFrame % 8 === 0) renderInspector();
     if (typeof PlcSim !== 'undefined' && PlcSim.isOpen() && hudFrame % 6 === 0) PlcSim.render();
     if (hudFrame % 30 === 0) Scene3D.updateFrames(RC.state.uframe ? RC.userFrames[RC.state.uframe] : null, RC.tool());
@@ -12363,9 +12558,9 @@ const App = (() => {
     if (rerender) { renderCellBrowser(); renderWorkcellEditor(); }
   }
   function wcSyncUTool() {
-    const u = RC.state.utool || 1;
+    const u = RC.state.utool ?? 1;
     const tf = RC.toolFrames[u];
-    if (!tf) return;
+    if (!tf) { hint('UTOOL[0]은 플랜지 기준입니다. 사용자 툴 번호를 선택하세요.'); return; }
     if (RC.workcell.gripper.type === 'none') {
       tf.x = 0; tf.y = 0; tf.z = 0; tf.w = 0; tf.p = 0; tf.r = 0;
     } else {
@@ -12740,7 +12935,7 @@ const App = (() => {
 
   function wcGripForm(g) {
     const f = wcFields(g, 'wcUpdateGrip');
-    const u = RC.state.utool || 1;
+    const u = RC.state.utool ?? 1;
     return `<section class="wc-sec">
       <div class="wc-sec-title">플랜지에 장착할 툴</div>
       <p class="panel-help">툴을 선택하면 3D 모델과 기본 치수가 바뀝니다.</p>
@@ -18033,7 +18228,7 @@ const PathTools = (() => {
     const worldPos = { x: +hit.x, y: +hit.y, z: +(+hit.z + zOff).toFixed(3) };
     const worldWpr = { w: curWorldPose.w, p: curWorldPose.p, r: curWorldPose.r };
     const ufNum = RobotCtrl.state.uframe || 0;
-    const utNum = RobotCtrl.state.utool || 1;
+    const utNum = RobotCtrl.state.utool ?? 1;
     const ufObj = ufNum > 0 ? RobotCtrl.userFrames[ufNum] : null;
     const inUf = Kinematics.worldToUser(worldPos, worldWpr, ufObj);
     const pose = {
@@ -18048,6 +18243,7 @@ const PathTools = (() => {
 
     // Quick IK reach check with current robot orientation
     const ik = Kinematics.ik(worldPos, worldWpr, RobotCtrl.state.joints, RobotCtrl.tool());
+    if (ik.ok) pose.cfg = RobotCtrl.cfgString(ik.joints);
     const reachNote = ik.ok ? '' : ' (⚠ 현재 방향 도달범위 주의)';
     const snapTag = hit.snapLabel || '표면';
 
@@ -18151,7 +18347,15 @@ const PathTools = (() => {
       { x: x1, y: y1, z: zTop },
       { x: x0, y: y1, z: zTop },
       { x: x0, y: y0, z: zTop }
-    ];
+    ].map(point => {
+      // Equipment bounds use cell axes. Manual surface picks and program
+      // coordinates use pendant WORLD, including the wall plate rotation.
+      const { worldGroup, robotFrameGroup } = Scene3D.getInternals();
+      if (!robotFrameGroup) return point;
+      const cell = new THREE.Vector3(point.x, point.y, point.z).multiplyScalar(0.001);
+      const p = robotFrameGroup.worldToLocal(worldGroup.localToWorld(cell)).multiplyScalar(1000);
+      return { x: Math.round(p.x), y: Math.round(p.y), z: Math.round(p.z) };
+    });
     renderCadMarkers();
     App.logEvent(`CAD-to-Path 특징선 자동 추출: [${o.name}] 5개 경유점`);
     if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
@@ -18167,9 +18371,9 @@ const PathTools = (() => {
     const curPose = RobotCtrl.poseOfT(RobotCtrl.curTcp(RobotCtrl.state.joints));
     const curCfg = RobotCtrl.cfgString();
     const f = v => (+v).toFixed(3).padStart(10);
-    const pBlk = (id, cmt, x, y, z, w, p, r, cfg) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : ${RobotCtrl.state.utool || 1},\t\tCONFIG : '${cfg || curCfg}',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW = ${f(w != null ? w : curPose.w)} deg,\tP = ${f(p != null ? p : curPose.p)} deg,\tR = ${f(r != null ? r : curPose.r)} deg\n};`;
+    const pBlk = (id, cmt, x, y, z, w, p, r, cfg) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : ${RobotCtrl.state.utool ?? 1},\t\tCONFIG : '${cfg || curCfg}',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW = ${f(w != null ? w : curPose.w)} deg,\tP = ${f(p != null ? p : curPose.p)} deg,\tR = ${f(r != null ? r : curPose.r)} deg\n};`;
     const first = cadCfg.points[0];
-    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', `UTOOL_NUM=${RobotCtrl.state.utool || 1}`, 'J P[1] 70% FINE'];
+    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', `UTOOL_NUM=${RobotCtrl.state.utool ?? 1}`, 'J P[1] 70% FINE'];
     const pos = [pBlk(1, 'CAD_SAFE', first.x, first.y, first.z + cadCfg.standoff + 110, first.w, first.p, first.r, first.cfg)];
     cadCfg.points.forEach((pt, idx) => {
       const pid = idx + 2;

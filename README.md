@@ -19,7 +19,7 @@
 
 ## 주요 기능
 
-- **로봇 선택**에서 M-20iB/25, M-20iD/35, ARC Mate 120iD/35, LR Mate 200iD/7L을 전환합니다. LR Mate는 바닥·천장·벽면 설치를 지원합니다.
+- **로봇 선택**에서 M-20iB/25, M-20iD/35, ARC Mate 120iD/35, LR Mate 200iD/7L을 전환합니다. LR Mate는 바닥·천장·벽면 설치를 지원합니다. [벽면 장착 방향과 펜던트 PR 확인 방법](docs/workcell.md)을 참고하세요.
 - **빠른 배치**에서 설비를 누르거나 3D 화면에 끌어 놓습니다. **워크셀·CAD**에서 치수와 위치를 편집하고 그리퍼, 워크, STL·OBJ·GLB 모델을 관리합니다.
 - **iPendant**의 640×480 기본 LCD와 10×7 키패드로 교시합니다. **DISP → Triple**로 창 세 개를 열고 **DISP** 또는 **Ctrl+D**로 전환합니다. 분할 상태에서는 **SHIFT + DISP**로 메뉴를 엽니다.
 - **가상 PLC**에서 자동운전, 수동 제어, 로봇 I/O와 래더 상태를 확인합니다. **경로** 탭에서 CAD 표면을 선택하고 궤적을 미리 볼 수 있습니다.
@@ -49,6 +49,8 @@ node scripts/build_mobile.js --check
 # 2. 구문, 오프라인 실행, LS·TP 왕복, 기구학, CAD 경로, 레지스터 검증
 node tests/verify_build.js
 node tests/verify_v10.js
+node tests/verify_wall.js
+node tests/verify_tablet.js
 node tests/verify_register_export.js
 
 # 3. 화면과 조작 검증 (Playwright Chromium 및 WebKit 필요)

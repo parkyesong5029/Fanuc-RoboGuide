@@ -332,7 +332,7 @@ const PathTools = (() => {
     const worldPos = { x: +hit.x, y: +hit.y, z: +(+hit.z + zOff).toFixed(3) };
     const worldWpr = { w: curWorldPose.w, p: curWorldPose.p, r: curWorldPose.r };
     const ufNum = RobotCtrl.state.uframe || 0;
-    const utNum = RobotCtrl.state.utool || 1;
+    const utNum = RobotCtrl.state.utool ?? 1;
     const ufObj = ufNum > 0 ? RobotCtrl.userFrames[ufNum] : null;
     const inUf = Kinematics.worldToUser(worldPos, worldWpr, ufObj);
     const pose = {
@@ -347,6 +347,7 @@ const PathTools = (() => {
 
     // Quick IK reach check with current robot orientation
     const ik = Kinematics.ik(worldPos, worldWpr, RobotCtrl.state.joints, RobotCtrl.tool());
+    if (ik.ok) pose.cfg = RobotCtrl.cfgString(ik.joints);
     const reachNote = ik.ok ? '' : ' (⚠ 현재 방향 도달범위 주의)';
     const snapTag = hit.snapLabel || '표면';
 
@@ -450,7 +451,15 @@ const PathTools = (() => {
       { x: x1, y: y1, z: zTop },
       { x: x0, y: y1, z: zTop },
       { x: x0, y: y0, z: zTop }
-    ];
+    ].map(point => {
+      // Equipment bounds use cell axes. Manual surface picks and program
+      // coordinates use pendant WORLD, including the wall plate rotation.
+      const { worldGroup, robotFrameGroup } = Scene3D.getInternals();
+      if (!robotFrameGroup) return point;
+      const cell = new THREE.Vector3(point.x, point.y, point.z).multiplyScalar(0.001);
+      const p = robotFrameGroup.worldToLocal(worldGroup.localToWorld(cell)).multiplyScalar(1000);
+      return { x: Math.round(p.x), y: Math.round(p.y), z: Math.round(p.z) };
+    });
     renderCadMarkers();
     App.logEvent(`CAD-to-Path 특징선 자동 추출: [${o.name}] 5개 경유점`);
     if (V10Shell.getActiveDrawer() === 'path') V10Shell.renderDrawer();
@@ -466,9 +475,9 @@ const PathTools = (() => {
     const curPose = RobotCtrl.poseOfT(RobotCtrl.curTcp(RobotCtrl.state.joints));
     const curCfg = RobotCtrl.cfgString();
     const f = v => (+v).toFixed(3).padStart(10);
-    const pBlk = (id, cmt, x, y, z, w, p, r, cfg) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : ${RobotCtrl.state.utool || 1},\t\tCONFIG : '${cfg || curCfg}',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW = ${f(w != null ? w : curPose.w)} deg,\tP = ${f(p != null ? p : curPose.p)} deg,\tR = ${f(r != null ? r : curPose.r)} deg\n};`;
+    const pBlk = (id, cmt, x, y, z, w, p, r, cfg) => `P[${id}:"${cmt}"]{\n   GP1:\n\tUF : 0, UT : ${RobotCtrl.state.utool ?? 1},\t\tCONFIG : '${cfg || curCfg}',\n\tX = ${f(x)}  mm,\tY = ${f(y)}  mm,\tZ = ${f(z)}  mm,\n\tW = ${f(w != null ? w : curPose.w)} deg,\tP = ${f(p != null ? p : curPose.p)} deg,\tR = ${f(r != null ? r : curPose.r)} deg\n};`;
     const first = cadCfg.points[0];
-    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', `UTOOL_NUM=${RobotCtrl.state.utool || 1}`, 'J P[1] 70% FINE'];
+    const mnLines = ['!CAD-to-Path Auto Gen', 'UFRAME_NUM=0', `UTOOL_NUM=${RobotCtrl.state.utool ?? 1}`, 'J P[1] 70% FINE'];
     const pos = [pBlk(1, 'CAD_SAFE', first.x, first.y, first.z + cadCfg.standoff + 110, first.w, first.p, first.r, first.cfg)];
     cadCfg.points.forEach((pt, idx) => {
       const pid = idx + 2;
